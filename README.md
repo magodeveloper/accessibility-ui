@@ -1,2 +1,2 @@
-# frontend-accesibility-app
+# frontend-accessibility-app
 Frontend React
