@@ -1,10 +1,9 @@
-/** @type {import('prettier').Config} */
 module.exports = {
-  semi: true,                 // Punto y coma al final de cada línea
-  singleQuote: true,         // Comillas simples
-  printWidth: 100,           // Máximo ancho por línea
-  tabWidth: 2,               // Espacios por tabulación
-  trailingComma: 'all',      // Coma al final en objetos/arrays
-  bracketSpacing: true,      // Espacio entre llaves { foo: bar }
-  arrowParens: 'avoid',      // Omite paréntesis si hay solo 1 parámetro arrow
+  semi: true,                // Buen control sintáctico, preferido en TypeScript
+  singleQuote: true,         // Más limpio en JSX y strings
+  printWidth: 100,           // Legible, ligeramente más amplio que el estándar 80
+  tabWidth: 2,               // Estándar en proyectos JS/TS
+  trailingComma: 'all',      // Facilita el git diff y reordenamientos
+  bracketSpacing: true,      // Espacios legibles en objetos: { foo: bar }
+  arrowParens: 'avoid',      // Más conciso en funciones de un solo parámetro
 };

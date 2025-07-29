@@ -1,7 +1,22 @@
 {
+  // Root TypeScript config
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  "compilerOptions": {
+    "baseUrl": "./src",
+    "paths": {
+      "@api/*": ["api/*"],
+      "@components/*": ["components/*"],
+      "@hooks/*": ["hooks/*"],
+      "@features/*": ["features/*"],
+      "@store/*": ["store/*"],
+      "@utils/*": ["utils/*"],
+      "@i18n/*": ["i18n/*"]
+    }
+  },
+  "include": ["src/**/*.{ts,tsx,js,jsx}"],
+  "exclude": ["node_modules", "dist"]
 }
