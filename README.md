@@ -1,2 +1,2 @@
-# frontend-accessibility-app
-Frontend React
+# React + TypeScript + Vite
+accessibility-ui v1.0
