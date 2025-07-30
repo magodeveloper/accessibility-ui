@@ -16,7 +16,6 @@ import {
   ListItemIcon,
   useMediaQuery,
   Typography,
-  Divider,
 } from '@mui/material';
 import {
   Home,
@@ -58,12 +57,12 @@ export const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const {
-    increaseFontSize,
-    decreaseFontSize,
     visual_theme,
     setVisualTheme,
     language,
     setLanguage,
+    increaseFontSize,
+    decreaseFontSize,
   } = useUserPreferences();
 
   const handleLanguageChange = (event: SelectChangeEvent<Language>) => {
@@ -94,6 +93,9 @@ export const Header = () => {
               color: 'white',
               minWidth: 120,
               maxWidth: 160,
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
               '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
               '.MuiSvgIcon-root': { color: 'white' },
               backgroundColor: 'transparent',
@@ -208,12 +210,12 @@ export const Header = () => {
         <Toolbar
           sx={{
             justifyContent: 'space-between',
-            flexWrap: { xs: 'nowrap', md: 'nowrap' },
+            flexWrap: 'nowrap',
             overflowX: 'auto',
-            minHeight: 64,
+            px: 1,
           }}
         >
-          <Box display="flex" alignItems="center" gap={1}>
+          <Box display="flex" alignItems="center" gap={1} flexShrink={0}>
             {isMobile && (
               <IconButton color="inherit" onClick={toggleDrawer}>
                 <MenuIcon />
@@ -227,7 +229,7 @@ export const Header = () => {
           </Box>
 
           {!isMobile && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
               {renderMenuButtons()}
             </Box>
           )}
@@ -238,9 +240,9 @@ export const Header = () => {
               alignItems: 'center',
               gap: 1,
               justifyContent: 'flex-end',
-              maxWidth: { xs: '100%', md: '50%' },
-              minWidth: { md: 400 },
-              overflow: 'hidden',
+              overflowX: 'auto',
+              flexShrink: 1,
+              flexGrow: 1,
             }}
           >
             {renderControls()}
@@ -248,11 +250,10 @@ export const Header = () => {
         </Toolbar>
       </AppBar>
 
-      {/* Drawer para móviles */}
       <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            {[
+            {[ 
               { path: '/home', icon: <Home />, label: t('menu.home') },
               { path: '/analytics', icon: <BarChart />, label: t('menu.analytics') },
               { path: '/settings', icon: <Settings />, label: t('menu.settings') },
@@ -271,61 +272,37 @@ export const Header = () => {
                 {item.label}
               </ListItemButton>
             ))}
-          </List>
 
-          <Divider />
-
-          {/* Controles accesibilidad en Drawer */}
-          <List>
             <ListItem>
-              <Translate sx={{ mr: 1 }} />
-              <Select
-                value={language}
-                onChange={handleLanguageChange}
-                size="small"
-                fullWidth
-                sx={{ minWidth: 120 }}
-              >
-                {languageOptions.map(lang => (
-                  <MenuItem key={lang.code} value={lang.code}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <img
-                        src={lang.icon}
-                        alt={lang.label}
-                        style={{
-                          width: 24,
-                          height: 16,
-                          objectFit: 'cover',
-                          borderRadius: 2,
-                        }}
-                      />
-                      {lang.label}
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+                <Translate />
+                <Select
+                  value={language}
+                  onChange={handleLanguageChange}
+                  size="small"
+                  fullWidth
+                  sx={{ minWidth: 120 }}
+                >
+                  {languageOptions.map(lang => (
+                    <MenuItem key={lang.code} value={lang.code}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <img
+                          src={lang.icon}
+                          alt={lang.label}
+                          style={{
+                            width: 24,
+                            height: 16,
+                            objectFit: 'cover',
+                            borderRadius: 2,
+                          }}
+                        />
+                        {lang.label}
+                      </Box>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
             </ListItem>
-
-            <ListItemButton onClick={toggleTheme}>
-              <ListItemIcon>
-                {visual_theme === 'OSCURO' ? <DarkMode /> : <LightMode />}
-              </ListItemIcon>
-              {t('header.theme')}
-            </ListItemButton>
-
-            <ListItemButton onClick={increaseFontSize}>
-              <ListItemIcon>
-                <TextIncrease />
-              </ListItemIcon>
-              {t('accessibility.increaseFont')}
-            </ListItemButton>
-
-            <ListItemButton onClick={decreaseFontSize}>
-              <ListItemIcon>
-                <TextDecrease />
-              </ListItemIcon>
-              {t('accessibility.decreaseFont')}
-            </ListItemButton>
           </List>
         </Box>
       </Drawer>

@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles';
+import getTypography from './typography';
 
 const darkTheme = createTheme({
   palette: {
@@ -14,9 +15,7 @@ const darkTheme = createTheme({
       secondary: '#bbbbbb',
     },
   },
-  typography: {
-    fontFamily: ['"Roboto"', 'Arial', 'sans-serif'].join(','),
-  },
+  typography: getTypography(16),
 });
 
 export default darkTheme;

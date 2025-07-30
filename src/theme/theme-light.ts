@@ -1,4 +1,6 @@
+// src/theme/theme-light.ts
 import { createTheme } from '@mui/material/styles';
+import getTypography from './typography';
 
 const lightTheme = createTheme({
   palette: {
@@ -10,9 +12,7 @@ const lightTheme = createTheme({
       paper: '#ffffff',
     },
   },
-  typography: {
-    fontFamily: ['"Roboto"', 'Arial', 'sans-serif'].join(','),
-  },
+  typography: { ...getTypography(16) }, // Usa spread para asegurar el tipo correcto
 });
 
 export default lightTheme;
