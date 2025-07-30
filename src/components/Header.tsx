@@ -43,8 +43,8 @@ import { useState } from 'react';
 import { useTheme } from '@mui/material/styles';
 
 const languageOptions = [
-  { code: 'ES', label: '🇪🇸' },
-  { code: 'EN', label: '🇬🇧' },
+  { code: 'ES', label: 'Español', icon: '/icons/flags/es.svg' },
+  { code: 'EN', label: 'English', icon: '/icons/flags/en.svg' },
 ];
 
 export const Header = () => {
@@ -85,15 +85,26 @@ export const Header = () => {
             variant="outlined"
             sx={{
               color: 'white',
+              minWidth: 120,
+              maxWidth: 160,
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
               '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
               '.MuiSvgIcon-root': { color: 'white' },
               backgroundColor: 'transparent',
-              minWidth: 80,
             }}
           >
             {languageOptions.map(lang => (
               <MenuItem key={lang.code} value={lang.code}>
-                {lang.label}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <img
+                    src={lang.icon}
+                    alt={lang.label}
+                    style={{ width: 24, height: 16, objectFit: 'cover', borderRadius: 2 }}
+                  />
+                  {lang.label}
+                </Box>
               </MenuItem>
             ))}
           </Select>
@@ -131,11 +142,21 @@ export const Header = () => {
       </Tooltip>
 
       {isAuthenticated ? (
-        <Button color="inherit" onClick={logout} startIcon={<Logout />}>
+        <Button
+          color="inherit"
+          onClick={logout}
+          startIcon={<Logout />}
+          sx={{ minWidth: 120 }}
+        >
           {!isMobile && t('header.logout')}
         </Button>
       ) : (
-        <Button color="inherit" onClick={() => navigate('/login')} startIcon={<Login />}>
+        <Button
+          color="inherit"
+          onClick={() => navigate('/login')}
+          startIcon={<Login />}
+          sx={{ minWidth: 120 }}
+        >
           {!isMobile && t('header.login')}
         </Button>
       )}
@@ -187,7 +208,6 @@ export const Header = () => {
             overflowX: 'auto',
           }}
         >
-          {/* Logo y menú hamburguesa */}
           <Box display="flex" alignItems="center" gap={1}>
             {isMobile && (
               <IconButton color="inherit" onClick={toggleDrawer}>
@@ -201,14 +221,12 @@ export const Header = () => {
             </Link>
           </Box>
 
-          {/* Menú horizontal para escritorio */}
           {!isMobile && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               {renderMenuButtons()}
             </Box>
           )}
 
-          {/* Controles globales */}
           <Box
             sx={{
               display: 'flex',
@@ -217,6 +235,7 @@ export const Header = () => {
               flexWrap: { xs: 'wrap', md: 'nowrap' },
               justifyContent: 'flex-end',
               maxWidth: { xs: '100%', md: '50%' },
+              minWidth: { md: 400 },
               overflow: 'hidden',
             }}
           >
@@ -225,44 +244,58 @@ export const Header = () => {
         </Toolbar>
       </AppBar>
 
-      {/* Drawer para móviles */}
       <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            {/* Menú */}
-            {['/home', '/analytics', '/settings', '/history', '/info', '/help'].map(path => {
-              const label = t(`menu.${path.slice(1)}`);
-              const Icon = {
-                home: <Home />,
-                analytics: <BarChart />,
-                settings: <Settings />,
-                history: <History />,
-                info: <Info />,
-                help: <Help />,
-              }[path.slice(1)];
-              return (
-                <ListItemButton key={path} onClick={() => { navigate(path); toggleDrawer(); }}>
-                  <ListItemIcon>{Icon}</ListItemIcon>
-                  {label}
-                </ListItemButton>
-              );
-            })}
-
-            {/* Selector de idioma en móviles */}
-            <ListItem>
-              <Translate sx={{ mr: 1 }} />
-              <Select
-                value={language}
-                onChange={handleLanguageChange}
-                size="small"
-                sx={{ minWidth: 100 }}
+            {[
+              { path: '/home', icon: <Home />, label: t('menu.home') },
+              { path: '/analytics', icon: <BarChart />, label: t('menu.analytics') },
+              { path: '/settings', icon: <Settings />, label: t('menu.settings') },
+              { path: '/history', icon: <History />, label: t('menu.history') },
+              { path: '/info', icon: <Info />, label: t('menu.info') },
+              { path: '/help', icon: <Help />, label: t('menu.help') },
+            ].map(item => (
+              <ListItemButton
+                key={item.path}
+                onClick={() => {
+                  navigate(item.path);
+                  toggleDrawer();
+                }}
               >
-                {languageOptions.map(lang => (
-                  <MenuItem key={lang.code} value={lang.code}>
-                    {lang.label}
-                  </MenuItem>
-                ))}
-              </Select>
+                <ListItemIcon>{item.icon}</ListItemIcon>
+                {item.label}
+              </ListItemButton>
+            ))}
+
+            <ListItem>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+                <Translate />
+                <Select
+                  value={language}
+                  onChange={handleLanguageChange}
+                  size="small"
+                  fullWidth
+                  sx={{ minWidth: 120 }}
+                >
+                  {languageOptions.map(lang => (
+                    <MenuItem key={lang.code} value={lang.code}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <img
+                          src={lang.icon}
+                          alt={lang.label}
+                          style={{
+                            width: 24,
+                            height: 16,
+                            objectFit: 'cover',
+                            borderRadius: 2,
+                          }}
+                        />
+                        {lang.label}
+                      </Box>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
             </ListItem>
           </List>
         </Box>
