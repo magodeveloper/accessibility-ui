@@ -210,19 +210,12 @@ export const Header = () => {
         <Toolbar
           sx={{
             justifyContent: 'space-between',
-            flexWrap: 'nowrap',
+            flexWrap: { xs: 'nowrap', md: 'nowrap' },
             overflowX: 'auto',
-            px: 1,
-            transition: 'all 0.3s ease-in-out',
+            alignItems: 'center',
           }}
         >
-          <Box
-            display="flex"
-            alignItems="center"
-            gap={1}
-            flex={1}
-            minWidth={0}
-          >
+          <Box display="flex" alignItems="center" gap={2} flexGrow={1}>
             {isMobile && (
               <IconButton color="inherit" onClick={toggleDrawer}>
                 <MenuIcon />
@@ -246,11 +239,11 @@ export const Header = () => {
               display: 'flex',
               alignItems: 'center',
               gap: 1,
-              justifyContent: isMobile ? 'center' : 'flex-end',
-              overflowX: 'auto',
-              flexShrink: 1,
-              flexGrow: 1,
-              minWidth: 0,
+              flexWrap: { xs: 'nowrap', md: 'nowrap' },
+              justifyContent: 'flex-end',
+              maxWidth: { xs: '100%', md: '50%' },
+              minWidth: { md: 400 },
+              overflow: 'hidden',
             }}
           >
             {renderControls()}
