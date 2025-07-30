@@ -11,6 +11,7 @@ import {
   Button,
   Drawer,
   List,
+  ListItem,
   ListItemButton,
   ListItemIcon,
   useMediaQuery,
@@ -74,28 +75,30 @@ export const Header = () => {
 
   const renderControls = () => (
     <>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Translate sx={{ color: 'white' }} />
-        <Select<Language>
-          value={language}
-          onChange={handleLanguageChange}
-          size="small"
-          variant="outlined"
-          sx={{
-            color: 'white',
-            '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
-            '.MuiSvgIcon-root': { color: 'white' },
-            backgroundColor: 'transparent',
-            minWidth: 80,
-          }}
-        >
-          {languageOptions.map(lang => (
-            <MenuItem key={lang.code} value={lang.code}>
-              {lang.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </Box>
+      {!isMobile && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Translate sx={{ color: 'white' }} />
+          <Select<Language>
+            value={language}
+            onChange={handleLanguageChange}
+            size="small"
+            variant="outlined"
+            sx={{
+              color: 'white',
+              '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
+              '.MuiSvgIcon-root': { color: 'white' },
+              backgroundColor: 'transparent',
+              minWidth: 80,
+            }}
+          >
+            {languageOptions.map(lang => (
+              <MenuItem key={lang.code} value={lang.code}>
+                {lang.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </Box>
+      )}
 
       <FormControlLabel
         control={
@@ -177,8 +180,14 @@ export const Header = () => {
   return (
     <>
       <AppBar position="fixed">
-        <Toolbar sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          {/* Logo */}
+        <Toolbar
+          sx={{
+            justifyContent: 'space-between',
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
+            overflowX: 'auto',
+          }}
+        >
+          {/* Logo y menú hamburguesa */}
           <Box display="flex" alignItems="center" gap={1}>
             {isMobile && (
               <IconButton color="inherit" onClick={toggleDrawer}>
@@ -192,48 +201,69 @@ export const Header = () => {
             </Link>
           </Box>
 
-          {/* Menú horizontal (escritorio) */}
+          {/* Menú horizontal para escritorio */}
           {!isMobile && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               {renderMenuButtons()}
             </Box>
           )}
 
-          {/* Controles */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          {/* Controles globales */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              flexWrap: { xs: 'wrap', md: 'nowrap' },
+              justifyContent: 'flex-end',
+              maxWidth: { xs: '100%', md: '50%' },
+              overflow: 'hidden',
+            }}
+          >
             {renderControls()}
           </Box>
         </Toolbar>
       </AppBar>
 
-      {/* Drawer lateral (móviles) */}
+      {/* Drawer para móviles */}
       <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            <ListItemButton onClick={() => { navigate('/home'); toggleDrawer(); }}>
-              <ListItemIcon><Home /></ListItemIcon>
-              {t('menu.home')}
-            </ListItemButton>
-            <ListItemButton onClick={() => { navigate('/analytics'); toggleDrawer(); }}>
-              <ListItemIcon><BarChart /></ListItemIcon>
-              {t('menu.analytics')}
-            </ListItemButton>
-            <ListItemButton onClick={() => { navigate('/settings'); toggleDrawer(); }}>
-              <ListItemIcon><Settings /></ListItemIcon>
-              {t('menu.settings')}
-            </ListItemButton>
-            <ListItemButton onClick={() => { navigate('/history'); toggleDrawer(); }}>
-              <ListItemIcon><History /></ListItemIcon>
-              {t('menu.history')}
-            </ListItemButton>
-            <ListItemButton onClick={() => { navigate('/info'); toggleDrawer(); }}>
-              <ListItemIcon><Info /></ListItemIcon>
-              {t('menu.info')}
-            </ListItemButton>
-            <ListItemButton onClick={() => { navigate('/help'); toggleDrawer(); }}>
-              <ListItemIcon><Help /></ListItemIcon>
-              {t('menu.help')}
-            </ListItemButton>
+            {/* Menú */}
+            {['/home', '/analytics', '/settings', '/history', '/info', '/help'].map(path => {
+              const label = t(`menu.${path.slice(1)}`);
+              const Icon = {
+                home: <Home />,
+                analytics: <BarChart />,
+                settings: <Settings />,
+                history: <History />,
+                info: <Info />,
+                help: <Help />,
+              }[path.slice(1)];
+              return (
+                <ListItemButton key={path} onClick={() => { navigate(path); toggleDrawer(); }}>
+                  <ListItemIcon>{Icon}</ListItemIcon>
+                  {label}
+                </ListItemButton>
+              );
+            })}
+
+            {/* Selector de idioma en móviles */}
+            <ListItem>
+              <Translate sx={{ mr: 1 }} />
+              <Select
+                value={language}
+                onChange={handleLanguageChange}
+                size="small"
+                sx={{ minWidth: 100 }}
+              >
+                {languageOptions.map(lang => (
+                  <MenuItem key={lang.code} value={lang.code}>
+                    {lang.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </ListItem>
           </List>
         </Box>
       </Drawer>

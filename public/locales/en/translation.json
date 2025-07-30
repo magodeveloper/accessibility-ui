@@ -12,7 +12,8 @@
     "settings": "Settings",
     "history": "History",
     "help": "Help",
-    "info": "Info"
+    "info": "Info",
+    "home": "Home"
   },
   "analytics": {
     "title": "Accessibility Analysis",

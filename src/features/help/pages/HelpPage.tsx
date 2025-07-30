@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import { ExpandMore } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { MainLayout } from '../../components/layout/MainLayout';
+import { MainLayout } from '../../../components/layout/MainLayout';
 
 export const HelpPage = () => {
   const { t } = useTranslation();

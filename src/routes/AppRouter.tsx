@@ -9,7 +9,7 @@ import { AnalyticsPage } from '../features/analysis/pages/AnalyticsPage';
 import { HistoryPage } from '../features/history/pages/HistoryPage';
 import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { InfoPage } from '../features/info/pages/InfoPage';
-import { HelpPage } from '../features/help/HelpPage';
+import { HelpPage } from '../features/help/pages/HelpPage';
 
  export const AppRouter = () => {
    return (
