@@ -213,9 +213,16 @@ export const Header = () => {
             flexWrap: 'nowrap',
             overflowX: 'auto',
             px: 1,
+            transition: 'all 0.3s ease-in-out',
           }}
         >
-          <Box display="flex" alignItems="center" gap={1} flexShrink={0}>
+          <Box
+            display="flex"
+            alignItems="center"
+            gap={1}
+            flex={1}
+            minWidth={0}
+          >
             {isMobile && (
               <IconButton color="inherit" onClick={toggleDrawer}>
                 <MenuIcon />
@@ -229,7 +236,7 @@ export const Header = () => {
           </Box>
 
           {!isMobile && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               {renderMenuButtons()}
             </Box>
           )}
@@ -239,10 +246,11 @@ export const Header = () => {
               display: 'flex',
               alignItems: 'center',
               gap: 1,
-              justifyContent: 'flex-end',
+              justifyContent: isMobile ? 'center' : 'flex-end',
               overflowX: 'auto',
               flexShrink: 1,
               flexGrow: 1,
+              minWidth: 0,
             }}
           >
             {renderControls()}
@@ -253,7 +261,7 @@ export const Header = () => {
       <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            {[ 
+            {[
               { path: '/home', icon: <Home />, label: t('menu.home') },
               { path: '/analytics', icon: <BarChart />, label: t('menu.analytics') },
               { path: '/settings', icon: <Settings />, label: t('menu.settings') },
