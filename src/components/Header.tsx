@@ -100,8 +100,19 @@ export const Header = () => {
               </IconButton>
             )}
             <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <Typography variant="h6" noWrap component="div">
-                ♿️ {t('appName')}
+              {/* Ícono ♿️ (siempre visible) */}
+              <Typography variant="h6" noWrap component="div" sx={{ mr: 1 }}>
+                ♿️
+              </Typography>
+
+              {/* Nombre de la app (solo en sm o mayor) */}
+              <Typography
+                  variant="h6"
+                  noWrap
+                  component="div"
+                  sx={{ display: { xs: 'none', sm: 'block' } }}
+                >
+                  {t('appName')}
               </Typography>
             </Link>
           </Box>
