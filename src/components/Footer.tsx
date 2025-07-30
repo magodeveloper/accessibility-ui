@@ -1,5 +1,6 @@
 // src/components/layout/Footer.tsx
-import { Box, Typography, Link } from '@mui/material';
+import { Box, Typography, IconButton, Tooltip } from '@mui/material';
+import { GitHub, LinkedIn } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 export const Footer = () => {
@@ -28,16 +29,40 @@ export const Footer = () => {
         textAlign={{ xs: 'center', sm: 'left' }}
       >
         <Typography variant="body2">
-          {t('appName')} © {new Date().getFullYear()} — {t('devTeam')}
+          {t('appName')} © {new Date().getFullYear()} - {t('devTeam')}
         </Typography>
 
-        <Box mt={{ xs: 1, sm: 0 }}>
-          <Link href="/info" underline="hover" sx={{ mx: 1 }}>
-            {t('menu.info')}
-          </Link>
-          <Link href="/ayuda" underline="hover" sx={{ mx: 1 }}>
-            {t('menu.help')}
-          </Link>
+        {/* Redes sociales */}
+        <Box mt={{ xs: 1, sm: 0 }} display="flex" gap={1}>
+          <Tooltip title="GitHub" arrow>
+            <IconButton
+              href="https://github.com/magodeveloper/accessibility-ui.git"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              sx={{
+                transition: 'color 0.3s',
+                '&:hover': { color: 'primary.main' },
+              }}
+            >
+              <GitHub />
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip title="LinkedIn" arrow>
+            <IconButton
+              href="https://www.linkedin.com/in/geovanny-camacho/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              sx={{
+                transition: 'color 0.3s',
+                '&:hover': { color: '#0A66C2' }, // Color oficial de LinkedIn
+              }}
+            >
+              <LinkedIn />
+            </IconButton>
+          </Tooltip>
         </Box>
       </Box>
     </Box>
