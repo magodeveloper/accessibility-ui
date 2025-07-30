@@ -1,0 +1,73 @@
+{
+  "appName": "AccessibilityApp",
+  "home": {
+    "title": "Bienvenido a AccessibilityApp",
+    "description": "La solución integral para analizar y mejorar la accesibilidad de tus aplicaciones web.",
+    "cta_login": "Iniciar sesión",
+    "cta_explore": "Explorar el sistema"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "analytics": "Análisis",
+    "settings": "Configuración",
+    "history": "Historial",
+    "help": "Ayuda",
+    "info": "Info"
+  },
+   "analytics": {
+    "title": "Análisis de Accesibilidad",
+    "description": "Aquí puedes revisar los resultados de tus análisis de accesibilidad."
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Gestiona tus preferencias de usuario y opciones del sistema."
+  },
+  "history": {
+    "title": "Historial",
+    "description": "Revisa tu historial de actividades y cambios  ."
+  },
+  "help": {
+    "title": "Ayuda",
+    "description": "Encuentra respuestas a preguntas frecuentes y soporte técnico.",
+    "faq": {
+      "q1": "¿Cómo puedo iniciar un nuevo análisis de accesibilidad?",
+      "a1": "Desde el panel principal, haz clic en el botón 'Nuevo Análisis' y selecciona la URL o archivo a analizar.",
+      "q2": "¿Qué criterios de accesibilidad se evalúan?",
+      "a2": "Se analizan criterios WCAG 2.0, 2.1 y 2.2 de los niveles A, AA y AAA.",
+      "q3": "¿Puedo exportar los resultados?",
+      "a3": "Sí, puedes exportar los resultados en formatos PDF, HTML, JSON y Excel desde la sección de resultados."
+    }
+  },
+  "info": {
+    "title": "Acerca de",
+    "description": "Información sobre esta aplicación y su propósito.",
+    "details": "Versión: {{version}} - Equipo de desarrollo: {{team}}"
+  },
+  "appVersion": "1.0.0",
+  "devTeam": "Equipo de AccessibilityApp",
+  "header": {
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión"
+  },
+  "accessibility": {
+    "increaseFont": "Aumentar fuente",
+    "decreaseFont": "Disminuir fuente"
+  },
+  "login": {
+    "title": "Acceder al sistema",
+    "subtitle": "Por favor ingresa tus credenciales para continuar",
+    "access": "Iniciar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "loading": "Accediendo...",
+    "error": "Credenciales inválidas",
+    "success": "Inicio de sesión exitoso"
+  },
+  "dashboard": {
+    "title": "Bienvenido al Dashboard",
+    "welcome": "Hola, {{name}} ({{role}} - {{email}})",
+    "guest": "Estás usando el sistema como invitado.",
+    "logout": "Cerrar sesión"
+  }
+}

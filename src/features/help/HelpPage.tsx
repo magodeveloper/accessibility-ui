@@ -1,0 +1,45 @@
+// src/features/help/pages/HelpPage.tsx
+import {
+  Box,
+  Typography,
+  Container,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material';
+import { ExpandMore } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
+import { MainLayout } from '../../components/layout/MainLayout';
+
+export const HelpPage = () => {
+  const { t } = useTranslation();
+
+  return (
+    <MainLayout>
+      <Container maxWidth="md" sx={{ py: 6 }}>
+        <Typography variant="h4" gutterBottom>
+          {t('help.title')}
+        </Typography>
+
+        <Typography variant="body1" color="text.secondary" mb={4}>
+          {t('help.description')}
+        </Typography>
+
+        <Box>
+          {[1, 2, 3].map((faq) => (
+            <Accordion key={faq}>
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                <Typography variant="subtitle1">
+                  {t(`help.faq.q${faq}`)}
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography>{t(`help.faq.a${faq}`)}</Typography>
+              </AccordionDetails>
+            </Accordion>
+          ))}
+        </Box>
+      </Container>
+    </MainLayout>
+  );
+};

@@ -1,0 +1,73 @@
+{
+  "appName": "AccessibilityApp",
+  "home": {
+    "title": "Welcome to AccessibilityApp",
+    "description": "The all-in-one solution to analyze and improve your web application's accessibility.",
+    "cta_login": "Log in",
+    "cta_explore": "Explore the system"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "settings": "Settings",
+    "history": "History",
+    "help": "Help",
+    "info": "Info"
+  },
+  "analytics": {
+    "title": "Accessibility Analysis",
+    "description": "Here you can review the results of your accessibility analyses."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your user preferences and system options."
+  },
+  "history": {
+    "title": "History",
+    "description": "Review your activity and change history."
+  },
+  "help": {
+    "title": "Help",
+    "description": "Find answers to frequently asked questions and technical support.",
+    "faq": {
+      "q1": "How can I start a new accessibility analysis?",
+      "a1": "From the main dashboard, click the 'New Analysis' button and select the URL or file to analyze.",
+      "q2": "What accessibility criteria are evaluated?",
+      "a2": "WCAG 2.0, 2.1, and 2.2 criteria are analyzed at levels A, AA, and AAA.",
+      "q3": "Can I export the results?",
+      "a3": "Yes, you can export the results in PDF, HTML, JSON, and Excel formats from the results section."
+    }
+  },
+  "info": {
+    "title": "About",
+    "description": "Information about this application and its purpose.",
+    "details": "Version: {{version}} - Development Team: {{team}}"
+  },
+  "appVersion": "1.0.0",
+  "devTeam": "AccessibilityApp Team",
+  "header": {
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "accessibility": {
+    "increaseFont": "Increase font size",
+    "decreaseFont": "Decrease font size"
+  },
+  "login": {
+    "title": "Sign In to the System",
+    "subtitle": "Please enter your credentials to continue",
+    "access": "Login",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign In",
+    "loading": "Signing in...",
+    "error": "Invalid credentials",
+    "success": "Login successful"
+  },
+  "dashboard": {
+    "title": "Welcome to the Dashboard",
+    "welcome": "Hello, {{name}} ({{role}} - {{email}})",
+    "guest": "You are using the system as a guest.",
+    "logout": "Log out"
+  }
+}
