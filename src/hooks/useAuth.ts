@@ -1,24 +1,21 @@
-// src/hooks/useAuth.ts
-import { useAuthStore } from '../store/auth';
-import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/store/authStore';
+import { authService } from '@/api/authService';
+import type { LoginRequest } from '@/types/user.types';
 
 export const useAuth = () => {
-  const {
-    isAuthenticated,
-    user,
-    token,
-    login,
-    logout,
-  } = useAuthStore();
-
-  const navigate = useNavigate();
+  const { user, token, isAuthenticated, login: loginStore, logout: logoutStore } = useAuthStore();
 
   const isAdmin = user?.role === 'ADMIN';
   const isUser = user?.role === 'USER';
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const login = async (credentials: LoginRequest) => {
+    const response = await authService.login(credentials);
+    loginStore(response);
+  };
+
+  const logout = async () => {
+    await authService.logout();
+    logoutStore();
   };
 
   return {
@@ -28,6 +25,6 @@ export const useAuth = () => {
     isAdmin,
     isUser,
     login,
-    logout: handleLogout,
+    logout,
   };
 };

@@ -1,47 +1,55 @@
-// src/api/authService.ts
-import type { LoginRequest, LoginResponse } from '../types/auth';
+import { fetcher } from './fetcher';
+import { DefaultSettings } from '@/constants/defaultSettings';
+import type { LoginRequest, LoginResponse, User } from '@/types/user.types';
 
-const IS_MOCK = true;
-
-const mockLogin = async (credentials: LoginRequest): Promise<LoginResponse> => {
-  const { email, password } = credentials;
-
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (email === 'admin@example.com' && password === 'admin123') {
-        resolve({
-          token: 'mock-jwt-token-abc123',
-          user: {
-            id: 1,
-            name: 'Administrador',
-            email,
-            role: 'ADMIN',
-            preferences: {
-              wcag_version: '2.1',
-              wcag_level: 'AA',
-              language: 'ES',
-              visual_theme: 'CLARO',
-              report_format: 'PDF',
-              notifications_enabled: true,
-              ai_response_level: 'INTERMEDIO',
-              font_size: 16
-            },
-          },
-        });
-      } else {
-        reject(new Error('Credenciales inválidas'));
-      }
-    }, 1000);
-  });
-};
+const USERS_URL = '/mocks/users.json';
 
 export const authService = {
-  login: async (credentials: LoginRequest): Promise<LoginResponse> => {
-    if (IS_MOCK) return mockLogin(credentials);
+  login: async ({ email, password }: LoginRequest): Promise<LoginResponse> => {
+    const users = await fetcher<User[]>(USERS_URL);
+    const user = users.find(u => u.email === email && u.password === password);
 
-    // Aquí irá la llamada real con axios
-    // const response = await axios.post('/api/users/login', credentials);
-    // return response.data;
-    throw new Error('Modo producción no implementado aún');
+    if (!user) {
+      throw new Error('Credenciales inválidas');
+    }
+
+    // Simulación de token
+    const token = 'mocked-jwt-token';
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        preferences: {
+          wcag_version: DefaultSettings.wcag_version,
+          wcag_level: DefaultSettings.wcag_level,
+          language: DefaultSettings.language,
+          visual_theme: DefaultSettings.visual_theme,
+          report_format: DefaultSettings.report_format,
+          notifications_enabled: DefaultSettings.notifications_enabled,
+          ai_response_level: DefaultSettings.ai_response_level,
+          font_size: DefaultSettings.font_size,
+        },
+      },
+    };
   },
+
+  logout: async (): Promise<void> => {
+    return Promise.resolve();
+  },
+
+  /*
+  // Estas operaciones quedarían comentadas como futuras integraciones con backend real
+  login: async (credentials: LoginRequest): Promise<LoginResponse> => {
+    const response = await apiClient.post<LoginResponse>('/auth/login', credentials);
+    return response.data;
+  },
+
+  logout: async (): Promise<void> => {
+    await apiClient.post('/auth/logout');
+  },
+  */
 };

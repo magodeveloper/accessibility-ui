@@ -8,12 +8,12 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    fallbackLng: 'es', // Idioma por defecto
+    fallbackLng: 'es',
     supportedLngs: ['es', 'en'],
     debug: false,
 
     backend: {
-      loadPath: '/locales/{{lng}}/translation.json', // Ruta pública para cargar traducciones
+      loadPath: '/locales/{{lng}}/translation.json',
     },
 
     detection: {

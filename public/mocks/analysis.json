@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "date_analysis": "2025-01-01T00:00:00Z",
+    "content_type": "URL",
+    "content_input": "https://example.com",
+    "summary_result": "5 errores críticos detectados.",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "user_id": 2,
+    "date_analysis": "2025-01-01T00:00:00Z",
+    "content_type": "HTML",
+    "content_input": "<html><body><h1>Acceso</h1></body></html>",
+    "summary_result": "Análisis completado con éxito.",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  }
+]

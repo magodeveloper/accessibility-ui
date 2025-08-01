@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "result_id": 1,
+    "error_code": "IMG_ALT_MISSING",
+    "description": "No se proporcionó texto alternativo.",
+    "location": "línea 12",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "result_id": 2,
+    "error_code": "HEADING_STRUCTURE_INVALID",
+    "description": "Orden incorrecto de encabezados.",
+    "location": "línea 22",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  }
+]

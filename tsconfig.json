@@ -8,13 +8,15 @@
   "compilerOptions": {
     "baseUrl": "./src",
     "paths": {
+      "@/*": ["*"],
       "@api/*": ["api/*"],
       "@components/*": ["components/*"],
       "@hooks/*": ["hooks/*"],
       "@features/*": ["features/*"],
       "@store/*": ["store/*"],
       "@utils/*": ["utils/*"],
-      "@i18n/*": ["i18n/*"]
+      "@i18n/*": ["i18n/*"],
+      "@types/*": ["types/*"],
     }
   },
   "include": ["src/**/*.{ts,tsx,js,jsx}"],

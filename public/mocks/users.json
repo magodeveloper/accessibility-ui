@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "nickname": "jdoe",
+    "name": "John",
+    "lastname": "Doe",
+    "email": "jdoe@example.com",
+    "password": "hashed_password_1",
+    "role": "ADMIN",
+    "registration_date": "2025-01-01T00:00:00Z",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "nickname": "asmith",
+    "name": "Alice",
+    "lastname": "Smith",
+    "email": "asmith@example.com",
+    "password": "hashed_password_2",
+    "role": "USER",
+    "registration_date": "2025-01-01T00:00:00Z",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": 3,
+    "nickname": "bwayne",
+    "name": "Bruce",
+    "lastname": "Wayne",
+    "email": "bwayne@example.com",
+    "password": "hashed_password_3",
+    "role": "USER",
+    "registration_date": "2025-01-01T00:00:00Z",
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  }
+]
