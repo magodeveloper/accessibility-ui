@@ -1,9 +1,9 @@
 // src/features/auth/components/LoginForm.tsx
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useUsers } from '@/hooks/useUsers';
 import { usersService } from '@/api/usersService';
@@ -38,26 +38,37 @@ export const LoginForm = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = async (data: LoginFormData) => {
+  const onSubmit = async (formData: LoginFormData) => {
     try {
-      const response = await usersService.getAuthenticated(data.email, data.password);
+      const response = await usersService.getAuthenticated(formData.email, formData.password);
       if (response) {
         login(response);
         toast.success(t('login.success'));
-        navigate('/'); // Redirige al Home o Dashboard
+        navigate('/');
       } else {
-        toast.error(t('login.error'));
+        toast.error(t('login.invalidCredentials'));
       }
     } catch (error) {
       console.error('Login error:', error);
-      toast.error(t('login.error'));
+      toast.error(t('login.serverError'));
     }
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate display="flex" flexDirection="column" gap={2}>
+    <Box
+      component="form"
+      role="form"
+      aria-live="polite"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      display="flex"
+      flexDirection="column"
+      gap={2}
+    >
       <TextField
+        id="email"
         label={t('login.email')}
+        autoComplete="email"
         type="email"
         fullWidth
         variant="outlined"
@@ -66,6 +77,7 @@ export const LoginForm = () => {
         helperText={errors.email?.message}
         slotProps={{
           input: {
+            'aria-label': t('login.email'),
             startAdornment: (
               <InputAdornment position="start">
                 <Email />
@@ -100,6 +112,7 @@ export const LoginForm = () => {
         fullWidth
         startIcon={<LoginIcon />}
         disabled={isSubmitting}
+        aria-busy={isSubmitting}
       >
         {isSubmitting ? t('login.loading') : t('login.submit')}
       </Button>

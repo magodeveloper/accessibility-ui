@@ -92,11 +92,12 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Iniciar sesión",
-    "loading": "Accediendo...",
+    "loading": "Ingresando...",
     "error": "Credenciales inválidas",
-    "success": "Inicio de sesión exitoso"
+    "success": "Inicio de sesión exitoso",
+    "invalidCredentials": "Correo o contraseña incorrectos",
+    "serverError": "Error del servidor, inténtalo de nuevo"
   },
-
 
 
   "home": {

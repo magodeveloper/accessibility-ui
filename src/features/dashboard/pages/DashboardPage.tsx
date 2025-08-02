@@ -1,8 +1,7 @@
-// src/features/dashboard/pages/DashboardPage.tsx
-import { Typography, Button, Container } from '@mui/material';
+import { useUsers } from '@/hooks/useUsers';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useUsers } from '@/hooks/useUsers';
+import { Typography, Button, Container } from '@mui/material';
 
 export const DashboardPage = () => {
   const { t } = useTranslation();

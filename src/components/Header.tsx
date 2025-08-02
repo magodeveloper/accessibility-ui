@@ -32,13 +32,13 @@ import {
   Login,
   Menu as MenuIcon,
 } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
-import { useUsers } from '@/hooks/useUsers';
-import { usePreferences } from '@/hooks/usePreferences';
-import { useNavigate, Link } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
+import { useUsers } from '@/hooks/useUsers';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '@mui/material/styles';
+import { useNavigate, Link } from 'react-router-dom';
 import type { Language } from '@/types/common.types';
+import { usePreferences } from '@/hooks/usePreferences';
 import type { SelectChangeEvent } from '@mui/material/Select';
 
 const languageOptions = [
@@ -77,18 +77,30 @@ export const Header = () => {
 
   const renderLanguageSelector = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <Translate sx={{ color: 'white' }} />
       <Select
+        labelId="language-label"
+        id="language-select"
         value={language}
         onChange={handleLanguageChange}
         size="small"
         variant="outlined"
         aria-label={t('header.languageSelector')}
+        inputProps={{
+          'aria-label': t('header.languageSelector'),
+        }}
         sx={{
-          color: 'white',
-          minWidth: 120,
-          '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
-          '.MuiSvgIcon-root': { color: 'white' },
+          color: 'text.primary',
+          backgroundColor: 'background.paper',
+          borderColor: 'divider',
+          '& fieldset': {
+            borderColor: 'divider',
+          },
+          '&:hover fieldset': {
+            borderColor: 'primary.main',
+          },
+          '&.Mui-focused fieldset': {
+            borderColor: 'primary.main',
+          },
         }}
       >
         {languageOptions.map((lang) => (
@@ -114,8 +126,17 @@ export const Header = () => {
         sx={{ color: 'white', ml: 1 }}
       />
 
-      <Tooltip title={t('accessibility.increaseFont')}><IconButton onClick={increaseFontSize}><TextIncrease /></IconButton></Tooltip>
-      <Tooltip title={t('accessibility.decreaseFont')}><IconButton onClick={decreaseFontSize}><TextDecrease /></IconButton></Tooltip>
+      <Tooltip title={t('accessibility.increaseFont')}>
+        <IconButton onClick={increaseFontSize} sx={{ color: '#fff' }} aria-label={t('accessibility.increaseFont')}>
+          <TextIncrease />
+        </IconButton>
+      </Tooltip>
+
+      <Tooltip title={t('accessibility.decreaseFont')}>
+        <IconButton onClick={decreaseFontSize} sx={{ color: '#fff' }} aria-label={t('accessibility.decreaseFont')}>
+          <TextDecrease />
+        </IconButton>
+      </Tooltip>
 
       {isAuthenticated ? (
         <Button color="inherit" onClick={logout} startIcon={<Logout />}>{!isMobile && t('header.logout')}</Button>

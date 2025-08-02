@@ -1,6 +1,6 @@
-import { fetcher } from './fetcher';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { fetcher } from './fetcher';
 import { preferencesService } from './preferencesService';
 import { DefaultSettings } from '@/constants/defaultSettings';
 

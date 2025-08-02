@@ -94,7 +94,9 @@
     "submit": "Sign In",
     "loading": "Signing in...",
     "error": "Invalid credentials",
-    "success": "Login successful"
+    "success": "Login successful",
+    "invalidCredentials": "Invalid email or password",
+    "serverError": "Server error, please try again"
   },
 
 
