@@ -1,12 +1,12 @@
 // src/features/auth/components/LoginForm.tsx
-import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { useAuth } from '../../../hooks/useAuth';
-import { authService } from '../../../api/authService';
+import { useUsers } from '@/hooks/useUsers';
+import { usersService } from '@/api/usersService';
 
 import {
   Box,
@@ -27,7 +27,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
   const { t } = useTranslation();
-  const { login } = useAuth();
+  const { login } = useUsers();
   const navigate = useNavigate();
 
   const {
@@ -40,10 +40,14 @@ export const LoginForm = () => {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      const response = await authService.login(data);
-      login(response);
-      toast.success(t('login.success'));
-      navigate('/'); // Redirige al Home o Dashboard
+      const response = await usersService.getAuthenticated(data.email, data.password);
+      if (response) {
+        login(response);
+        toast.success(t('login.success'));
+        navigate('/'); // Redirige al Home o Dashboard
+      } else {
+        toast.error(t('login.error'));
+      }
     } catch (error) {
       console.error('Login error:', error);
       toast.error(t('login.error'));

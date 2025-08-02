@@ -19,7 +19,6 @@ import { HelpPage } from '../features/help/pages/HelpPage';
          <Route path="/login" element={<LoginPage />} />
        </Route>
        {/* Ruta pública */}
-       <Route path="/login" element={<LoginPage />} />
        <Route path="/home" element={<HomePage />} />
        <Route path="/" element={<DashboardPage />} />
        <Route path="/dashboard" element={<DashboardPage />} />

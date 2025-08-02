@@ -3,6 +3,9 @@ import { Box, Typography, IconButton, Tooltip } from '@mui/material';
 import { GitHub, LinkedIn } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
+const GITHUB_URL = import.meta.env.VITE_GITHUB_URL;
+const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL;
+
 export const Footer = () => {
   const { t } = useTranslation();
 
@@ -28,39 +31,54 @@ export const Footer = () => {
         alignItems="center"
         textAlign={{ xs: 'center', sm: 'left' }}
       >
-        <Typography variant="body2">
+        <Typography variant="body2" id="footer-info">
           {t('appName')} © {new Date().getFullYear()} - {t('devTeam')}
         </Typography>
 
-        {/* Redes sociales */}
         <Box mt={{ xs: 1, sm: 0 }} display="flex" gap={1}>
-          <Tooltip title="GitHub" arrow>
+          {/* GitHub */}
+          <Tooltip title={t('footer.github')} arrow>
             <IconButton
-              href="https://github.com/magodeveloper/accessibility-ui.git"
+              href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub"
+              aria-label={t('footer.githubAria')}
+              aria-describedby="footer-info"
               sx={{
                 transition: 'color 0.3s',
                 '&:hover': { color: 'primary.main' },
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: 2,
+                },
               }}
             >
               <GitHub />
+              <span className="sr-only">{t('footer.opensNewTab')}</span>
             </IconButton>
           </Tooltip>
 
-          <Tooltip title="LinkedIn" arrow>
+          {/* LinkedIn */}
+          <Tooltip title={t('footer.linkedin')} arrow>
             <IconButton
-              href="https://www.linkedin.com/in/geovanny-camacho/"
+              href={LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn"
+              aria-label={t('footer.linkedinAria')}
+              aria-describedby="footer-info"
               sx={{
                 transition: 'color 0.3s',
-                '&:hover': { color: '#0A66C2' }, // Color oficial de LinkedIn
+                '&:hover': { color: '#0A66C2' },
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: '#0A66C2',
+                  outlineOffset: 2,
+                },
               }}
             >
               <LinkedIn />
+              <span className="sr-only">{t('footer.opensNewTab')}</span>
             </IconButton>
           </Tooltip>
         </Box>

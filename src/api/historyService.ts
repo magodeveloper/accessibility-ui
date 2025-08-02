@@ -1,7 +1,7 @@
 import { fetcher } from './fetcher';
 import type { History } from '@/types/history.types';
 
-const HISTORY_URL = '/mocks/history.json';
+const HISTORY_URL = 'mocks/data/history.json';
 
 export const historyService = {
   getAll: async (): Promise<History[]> => {

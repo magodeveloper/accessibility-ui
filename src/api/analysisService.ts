@@ -1,7 +1,7 @@
 import { fetcher } from './fetcher';
 import type { Analysis } from '@/types/analysis.types';
 
-const ANALYSIS_URL = '/mocks/analysis.json';
+const ANALYSIS_URL = 'mocks/data/analysis.json';
 
 export const analysisService = {
   getAll: async (): Promise<Analysis[]> => {

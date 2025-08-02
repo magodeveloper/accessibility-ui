@@ -1,7 +1,7 @@
 import { fetcher } from './fetcher';
 import type { ErrorEntry } from '@/types/error.types';
 
-const ERRORS_URL = '/mocks/errors.json';
+const ERRORS_URL = 'mocks/data/errors.json';
 
 export const errorsService = {
   getAll: async (): Promise<ErrorEntry[]> => {

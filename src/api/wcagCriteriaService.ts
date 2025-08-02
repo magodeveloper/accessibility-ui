@@ -1,7 +1,7 @@
 import { fetcher } from './fetcher';
 import type { WCAGCriterion } from '@/types/wcagCriteria.types';
 
-const WCAG_URL = '/mocks/wcag_criteria.json';
+const WCAG_URL = 'mocks/data/wcag_criteria.json';
 
 export const wcagCriteriaService = {
   getAll: async (): Promise<WCAGCriterion[]> => {

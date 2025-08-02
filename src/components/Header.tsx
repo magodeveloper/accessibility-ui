@@ -11,11 +11,10 @@ import {
   Button,
   Drawer,
   List,
-  ListItem,
   ListItemButton,
   ListItemIcon,
-  useMediaQuery,
   Typography,
+  useMediaQuery
 } from '@mui/material';
 import {
   Home,
@@ -34,13 +33,13 @@ import {
   Menu as MenuIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../hooks/useAuth';
-import { useUserPreferences } from '../store/userPreferences';
-import type { Language } from '../types/auth';
-import type { SelectChangeEvent } from '@mui/material/Select';
+import { useUsers } from '@/hooks/useUsers';
+import { usePreferences } from '@/hooks/usePreferences';
 import { useNavigate, Link } from 'react-router-dom';
-import { useState } from 'react';
 import { useTheme } from '@mui/material/styles';
+import { useState } from 'react';
+import type { Language } from '@/types/common.types';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 const languageOptions = [
   { code: 'ES', label: 'Español', icon: '/icons/flags/es.svg' },
@@ -49,21 +48,20 @@ const languageOptions = [
 
 export const Header = () => {
   const { t, i18n } = useTranslation();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout } = useUsers();
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const {
-    visual_theme,
-    setVisualTheme,
     language,
+    visual_theme,
     setLanguage,
+    setTheme,
     increaseFontSize,
     decreaseFontSize,
-  } = useUserPreferences();
+  } = usePreferences();
 
   const handleLanguageChange = (event: SelectChangeEvent<Language>) => {
     const newLang = event.target.value as Language;
@@ -72,238 +70,101 @@ export const Header = () => {
   };
 
   const toggleTheme = () => {
-    setVisualTheme(visual_theme === 'CLARO' ? 'OSCURO' : 'CLARO');
+    setTheme(visual_theme === 'CLARO' ? 'OSCURO' : 'CLARO');
   };
 
-  const toggleDrawer = () => {
-    setDrawerOpen(prev => !prev);
-  };
+  const toggleDrawer = () => setDrawerOpen(prev => !prev);
 
-  const renderControls = () => (
-    <>
-      {!isMobile && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Translate sx={{ color: 'white' }} />
-          <Select<Language>
-            value={language}
-            onChange={handleLanguageChange}
-            size="small"
-            variant="outlined"
-            sx={{
-              color: 'white',
-              minWidth: 120,
-              maxWidth: 160,
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-              textOverflow: 'ellipsis',
-              '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
-              '.MuiSvgIcon-root': { color: 'white' },
-              backgroundColor: 'transparent',
-            }}
-          >
-            {languageOptions.map(lang => (
-              <MenuItem key={lang.code} value={lang.code}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <img
-                    src={lang.icon}
-                    alt={lang.label}
-                    style={{ width: 24, height: 16, objectFit: 'cover', borderRadius: 2 }}
-                  />
-                  {lang.label}
-                </Box>
-              </MenuItem>
-            ))}
-          </Select>
-        </Box>
-      )}
+  const renderLanguageSelector = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Translate sx={{ color: 'white' }} />
+      <Select
+        value={language}
+        onChange={handleLanguageChange}
+        size="small"
+        variant="outlined"
+        aria-label={t('header.languageSelector')}
+        sx={{
+          color: 'white',
+          minWidth: 120,
+          '.MuiOutlinedInput-notchedOutline': { borderColor: 'white' },
+          '.MuiSvgIcon-root': { color: 'white' },
+        }}
+      >
+        {languageOptions.map((lang) => (
+          <MenuItem key={lang.code} value={lang.code}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <img src={lang.icon} alt={t(`languages.${lang.code}`)} width={24} height={16} style={{ borderRadius: 2 }} />
+              {t(`languages.${lang.code}`)}
+            </Box>
+          </MenuItem>
+        ))}
+      </Select>
+    </Box>
+  );
+
+  const renderControls = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      {!isMobile && renderLanguageSelector}
 
       <FormControlLabel
-        control={
-          <Switch
-            checked={visual_theme === 'OSCURO'}
-            onChange={toggleTheme}
-            color="default"
-          />
-        }
-        label={
-          visual_theme === 'OSCURO' ? (
-            <DarkMode sx={{ color: 'white' }} />
-          ) : (
-            <LightMode sx={{ color: 'white' }} />
-          )
-        }
+        control={<Switch checked={visual_theme === 'OSCURO'} onChange={toggleTheme} color="default" />}
+        label={visual_theme === 'OSCURO' ? <DarkMode sx={{ color: 'white' }} /> : <LightMode sx={{ color: 'white' }} />}
         labelPlacement="start"
         sx={{ color: 'white', ml: 1 }}
       />
 
-      <Tooltip title={t('accessibility.increaseFont')}>
-        <IconButton color="inherit" onClick={increaseFontSize}>
-          <TextIncrease />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('accessibility.decreaseFont')}>
-        <IconButton color="inherit" onClick={decreaseFontSize}>
-          <TextDecrease />
-        </IconButton>
-      </Tooltip>
+      <Tooltip title={t('accessibility.increaseFont')}><IconButton onClick={increaseFontSize}><TextIncrease /></IconButton></Tooltip>
+      <Tooltip title={t('accessibility.decreaseFont')}><IconButton onClick={decreaseFontSize}><TextDecrease /></IconButton></Tooltip>
 
       {isAuthenticated ? (
-        <Button
-          color="inherit"
-          onClick={logout}
-          startIcon={<Logout />}
-          sx={{ minWidth: 120 }}
-        >
-          {!isMobile && t('header.logout')}
-        </Button>
+        <Button color="inherit" onClick={logout} startIcon={<Logout />}>{!isMobile && t('header.logout')}</Button>
       ) : (
-        <Button
-          color="inherit"
-          onClick={() => navigate('/login')}
-          startIcon={<Login />}
-          sx={{ minWidth: 120 }}
-        >
-          {!isMobile && t('header.login')}
-        </Button>
+        <Button color="inherit" onClick={() => navigate('/login')} startIcon={<Login />}>{!isMobile && t('header.login')}</Button>
       )}
-    </>
+    </Box>
   );
 
-  const renderMenuButtons = () => (
-    <>
-      <Tooltip title={t('menu.home')}>
-        <IconButton color="inherit" onClick={() => navigate('/home')}>
-          <Home />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('menu.analytics')}>
-        <IconButton color="inherit" onClick={() => navigate('/analytics')}>
-          <BarChart />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('menu.settings')}>
-        <IconButton color="inherit" onClick={() => navigate('/settings')}>
-          <Settings />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('menu.history')}>
-        <IconButton color="inherit" onClick={() => navigate('/history')}>
-          <History />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('menu.info')}>
-        <IconButton color="inherit" onClick={() => navigate('/info')}>
-          <Info />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={t('menu.help')}>
-        <IconButton color="inherit" onClick={() => navigate('/help')}>
-          <Help />
-        </IconButton>
-      </Tooltip>
-    </>
+  const renderMenuButtons = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      {["home", "analytics", "settings", "history", "info", "help"].map((key) => (
+        <Tooltip key={key} title={t(`menu.${key}`)}>
+          <IconButton color="inherit" onClick={() => navigate(`/${key}`)}>
+            {{ home: <Home />, analytics: <BarChart />, settings: <Settings />, history: <History />, info: <Info />, help: <Help /> }[key]}
+          </IconButton>
+        </Tooltip>
+      ))}
+    </Box>
   );
 
   return (
     <>
       <AppBar position="fixed">
-        <Toolbar
-          sx={{
-            justifyContent: 'space-between',
-            flexWrap: { xs: 'nowrap', md: 'nowrap' },
-            overflowX: 'auto',
-            alignItems: 'center',
-          }}
-        >
+        <Toolbar role="navigation" aria-label={t('header.nav')} sx={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
           <Box display="flex" alignItems="center" gap={2} flexGrow={1}>
-            {isMobile && (
-              <IconButton color="inherit" onClick={toggleDrawer}>
-                <MenuIcon />
-              </IconButton>
-            )}
+            {isMobile && <IconButton onClick={toggleDrawer}><MenuIcon /></IconButton>}
             <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <Typography variant="h6" noWrap component="div">
-                ♿️ {!isMobile && t('appName')}
-              </Typography>
+              <Typography variant="h6" noWrap component="div">♿ {!isMobile && t('appName')}</Typography>
             </Link>
           </Box>
 
-          {!isMobile && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              {renderMenuButtons()}
-            </Box>
-          )}
-
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-              flexWrap: { xs: 'nowrap', md: 'nowrap' },
-              justifyContent: 'flex-end',
-              maxWidth: { xs: '100%', md: '50%' },
-              minWidth: { md: 400 },
-              overflow: 'hidden',
-            }}
-          >
-            {renderControls()}
-          </Box>
+          {!isMobile && renderMenuButtons}
+          {renderControls}
         </Toolbar>
       </AppBar>
 
-      <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer}>
+      <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer} role="navigation" aria-label={t('header.drawerMenu')}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            {[
-              { path: '/home', icon: <Home />, label: t('menu.home') },
-              { path: '/analytics', icon: <BarChart />, label: t('menu.analytics') },
-              { path: '/settings', icon: <Settings />, label: t('menu.settings') },
-              { path: '/history', icon: <History />, label: t('menu.history') },
-              { path: '/info', icon: <Info />, label: t('menu.info') },
-              { path: '/help', icon: <Help />, label: t('menu.help') },
-            ].map(item => (
-              <ListItemButton
-                key={item.path}
-                onClick={() => {
-                  navigate(item.path);
-                  toggleDrawer();
-                }}
-              >
-                <ListItemIcon>{item.icon}</ListItemIcon>
-                {item.label}
+            {["home", "analytics", "settings", "history", "info", "help"].map((key) => (
+              <ListItemButton key={key} onClick={() => { navigate(`/${key}`); toggleDrawer(); }}>
+                <ListItemIcon>
+                  {{ home: <Home />, analytics: <BarChart />, settings: <Settings />, history: <History />, info: <Info />, help: <Help /> }[key]}
+                </ListItemIcon>
+                {t(`menu.${key}`)}
               </ListItemButton>
             ))}
-
-            <ListItem>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
-                <Translate />
-                <Select
-                  value={language}
-                  onChange={handleLanguageChange}
-                  size="small"
-                  fullWidth
-                  sx={{ minWidth: 120 }}
-                >
-                  {languageOptions.map(lang => (
-                    <MenuItem key={lang.code} value={lang.code}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <img
-                          src={lang.icon}
-                          alt={lang.label}
-                          style={{
-                            width: 24,
-                            height: 16,
-                            objectFit: 'cover',
-                            borderRadius: 2,
-                          }}
-                        />
-                        {lang.label}
-                      </Box>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </Box>
-            </ListItem>
+            <ListItemButton>{renderLanguageSelector}</ListItemButton>
           </List>
         </Box>
       </Drawer>

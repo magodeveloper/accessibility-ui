@@ -1,19 +1,110 @@
 {
   "appName": "AccessibilityApp",
+  "devTeam": "AccessibilityApp Team",
+
+  "sessionsService": {
+    "success": {
+      "create": "Session started successfully",
+      "delete": "Session ended successfully"
+    },
+    "errors": {
+      "fetchAll": "Failed to load sessions",
+      "fetchOne": "Failed to retrieve user session",
+      "notFound": "No session found for the user",
+      "create": "Failed to start session",
+      "delete": "Failed to end session"
+    }
+  },
+
+  "preferencesService": {
+    "errors": {
+      "fetchAll": "Failed to retrieve preferences.",
+      "fetchOne": "Failed to load user preferences.",
+      "notFound": "No preferences found for the user.",
+      "create": "Error creating preferences.",
+      "update": "Error updating preferences.",
+      "delete": "Error deleting preferences."
+    },
+    "success": {
+      "create": "Preferences created successfully.",
+      "update": "Preferences updated successfully.",
+      "delete": "Preferences deleted successfully."
+    }
+  },
+
+  "usersService": {
+    "errors": {
+      "fetchAll": "Failed to retrieve users.",
+      "fetchOne": "Failed to retrieve the requested user.",
+      "notFound": "User not found.",
+      "authenticated": "Failed to authenticate user."
+    },
+    "success": {
+      "create": "User created successfully.",
+      "update": "User updated successfully.",
+      "delete": "User deleted successfully."
+    }
+  },
+
+  "footer": {
+    "github": "GitHub Repository",
+    "linkedin": "LinkedIn Profile",
+    "githubAria": "Open GitHub repository (opens in new tab)",
+    "linkedinAria": "Open LinkedIn profile (opens in new tab)",
+    "opensNewTab": "(opens in new tab)"
+  },
+
+ "header": {
+    "nav": "Main navigation menu",
+    "logout": "Log out",
+    "login": "Log in",
+    "language": "Language",
+    "languageSelector": "Language selector",
+    "drawerMenu": "Sidebar navigation menu"
+  },
+  "languages": {
+    "ES": "Spanish",
+    "EN": "English"
+  },
+  "menu": {
+    "home": "Home",
+    "analytics": "Analytics",
+    "settings": "Settings",
+    "history": "History",
+    "info": "Information",
+    "help": "Help"
+  },
+  "accessibility": {
+    "increaseFont": "Increase font size",
+    "decreaseFont": "Decrease font size"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome {{name}} ({{role}}) - Email: {{email}}",
+    "guest": "You are not logged in. Welcome guest!",
+    "logout": "Log out"
+  },
+
+  "login": {
+    "title": "Sign In to the System",
+    "subtitle": "Please enter your credentials to continue",
+    "access": "Login",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign In",
+    "loading": "Signing in...",
+    "error": "Invalid credentials",
+    "success": "Login successful"
+  },
+
+
+
+
   "home": {
     "title": "Welcome to AccessibilityApp",
     "description": "The all-in-one solution to analyze and improve your web application's accessibility.",
     "cta_login": "Log in",
     "cta_explore": "Explore the system"
-  },
-  "menu": {
-    "dashboard": "Dashboard",
-    "analytics": "Analytics",
-    "settings": "Settings",
-    "history": "History",
-    "help": "Help",
-    "info": "Info",
-    "home": "Home"
   },
   "analytics": {
     "title": "Accessibility Analysis",
@@ -44,31 +135,5 @@
     "description": "Information about this application and its purpose.",
     "details": "Version: {{version}} - Development Team: {{team}}"
   },
-  "appVersion": "1.0.0",
-  "devTeam": "AccessibilityApp Team",
-  "header": {
-    "login": "Login",
-    "logout": "Logout"
-  },
-  "accessibility": {
-    "increaseFont": "Increase font size",
-    "decreaseFont": "Decrease font size"
-  },
-  "login": {
-    "title": "Sign In to the System",
-    "subtitle": "Please enter your credentials to continue",
-    "access": "Login",
-    "email": "Email",
-    "password": "Password",
-    "submit": "Sign In",
-    "loading": "Signing in...",
-    "error": "Invalid credentials",
-    "success": "Login successful"
-  },
-  "dashboard": {
-    "title": "Welcome to the Dashboard",
-    "welcome": "Hello, {{name}} ({{role}} - {{email}})",
-    "guest": "You are using the system as a guest.",
-    "logout": "Log out"
-  }
+  "appVersion": "1.0.0"
 }

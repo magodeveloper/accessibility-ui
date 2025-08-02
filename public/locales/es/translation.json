@@ -1,19 +1,109 @@
 {
+  "devTeam": "Equipo AccessibilityApp",
   "appName": "AccessibilityApp",
+
+  "sessionsService": {
+   "success": {
+      "create": "Sesión iniciada correctamente",
+      "delete": "Sesión cerrada correctamente"
+    },
+    "errors": {
+      "fetchAll": "Error al cargar las sesiones",
+      "fetchOne": "Error al buscar la sesión del usuario",
+      "notFound": "Sesión no encontrada para el usuario",
+      "create": "No se pudo iniciar la sesión",
+      "delete": "No se pudo cerrar la sesión"
+    }
+  },
+
+  "preferencesService": {
+    "errors": {
+      "fetchAll": "No se pudieron obtener las preferencias.",
+      "fetchOne": "No se pudieron cargar las preferencias del usuario.",
+      "notFound": "No se encontraron preferencias para el usuario.",
+      "create": "Error al crear las preferencias.",
+      "update": "Error al actualizar las preferencias.",
+      "delete": "Error al eliminar las preferencias."
+    },
+    "success": {
+      "create": "Preferencias creadas correctamente.",
+      "update": "Preferencias actualizadas correctamente.",
+      "delete": "Preferencias eliminadas correctamente."
+    }
+  },
+
+  "usersService": {
+    "errors": {
+      "fetchAll": "No se pudieron obtener los usuarios.",
+      "fetchOne": "No se pudo obtener el usuario solicitado.",
+      "notFound": "No se encontró el usuario.",
+      "authenticated": "Error al autenticar el usuario."
+    },
+    "success": {
+      "create": "Usuario creado correctamente.",
+      "update": "Usuario actualizado correctamente.",
+      "delete": "Usuario eliminado correctamente."
+    }
+  },
+
+  "footer": {
+    "github": "Repositorio en GitHub",
+    "linkedin": "Perfil en LinkedIn",
+    "githubAria": "Abrir repositorio de GitHub (se abre en nueva pestaña)",
+    "linkedinAria": "Abrir perfil de LinkedIn (se abre en nueva pestaña)",
+    "opensNewTab": "(se abre en nueva pestaña)"
+  },
+
+  "header": {
+    "nav": "Menú de navegación principal",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión",
+    "language": "Idioma",
+    "languageSelector": "Selector de idioma",
+    "drawerMenu": "Menú lateral de navegación"
+  },
+  "languages": {
+    "ES": "Español",
+    "EN": "Inglés"
+  },
+  "menu": {
+    "home": "Inicio",
+    "analytics": "Análisis",
+    "settings": "Configuración",
+    "history": "Historial",
+    "info": "Información",
+    "help": "Ayuda"
+  },
+  "accessibility": {
+    "increaseFont": "Aumentar tamaño de fuente",
+    "decreaseFont": "Disminuir tamaño de fuente"
+  },
+
+  "dashboard": {
+    "title": "Panel de control",
+    "welcome": "Bienvenido {{name}} ({{role}}) - Correo: {{email}}",
+    "guest": "No has iniciado sesión. ¡Bienvenido invitado!",
+    "logout": "Cerrar sesión"
+  },
+  "login": {
+    "title": "Acceder al sistema",
+    "subtitle": "Por favor ingresa tus credenciales para continuar",
+    "access": "Iniciar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "loading": "Accediendo...",
+    "error": "Credenciales inválidas",
+    "success": "Inicio de sesión exitoso"
+  },
+
+
+
   "home": {
     "title": "Bienvenido a AccessibilityApp",
     "description": "La solución integral para analizar y mejorar la accesibilidad de tus aplicaciones web.",
     "cta_login": "Iniciar sesión",
     "cta_explore": "Explorar el sistema"
-  },
-  "menu": {
-    "dashboard": "Dashboard",
-    "analytics": "Análisis",
-    "settings": "Configuración",
-    "history": "Historial",
-    "help": "Ayuda",
-    "info": "Info",
-    "home": "Inicio "
   },
   "analytics": {
     "title": "Análisis de Accesibilidad",
@@ -44,31 +134,5 @@
     "description": "Información sobre esta aplicación y su propósito.",
     "details": "Versión: {{version}} - Equipo de desarrollo: {{team}}"
   },
-  "appVersion": "1.0.0",
-  "devTeam": "Equipo de AccessibilityApp",
-  "header": {
-    "login": "Iniciar sesión",
-    "logout": "Cerrar sesión"
-  },
-  "accessibility": {
-    "increaseFont": "Aumentar fuente",
-    "decreaseFont": "Disminuir fuente"
-  },
-  "login": {
-    "title": "Acceder al sistema",
-    "subtitle": "Por favor ingresa tus credenciales para continuar",
-    "access": "Iniciar sesión",
-    "email": "Correo electrónico",
-    "password": "Contraseña",
-    "submit": "Iniciar sesión",
-    "loading": "Accediendo...",
-    "error": "Credenciales inválidas",
-    "success": "Inicio de sesión exitoso"
-  },
-  "dashboard": {
-    "title": "Bienvenido al Dashboard",
-    "welcome": "Hola, {{name}} ({{role}} - {{email}})",
-    "guest": "Estás usando el sistema como invitado.",
-    "logout": "Cerrar sesión"
-  }
+  "appVersion": "1.0.0"
 }

@@ -1,20 +1,106 @@
 import { fetcher } from './fetcher';
-import type { Preference } from '@/types/preference.types';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
 
-const PREFERENCES_URL = '/mocks/preferences.json';
+import type { Preference, CreatePreferenceDTO, UpdatePreferenceDTO } from '@/types/preference.types';
+
+const PREFERENCES_URL = 'mocks/data/preferences.json';
 
 export const preferencesService = {
+  /**
+   * Obtener todas las preferencias (mock local)
+   */
   getAll: async (): Promise<Preference[]> => {
-    return fetcher<Preference[]>(PREFERENCES_URL);
+    try {
+      const preferences = await fetcher<Preference[]>(PREFERENCES_URL);
+      return preferences;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.fetchAll'));
+      console.error('Error al obtener preferencias:', error);
+      return [];
+    }
   },
+
+  /**
+   * Obtener preferencias por ID de usuario (mock local)
+   */
   getByUserId: async (user_id: number): Promise<Preference | undefined> => {
-    const preferences = await preferencesService.getAll();
-    return preferences.find(p => p.user_id === user_id);
+    try {
+      const preferences = await preferencesService.getAll();
+      const preference = preferences.find((p) => p.user_id === user_id);
+      if (!preference) {
+        toast.warning(i18n.t('preferencesService.errors.notFound'));
+      }
+      return preference;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.fetchOne'));
+      console.error(`Error al obtener preferencias del usuario ${user_id}:`, error);
+      return undefined;
+    }
   },
-  // Futuras operaciones reales
-  /*
-  update: async (user_id: number, data: Partial<Preference>) => {
-    return apiClient.put(`/preferences/${user_id}`, data);
+
+  /**
+   * Actualizar preferencias de usuario (simulado o futuro backend)
+   */
+  update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
+    try {
+      const updatedPreference: Preference = {
+        ...data,
+        user_id,
+        id: Date.now(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      } as Preference;
+
+      // Simulación: en un backend real usarías:
+      // const res = await apiClient.put(`/preferences/${user_id}`, data);
+      toast.success(i18n.t('preferencesService.success.update'));
+      console.info('Preferencias actualizadas (mock):', updatedPreference);
+      return updatedPreference;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.update'));
+      console.error(`Error al actualizar preferencias del usuario ${user_id}:`, error);
+      throw error;
+    }
   },
-  */
+
+  /**
+   * Crear preferencias para un nuevo usuario (futuro backend)
+   */
+  create: async (data: CreatePreferenceDTO): Promise<Preference> => {
+    try {
+      const newPreference: Preference = {
+        ...data,
+        id: Date.now(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      // Simulación: en un backend real usarías:
+      // const res = await apiClient.post(`/preferences`, data);
+      toast.success(i18n.t('preferencesService.success.create'));
+      console.info('Preferencias creadas (mock):', newPreference);
+      return newPreference;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.create'));
+      console.error('Error al crear preferencias:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Eliminar preferencias de un usuario (mock futuro)
+   */
+  delete: async (user_id: number): Promise<void> => {
+    try {
+      // En un backend real usarías:
+      // await apiClient.delete(`/preferences/${user_id}`);
+      toast.success(i18n.t('preferencesService.success.delete'));
+      console.info('Preferencias eliminadas (mock):', user_id);
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.delete'));
+      console.error(`Error al eliminar preferencias del usuario ${user_id}:`, error);
+      throw error;
+    }
+  },
 };

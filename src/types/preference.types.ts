@@ -22,5 +22,4 @@ export interface Preference extends BaseEntity {
 
 export interface CreatePreferenceDTO extends Omit<Preference, 'id' | 'created_at' | 'updated_at'> {}
 export interface UpdatePreferenceDTO extends Partial<CreatePreferenceDTO> {}
-
-export interface UserPreferences extends Omit<Preference, 'user_id' | keyof BaseEntity> {}
+export interface UserPreferences extends Omit<Preference, 'user_id' | keyof BaseEntity> { }
