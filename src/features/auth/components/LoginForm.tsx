@@ -1,8 +1,7 @@
-// src/features/auth/components/LoginForm.tsx
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useUsers } from '@/hooks/useUsers';
@@ -12,15 +11,23 @@ import {
   Box,
   Button,
   TextField,
-  InputAdornment
+  InputAdornment,
+  Link
 } from '@mui/material';
 
-import { Email, Lock, Login as LoginIcon } from '@mui/icons-material';
+import {
+  Email,
+  Lock,
+  Login as LoginIcon,
+  PersonAddAlt,
+  LockReset,
+} from '@mui/icons-material';
+
 import { toast } from 'sonner';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: 'Correo inválido' }),
-  password: z.string().min(6, { message: 'Mínimo 6 caracteres' }),
+  email: z.string().email({ message: 'login.errors.email' }),
+  password: z.string().min(6, { message: 'login.errors.password' }),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -40,7 +47,10 @@ export const LoginForm = () => {
 
   const onSubmit = async (formData: LoginFormData) => {
     try {
-      const response = await usersService.getAuthenticated(formData.email, formData.password);
+      const response = await usersService.getAuthenticated(
+        formData.email,
+        formData.password
+      );
       if (response) {
         login(response);
         toast.success(t('login.success'));
@@ -58,6 +68,7 @@ export const LoginForm = () => {
     <Box
       component="form"
       role="form"
+      aria-label={t('login.title')}
       aria-live="polite"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
@@ -66,7 +77,6 @@ export const LoginForm = () => {
       gap={2}
     >
       <TextField
-        id="email"
         label={t('login.email')}
         autoComplete="email"
         type="email"
@@ -74,7 +84,7 @@ export const LoginForm = () => {
         variant="outlined"
         {...register('email')}
         error={!!errors.email}
-        helperText={errors.email?.message}
+        helperText={errors.email ? t(errors.email.message as string) : ''}
         slotProps={{
           input: {
             'aria-label': t('login.email'),
@@ -93,6 +103,8 @@ export const LoginForm = () => {
         fullWidth
         variant="outlined"
         {...register('password')}
+        error={!!errors.password}
+        helperText={errors.password ? t(errors.password.message as string) : ''}
         slotProps={{
           input: {
             startAdornment: (
@@ -116,6 +128,30 @@ export const LoginForm = () => {
       >
         {isSubmitting ? t('login.loading') : t('login.submit')}
       </Button>
+
+      <Box display="flex" justifyContent="space-between" mt={2}>
+        <Link
+          component={RouterLink}
+          to="/register"
+          variant="body2"
+          underline="hover"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+        >
+          <PersonAddAlt fontSize="small" />
+          {t('login.registerLink')}
+        </Link>
+
+        <Link
+          component={RouterLink}
+          to="/forgot-password"
+          variant="body2"
+          underline="hover"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+        >
+          <LockReset fontSize="small" />
+          {t('login.forgotLink')}
+        </Link>
+      </Box>
     </Box>
   );
 };

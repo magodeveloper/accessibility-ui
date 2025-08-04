@@ -1,6 +1,6 @@
 import { Container, Box, Typography, Paper } from '@mui/material';
 import { LoginForm } from '../components/LoginForm';
-import { MainLayout } from '../../../components/layout/MainLayout';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from 'react-i18next';
 
 export const LoginPage = () => {
@@ -12,21 +12,27 @@ export const LoginPage = () => {
         maxWidth="sm"
         sx={{
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
         <Box
+          role="main"
+          aria-labelledby="login-title"
           display="flex"
-          minHeight="80vh"
           alignItems="center"
           justifyContent="center"
+          minHeight="80vh"
+          width="100%"
         >
-          <Paper elevation={3} sx={{ p: 4, width: '100%' }}>
+          <Paper
+            elevation={3}
+            sx={{ p: 4, width: '100%', borderRadius: 4 }}
+          >
             <Typography
+              id="login-title"
               variant="h4"
-              component="h4"
+              component="h1"
               gutterBottom
               textAlign="center"
             >

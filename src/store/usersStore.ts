@@ -30,7 +30,7 @@ export const useUsersStore = create<UsersState>()(
       addUser: (userData) => {
         const newUser: User = {
           ...userData,
-          id: Date.now(),
+          id: userData.id ?? Date.now(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           role: userData.role ?? 'USER',
@@ -41,7 +41,9 @@ export const useUsersStore = create<UsersState>()(
       updateUser: (id, data) => {
         set((state) => ({
           users: state.users.map((user) =>
-            user.id === id ? { ...user, ...data, updated_at: new Date().toISOString() } : user
+            user.id === id
+              ? { ...user, ...data, updated_at: new Date().toISOString() }
+              : user
           ),
         }));
       },
@@ -58,23 +60,13 @@ export const useUsersStore = create<UsersState>()(
 
       getUserProfile: () => {
         const user = get().currentUser;
-        if (!user) return null;
-
-        return {
-          id: user.id,
-          nickname: user.nickname,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          preferences: user.preferences,
-          sessions: user.sessions,
-        };
+        return user ? { ...user } : null;
       },
     }),
     {
-      name: 'user-store', // nombre de la clave en localStorage
+      name: 'user-store',
       partialize: (state) => ({
-        currentUser: state.currentUser, // solo persistimos la sesión
+        currentUser: state.currentUser,
       }),
     }
   )

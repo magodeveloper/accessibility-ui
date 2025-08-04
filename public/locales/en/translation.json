@@ -34,15 +34,24 @@
 
   "usersService": {
     "errors": {
-      "fetchAll": "Failed to retrieve users.",
-      "fetchOne": "Failed to retrieve the requested user.",
+      "fetchAll": "Failed to fetch users list.",
+      "fetchOne": "Failed to fetch user.",
       "notFound": "User not found.",
-      "authenticated": "Failed to authenticate user."
+      "authenticated": "Failed to authenticate user.",
+      "create": "Error creating user.",
+      "update": "Error updating user.",
+      "delete": "Error deleting user.",
+      "recovery": "Error sending recovery email.",
+      "reset": "Error resetting password.",
+      "changePassword": "Error changing password."
     },
     "success": {
-      "create": "User created successfully.",
-      "update": "User updated successfully.",
-      "delete": "User deleted successfully."
+      "created": "User created successfully.",
+      "updated": "User updated successfully.",
+      "deleted": "User deleted successfully.",
+      "recoverySent": "Recovery email sent.",
+      "passwordReset": "Password reset successfully.",
+      "passwordChanged": "Password changed successfully."
     }
   },
 
@@ -86,17 +95,66 @@
   },
 
   "login": {
-    "title": "Sign In to the System",
-    "subtitle": "Please enter your credentials to continue",
-    "access": "Login",
+    "title": "Login",
+    "subtitle": "Access with your credentials",
     "email": "Email",
     "password": "Password",
     "submit": "Sign In",
     "loading": "Signing in...",
-    "error": "Invalid credentials",
-    "success": "Login successful",
-    "invalidCredentials": "Invalid email or password",
-    "serverError": "Server error, please try again"
+    "success": "Login successful.",
+    "invalidCredentials": "Invalid email or password.",
+    "serverError": "Server error.",
+    "registerLink": "Don't have an account? Sign up",
+    "forgotLink": "Forgot your password?",
+    "errors": {
+      "email": "Invalid email address.",
+      "password": "Password must be at least 6 characters long."
+    }
+  },
+
+  "register": {
+    "title": "User Registration",
+    "subtitle": "Fill in the details to create your account.",
+    "nickname": "Username",
+    "name": "First Name",
+    "lastname": "Last Name",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Register",
+    "loading": "Registering...",
+    "success": "Account created successfully!",
+    "error": "Error registering user.",
+    "errors": {
+      "nickname": "Username must be at least 3 characters.",
+      "name": "First name is required.",
+      "lastname": "Last name is required.",
+      "email": "Invalid email address.",
+      "password": "Password must be at least 6 characters."
+    }
+  },
+  "forgot": {
+    "title": "Recover Password",
+    "subtitle": "We will send you a link to reset it.",
+    "email": "Email",
+    "submit": "Send link",
+    "loading": "Sending...",
+    "success": "Recovery email sent successfully.",
+    "error": "Error sending recovery email.",
+    "errors": {
+      "email": "Invalid email address."
+    }
+  },
+  "reset": {
+    "title": "Reset Password",
+    "subtitle": "Enter your new password.",
+    "new_password": "New password",
+    "submit": "Reset",
+    "loading": "Resetting...",
+    "success": "Password updated successfully.",
+    "error": "Error resetting password.",
+    "errors": {
+      "new_password": "Password must be at least 6 characters."
+    }
   },
 
 

@@ -7,12 +7,11 @@ import type {
   AuthenticatedUser,
   CreateUserDTO,
   SessionToken,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  ChangePasswordRequest,
 } from '@/types/user.types';
 
-/**
- * Hook personalizado para manejar la sesión y administración de usuarios.
- * Integra Zustand (estado global) + React Query (datos remotos).
- */
 export function useUsers(email?: string, password?: string) {
   const {
     users,
@@ -26,9 +25,6 @@ export function useUsers(email?: string, password?: string) {
     getUserProfile,
   } = useUsersStore();
 
-  /**
-   * React Query: obtener todos los usuarios
-   */
   const {
     data: usersData,
     isLoading: isLoadingUsers,
@@ -37,7 +33,7 @@ export function useUsers(email?: string, password?: string) {
   } = useQuery({
     queryKey: ['users'],
     queryFn: () => usersService.getAll(),
-    staleTime: 1000 * 60 * 10, // 10 minutos
+    staleTime: 1000 * 60 * 10,
   });
 
   useEffect(() => {
@@ -55,8 +51,7 @@ export function useUsers(email?: string, password?: string) {
     queryKey: ['auth', email, password],
     queryFn: async () => {
       if (!email || !password) throw new Error('Credenciales incompletas');
-      const response = await usersService.getAuthenticated(email, password);
-      return response;
+      return await usersService.getAuthenticated(email, password);
     },
     enabled: !!email && !!password,
     staleTime: 1000 * 60 * 10,
@@ -68,33 +63,43 @@ export function useUsers(email?: string, password?: string) {
     }
   }, [authenticatedUser, setCurrentUser]);
 
-  /**
-   * Login: acepta usuario autenticado (real) o DTO (mock)
-   */
   const login = async (user: CreateUserDTO | AuthenticatedUser) => {
     const isAuthenticatedUser = 'sessions' in user && 'preferences' in user;
 
-    let authenticatedUser: AuthenticatedUser;
+    let authenticated: AuthenticatedUser;
     if (isAuthenticatedUser) {
-      authenticatedUser = user;
+      authenticated = user;
     } else {
-      const fetchedUser = await usersService.getAuthenticated((user).email, (user).password);
-      if (!fetchedUser) {
-        throw new Error('Authenticated user not found');
-      }
-      authenticatedUser = fetchedUser;
+      const fetched = await usersService.getAuthenticated(user.email, user.password);
+      if (!fetched) throw new Error('Usuario no encontrado');
+      authenticated = fetched;
       addUser(user);
     }
-    setCurrentUser(authenticatedUser);
+    setCurrentUser(authenticated);
+  };
+
+  const register = async (data: CreateUserDTO) => {
+    const newUser = await usersService.create(data);
+    addUser(newUser);
+    return newUser;
+  };
+
+  const recoverPassword = async (payload: ForgotPasswordRequest) => {
+    await usersService.forgotPassword(payload.email);
+  };
+
+  const resetPassword = async (payload: ResetPasswordRequest) => {
+    await usersService.resetPassword(payload.token, payload.new_password);
+  };
+
+  const changePassword = async (id: number, payload: ChangePasswordRequest) => {
+    await usersService.changePassword(id, payload);
   };
 
   const logout = () => logoutUser();
 
   const isAuthenticated = !!currentUser;
 
-  /**
-   * Tokens activos: filtra sesiones no expiradas
-   */
   const allValidSessions: SessionToken[] = useMemo(() => {
     if (!currentUser?.sessions) return [];
     const now = new Date();
@@ -108,31 +113,29 @@ export function useUsers(email?: string, password?: string) {
   const accessToken: string | null = activeSession?.token ?? null;
 
   return {
-    // Datos principales
     users,
     currentUser,
     isAuthenticated,
     userProfile: getUserProfile(),
 
-    // Flags de carga y error
     isLoadingUsers,
     isErrorUsers,
     isLoadingCurrent,
     isErrorCurrent,
 
-    // Acciones
     login,
     logout,
-    addUser,
+    register,
     updateUser,
     deleteUser,
+    recoverPassword,
+    resetPassword,
+    changePassword,
 
-    // Tokens de sesión
     allValidSessions,
     activeSession,
     accessToken,
 
-    // Recarga desde backend
     refetchUsers,
     refetchCurrentUser,
   };

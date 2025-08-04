@@ -34,15 +34,24 @@
 
   "usersService": {
     "errors": {
-      "fetchAll": "No se pudieron obtener los usuarios.",
-      "fetchOne": "No se pudo obtener el usuario solicitado.",
-      "notFound": "No se encontró el usuario.",
-      "authenticated": "Error al autenticar el usuario."
+      "fetchAll": "Error al obtener la lista de usuarios.",
+      "fetchOne": "Error al obtener el usuario.",
+      "notFound": "Usuario no encontrado.",
+      "authenticated": "Error al autenticar usuario.",
+      "create": "Error al crear el usuario.",
+      "update": "Error al actualizar el usuario.",
+      "delete": "Error al eliminar el usuario.",
+      "recovery": "Error al enviar correo de recuperación.",
+      "reset": "Error al restablecer la contraseña.",
+      "changePassword": "Error al cambiar la contraseña."
     },
     "success": {
-      "create": "Usuario creado correctamente.",
-      "update": "Usuario actualizado correctamente.",
-      "delete": "Usuario eliminado correctamente."
+      "created": "Usuario creado correctamente.",
+      "updated": "Usuario actualizado correctamente.",
+      "deleted": "Usuario eliminado correctamente.",
+      "recoverySent": "Correo de recuperación enviado.",
+      "passwordReset": "Contraseña restablecida correctamente.",
+      "passwordChanged": "Contraseña actualizada correctamente."
     }
   },
 
@@ -85,18 +94,68 @@
     "guest": "No has iniciado sesión. ¡Bienvenido invitado!",
     "logout": "Cerrar sesión"
   },
+  
   "login": {
-    "title": "Acceder al sistema",
-    "subtitle": "Por favor ingresa tus credenciales para continuar",
-    "access": "Iniciar sesión",
+    "title": "Iniciar Sesión",
+    "subtitle": "Accede con tus credenciales",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "submit": "Iniciar sesión",
-    "loading": "Ingresando...",
-    "error": "Credenciales inválidas",
-    "success": "Inicio de sesión exitoso",
-    "invalidCredentials": "Correo o contraseña incorrectos",
-    "serverError": "Error del servidor, inténtalo de nuevo"
+    "submit": "Ingresar",
+    "loading": "Iniciando...",
+    "success": "Inicio de sesión exitoso.",
+    "invalidCredentials": "Correo o contraseña incorrectos.",
+    "serverError": "Error en el servidor.",
+    "registerLink": "¿No tienes cuenta? Regístrate",
+    "forgotLink": "¿Olvidaste tu contraseña?",
+    "errors": {
+      "email": "Correo electrónico inválido.",
+      "password": "La contraseña debe tener al menos 6 caracteres."
+    }
+  },
+
+  "register": {
+    "title": "Registro de Usuario",
+    "subtitle": "Completa los datos para crear tu cuenta.",
+    "nickname": "Usuario",
+    "name": "Nombre",
+    "lastname": "Apellido",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Registrar",
+    "loading": "Registrando...",
+    "success": "¡Cuenta creada con éxito!",
+    "error": "Error al registrar usuario.",
+    "errors": {
+      "nickname": "El nombre de usuario debe tener al menos 3 caracteres.",
+      "name": "El nombre es obligatorio.",
+      "lastname": "El apellido es obligatorio.",
+      "email": "Correo electrónico inválido.",
+      "password": "La contraseña debe tener al menos 6 caracteres."
+    }
+  },
+  "forgot": {
+    "title": "Recuperar Contraseña",
+    "subtitle": "Te enviaremos un enlace para restablecerla.",
+    "email": "Correo electrónico",
+    "submit": "Enviar enlace",
+    "loading": "Enviando...",
+    "success": "Correo enviado correctamente.",
+    "error": "Error al enviar el correo.",
+    "errors": {
+      "email": "Correo electrónico inválido."
+    }
+  },
+  "reset": {
+    "title": "Restablecer Contraseña",
+    "subtitle": "Ingresa tu nueva contraseña.",
+    "new_password": "Nueva contraseña",
+    "submit": "Restablecer",
+    "loading": "Restableciendo...",
+    "success": "Contraseña actualizada correctamente.",
+    "error": "Error al restablecer la contraseña.",
+    "errors": {
+      "new_password": "La contraseña debe tener al menos 6 caracteres."
+    }
   },
 
 
