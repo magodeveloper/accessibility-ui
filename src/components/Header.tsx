@@ -23,7 +23,6 @@ import {
   Help,
   Info,
   BarChart,
-  Translate,
   DarkMode,
   LightMode,
   TextIncrease,
