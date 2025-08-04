@@ -7,7 +7,6 @@ import { AppRouter } from './routes/AppRouter';
 import { lightTheme, darkTheme } from './theme';
 import { getScaledTheme } from './theme/getScaledTheme';
 
-import { useUsers } from '@/hooks/useUsers';
 import { usePreferences } from '@/hooks/usePreferences';
 import { DefaultSettings } from '@/constants/defaultSettings';
 
@@ -16,7 +15,6 @@ import './styles/accessibility.css';
 import { useSessionStore } from '@/store/sessionStore';
 
 export function AppWithProviders() {
-  const { currentUser } = useUsers();
 
   const validateSession = useSessionStore((state) => state.validateSession);
 
@@ -24,7 +22,7 @@ export function AppWithProviders() {
     language = DefaultSettings.language,
     visual_theme = DefaultSettings.visual_theme,
     font_size = DefaultSettings.font_size,
-  } = usePreferences(currentUser?.id);
+  } = usePreferences();
 
   useEffect(() => {
     validateSession(); // Ejecuta la validación apenas inicia la app

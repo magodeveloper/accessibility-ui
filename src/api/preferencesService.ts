@@ -1,8 +1,12 @@
-import { fetcher } from './fetcher';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { fetcher } from './fetcher';
 
-import type { Preference, CreatePreferenceDTO, UpdatePreferenceDTO } from '@/types/preference.types';
+import type {
+  Preference,
+  CreatePreferenceDTO,
+  UpdatePreferenceDTO,
+} from '@/types/preference.types';
 
 const PREFERENCES_URL = 'mocks/data/preferences.json';
 
@@ -40,7 +44,7 @@ export const preferencesService = {
   },
 
   /**
-   * Actualizar preferencias de usuario (simulado o futuro backend)
+   * Actualizar preferencias de usuario (mock local)
    */
   update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
     try {
@@ -52,8 +56,6 @@ export const preferencesService = {
         updated_at: new Date().toISOString(),
       } as Preference;
 
-      // Simulación: en un backend real usarías:
-      // const res = await apiClient.put(`/preferences/${user_id}`, data);
       toast.success(i18n.t('preferencesService.success.update'));
       console.info('Preferencias actualizadas (mock):', updatedPreference);
       return updatedPreference;
@@ -65,7 +67,7 @@ export const preferencesService = {
   },
 
   /**
-   * Crear preferencias para un nuevo usuario (futuro backend)
+   * Crear preferencias para un nuevo usuario (mock local)
    */
   create: async (data: CreatePreferenceDTO): Promise<Preference> => {
     try {
@@ -76,8 +78,6 @@ export const preferencesService = {
         updated_at: new Date().toISOString(),
       };
 
-      // Simulación: en un backend real usarías:
-      // const res = await apiClient.post(`/preferences`, data);
       toast.success(i18n.t('preferencesService.success.create'));
       console.info('Preferencias creadas (mock):', newPreference);
       return newPreference;
@@ -89,12 +89,10 @@ export const preferencesService = {
   },
 
   /**
-   * Eliminar preferencias de un usuario (mock futuro)
+   * Eliminar preferencias de un usuario (mock local)
    */
   delete: async (user_id: number): Promise<void> => {
     try {
-      // En un backend real usarías:
-      // await apiClient.delete(`/preferences/${user_id}`);
       toast.success(i18n.t('preferencesService.success.delete'));
       console.info('Preferencias eliminadas (mock):', user_id);
     } catch (error) {
@@ -103,4 +101,39 @@ export const preferencesService = {
       throw error;
     }
   },
+
+  // Operaciones reales con backend (preparadas, comentadas)
+  /*
+  create: async (data: CreatePreferenceDTO): Promise<Preference> => {
+    try {
+      const response = await apiClient.post<Preference>('/preferences', data);
+      toast.success(i18n.t('preferencesService.success.create'));
+      return response.data;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.create'));
+      throw error;
+    }
+  },
+
+  update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
+    try {
+      const response = await apiClient.put<Preference>(`/preferences/${user_id}`, data);
+      toast.success(i18n.t('preferencesService.success.update'));
+      return response.data;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.update'));
+      throw error;
+    }
+  },
+
+  delete: async (user_id: number): Promise<void> => {
+    try {
+      await apiClient.delete(`/preferences/${user_id}`);
+      toast.success(i18n.t('preferencesService.success.delete'));
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.delete'));
+      throw error;
+    }
+  },
+  */
 };

@@ -69,10 +69,14 @@ export const Header = () => {
   };
 
   const toggleTheme = () => {
-    setTheme(visual_theme === 'CLARO' ? 'OSCURO' : 'CLARO');
+    setTheme(visual_theme === 'OSCURO' ? 'CLARO' : 'OSCURO');
   };
 
   const toggleDrawer = () => setDrawerOpen(prev => !prev);
+
+  const menuItems = isAuthenticated
+    ? ['home', 'analytics', 'settings', 'history', 'info', 'help']
+    : ['home', 'analytics', 'info', 'help'];
 
   const renderLanguageSelector = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -84,22 +88,14 @@ export const Header = () => {
         size="small"
         variant="outlined"
         aria-label={t('header.languageSelector')}
-        inputProps={{
-          'aria-label': t('header.languageSelector'),
-        }}
+        inputProps={{ 'aria-label': t('header.languageSelector') }}
         sx={{
           color: 'text.primary',
           backgroundColor: 'background.paper',
           borderColor: 'divider',
-          '& fieldset': {
-            borderColor: 'divider',
-          },
-          '&:hover fieldset': {
-            borderColor: 'primary.main',
-          },
-          '&.Mui-focused fieldset': {
-            borderColor: 'primary.main',
-          },
+          '& fieldset': { borderColor: 'divider' },
+          '&:hover fieldset': { borderColor: 'primary.main' },
+          '&.Mui-focused fieldset': { borderColor: 'primary.main' },
         }}
       >
         {languageOptions.map((lang) => (
@@ -147,10 +143,17 @@ export const Header = () => {
 
   const renderMenuButtons = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      {["home", "analytics", "settings", "history", "info", "help"].map((key) => (
+      {menuItems.map((key) => (
         <Tooltip key={key} title={t(`menu.${key}`)}>
           <IconButton color="inherit" onClick={() => navigate(`/${key}`)}>
-            {{ home: <Home />, analytics: <BarChart />, settings: <Settings />, history: <History />, info: <Info />, help: <Help /> }[key]}
+            {{
+              home: <Home />,
+              analytics: <BarChart />,
+              settings: <Settings />,
+              history: <History />,
+              info: <Info />,
+              help: <Help />,
+            }[key]}
           </IconButton>
         </Tooltip>
       ))}
@@ -176,10 +179,17 @@ export const Header = () => {
       <Drawer anchor="left" open={drawerOpen} onClose={toggleDrawer} role="navigation" aria-label={t('header.drawerMenu')}>
         <Box sx={{ width: 250, mt: 2 }}>
           <List>
-            {["home", "analytics", "settings", "history", "info", "help"].map((key) => (
+            {menuItems.map((key) => (
               <ListItemButton key={key} onClick={() => { navigate(`/${key}`); toggleDrawer(); }}>
                 <ListItemIcon>
-                  {{ home: <Home />, analytics: <BarChart />, settings: <Settings />, history: <History />, info: <Info />, help: <Help /> }[key]}
+                  {{
+                    home: <Home />,
+                    analytics: <BarChart />,
+                    settings: <Settings />,
+                    history: <History />,
+                    info: <Info />,
+                    help: <Help />,
+                  }[key]}
                 </ListItemIcon>
                 {t(`menu.${key}`)}
               </ListItemButton>

@@ -1,4 +1,3 @@
-// src/routes/AppRouter.tsx
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PublicRoute } from './PublicRoute';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -26,18 +25,17 @@ export const AppRouter = () => {
       </Route>
 
       {/* Rutas públicas accesibles para todos */}
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/home" element={<HomePage />} />
+      <Route path="/analytics" element={<AnalyticsPage />} />
+      <Route path="/info" element={<InfoPage />} />
+      <Route path="/help" element={<HelpPage />} />
 
       {/* Rutas protegidas para usuarios autenticados */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/info" element={<InfoPage />} />
-        <Route path="/help" element={<HelpPage />} />
-        {/* Puedes agregar más rutas privadas aquí */}
       </Route>
 
       {/* Redirección por defecto si la ruta no existe */}

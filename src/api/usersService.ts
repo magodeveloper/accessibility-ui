@@ -9,6 +9,7 @@ import type {
   AuthenticatedUser,
   CreateUserDTO,
   UpdateUserDTO,
+  ChangePasswordRequest,
 } from '@/types/user.types';
 
 // Ruta del archivo mock de usuarios
@@ -179,8 +180,10 @@ export const usersService = {
   /**
    * Cambiar contraseña autenticado (mock)
    */
-  changePassword: async (id: number): Promise<void> => {
+  changePassword: async (id: number, payload: ChangePasswordRequest): Promise<void> => {
     try {
+      // Simula el uso de payload para evitar el error de variable no usada
+      console.log(`Change password for user ID: ${id} with payload:`, payload);
       toast.success(i18n.t('usersService.success.passwordChanged'));
     } catch (error) {
       toast.error(i18n.t('usersService.errors.changePassword'));
@@ -188,7 +191,7 @@ export const usersService = {
     }
   },
 
-  // 🔧 Operaciones reales con backend (preparadas, comentadas)
+  // Operaciones reales con backend (preparadas, comentadas)
   /*
   create: async (data: CreateUserDTO): Promise<User> => {
     try {

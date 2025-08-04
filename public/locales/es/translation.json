@@ -16,19 +16,19 @@
     }
   },
 
-  "preferencesService": {
-    "errors": {
-      "fetchAll": "No se pudieron obtener las preferencias.",
-      "fetchOne": "No se pudieron cargar las preferencias del usuario.",
-      "notFound": "No se encontraron preferencias para el usuario.",
-      "create": "Error al crear las preferencias.",
-      "update": "Error al actualizar las preferencias.",
-      "delete": "Error al eliminar las preferencias."
-    },
+ "preferencesService": {
     "success": {
       "create": "Preferencias creadas correctamente.",
       "update": "Preferencias actualizadas correctamente.",
       "delete": "Preferencias eliminadas correctamente."
+    },
+    "errors": {
+      "create": "Error al crear las preferencias.",
+      "update": "Error al actualizar las preferencias.",
+      "delete": "Error al eliminar las preferencias.",
+      "fetchAll": "Error al obtener todas las preferencias.",
+      "fetchOne": "Error al obtener las preferencias.",
+      "notFound": "Preferencias no encontradas para este usuario."
     }
   },
 
@@ -94,7 +94,7 @@
     "guest": "No has iniciado sesión. ¡Bienvenido invitado!",
     "logout": "Cerrar sesión"
   },
-  
+
   "login": {
     "title": "Iniciar Sesión",
     "subtitle": "Accede con tus credenciales",

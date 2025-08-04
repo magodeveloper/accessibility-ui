@@ -16,19 +16,19 @@
     }
   },
 
-  "preferencesService": {
-    "errors": {
-      "fetchAll": "Failed to retrieve preferences.",
-      "fetchOne": "Failed to load user preferences.",
-      "notFound": "No preferences found for the user.",
-      "create": "Error creating preferences.",
-      "update": "Error updating preferences.",
-      "delete": "Error deleting preferences."
-    },
+ "preferencesService": {
     "success": {
       "create": "Preferences created successfully.",
       "update": "Preferences updated successfully.",
       "delete": "Preferences deleted successfully."
+    },
+    "errors": {
+      "create": "Error creating preferences.",
+      "update": "Error updating preferences.",
+      "delete": "Error deleting preferences.",
+      "fetchAll": "Error fetching all preferences.",
+      "fetchOne": "Error fetching preferences.",
+      "notFound": "Preferences not found for this user."
     }
   },
 
