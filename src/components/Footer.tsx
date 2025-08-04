@@ -31,8 +31,13 @@ export const Footer = () => {
         alignItems="center"
         textAlign={{ xs: 'center', sm: 'left' }}
       >
-        <Typography variant="body2" id="footer-info">
-          {t('appName')} © {new Date().getFullYear()} - {t('devTeam')}
+       <Typography
+          variant="body1"
+          fontWeight="bold"
+          textAlign="center"
+          id="footer-info"
+        >
+          {t('appName')} © {new Date().getFullYear()}
         </Typography>
 
         <Box mt={{ xs: 1, sm: 0 }} display="flex" gap={1}>
