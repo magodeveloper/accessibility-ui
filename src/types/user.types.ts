@@ -29,7 +29,6 @@ export interface UpdateUserDTO {
   lastname?: string;
   email?: string;
   password?: string;
-  role?: UserRole;
 }
 
 // DTO para login
@@ -48,6 +47,7 @@ export interface AuthenticatedUser {
   id: number;
   nickname: string;
   name: string;
+  lastname: string;
   email: string;
   role: UserRole;
   preferences: UserPreferences;

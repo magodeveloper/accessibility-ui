@@ -1,62 +1,50 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { useUsersStore } from './usersStore';
-import type {
-  UserPreferences,
-  CreatePreferenceDTO,
-  UpdatePreferenceDTO,
-} from '@/types/preference.types';
+import { DefaultSettings } from '@/constants/defaultSettings';
+import type { Preference, UpdatePreferenceDTO } from '@/types/preference.types';
 import type { UpdateUserDTO } from '@/types/user.types';
-import {
-  DefaultSettings,
-  MIN_FONT_SIZE,
-  MAX_FONT_SIZE,
-} from '@/constants/defaultSettings';
+import { preferencesService } from '@/api/preferencesService';
+import { useUsersStore } from './usersStore';
 
-/**
- * Estado inicial por defecto para preferencias de usuario
- */
-const defaultPreferences: UserPreferences = {
-  wcag_version: DefaultSettings.wcag_version,
-  wcag_level: DefaultSettings.wcag_level,
-  language: DefaultSettings.language,
-  visual_theme: DefaultSettings.visual_theme,
-  report_format: DefaultSettings.report_format,
-  notifications_enabled: DefaultSettings.notifications_enabled,
-  ai_response_level: DefaultSettings.ai_response_level,
-  font_size: DefaultSettings.font_size,
-};
+export interface PreferencesState {
+  preferences: Preference;
+  loadedFromAPI: boolean;
 
-/**
- * Estado global de preferencias
- */
-interface PreferencesState {
-  preferences: UserPreferences;
-
-  // Establecer propiedades individuales
-  setLanguage: (language: UserPreferences['language']) => void;
-  setTheme: (theme: UserPreferences['visual_theme']) => void;
-  setFontSize: (size: number) => void;
+  // Acciones locales
+  setPreferences: (prefs: Preference) => void;
+  resetPreferences: () => void;
+  setLanguage: (language: Preference['language']) => void;
+  setTheme: (theme: Preference['visual_theme']) => void;
+  setFontSize: (size: Preference['font_size']) => void;
   increaseFontSize: () => void;
   decreaseFontSize: () => void;
 
-  // Actualizar múltiples preferencias o restablecerlas
-  setPreferences: (prefs: Partial<UserPreferences>) => void;
-  resetPreferences: () => void;
-
-  // Crear o actualizar preferencias de usuario autenticado
-  createPreferences: (prefs: CreatePreferenceDTO) => void;
-  updatePreferencesAndUser: (prefs: UpdatePreferenceDTO, user: UpdateUserDTO) => void;
+  // Actualización remota
+  updatePreferencesAndUser: (
+    prefs: UpdatePreferenceDTO,
+    user?: UpdateUserDTO
+  ) => Promise<void>;
 }
 
-/**
- * Hook Zustand para gestionar preferencias de usuario con persistencia
- */
+const defaultPreference: Preference = {
+  id: 0,
+  user_id: 0,
+  created_at: '',
+  updated_at: '',
+  ...DefaultSettings,
+};
+
 export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
-      preferences: defaultPreferences,
+      preferences: { ...defaultPreference },
+      loadedFromAPI: false,
+
+      setPreferences: (prefs) => set({ preferences: prefs, loadedFromAPI: true }),
+      resetPreferences: () => {
+        set({ preferences: { ...defaultPreference }, loadedFromAPI: true });
+      },
 
       setLanguage: (language) =>
         set((state) => ({
@@ -68,19 +56,16 @@ export const usePreferencesStore = create<PreferencesState>()(
           preferences: { ...state.preferences, visual_theme },
         })),
 
-      setFontSize: (size) =>
+      setFontSize: (font_size) =>
         set((state) => ({
-          preferences: {
-            ...state.preferences,
-            font_size: Math.min(Math.max(size, MIN_FONT_SIZE), MAX_FONT_SIZE),
-          },
+          preferences: { ...state.preferences, font_size },
         })),
 
       increaseFontSize: () =>
         set((state) => ({
           preferences: {
             ...state.preferences,
-            font_size: Math.min(state.preferences.font_size + 2, MAX_FONT_SIZE),
+            font_size: Math.min(state.preferences.font_size + 1, 30),
           },
         })),
 
@@ -88,57 +73,28 @@ export const usePreferencesStore = create<PreferencesState>()(
         set((state) => ({
           preferences: {
             ...state.preferences,
-            font_size: Math.max(state.preferences.font_size - 2, MIN_FONT_SIZE),
+            font_size: Math.max(state.preferences.font_size - 1, 10),
           },
         })),
 
-      setPreferences: (prefs) =>
-        set((state) => ({
-          preferences: {
-            ...state.preferences,
-            ...prefs,
-          },
-        })),
-
-      resetPreferences: () =>
-        set(() => ({
-          preferences: defaultPreferences,
-        })),
-
-      /**
-       * Crea las preferencias del usuario autenticado actual
-       */
-      createPreferences: (prefs) => {
-        set(() => ({
-          preferences: {
-            ...prefs,
-          },
-        }));
-      },
-
-      /**
-       * Actualiza las preferencias y los datos del usuario autenticado
-       */
-      updatePreferencesAndUser: (prefs, userData) => {
-        const { updateUser, currentUser } = useUsersStore.getState();
-        const userId = currentUser?.id;
-
+      updatePreferencesAndUser: async (prefs, user) => {
+        const userId = useUsersStore.getState().currentUser?.id;
         if (!userId) return;
 
-        // 1. Actualizar preferencias locales
-        set((state) => ({
-          preferences: {
-            ...state.preferences,
-            ...prefs,
-          },
-        }));
+        const updated = await preferencesService.update(userId, prefs);
+        set({ preferences: updated });
 
-        // 2. Actualizar datos del usuario autenticado
-        updateUser(userId, userData);
+        if (user) {
+          useUsersStore.getState().updateUser(userId, user);
+        }
       },
     }),
     {
-      name: 'user-preferences',
+      name: 'preferences-storage',
+      partialize: (state) => ({
+        preferences: state.preferences,
+        loadedFromAPI: state.loadedFromAPI,
+      }),
     }
   )
 );

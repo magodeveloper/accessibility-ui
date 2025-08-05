@@ -75,6 +75,10 @@
     "ES": "Español",
     "EN": "Inglés"
   },
+  "themes": {
+    "CLARO": "Claro",
+    "OSCURO": "Oscuro"
+  },
   "menu": {
     "home": "Inicio",
     "analytics": "Análisis",
@@ -114,23 +118,26 @@
   },
 
   "register": {
-    "title": "Registro de Usuario",
-    "subtitle": "Completa los datos para crear tu cuenta.",
-    "nickname": "Usuario",
+    "title": "Registro de usuario",
+    "subtitle": "Crea una nueva cuenta para comenzar",
+    "nickname": "Apodo",
     "name": "Nombre",
     "lastname": "Apellido",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "submit": "Registrar",
+    "confirm_password": "Confirmar contraseña",
+    "submit": "Registrarse",
     "loading": "Registrando...",
-    "success": "¡Cuenta creada con éxito!",
-    "error": "Error al registrar usuario.",
+    "success": "Registro exitoso. Ahora puede iniciar sesión.",
+    "error": "Error al registrar. Por favor, intente nuevamente.",
     "errors": {
-      "nickname": "El nombre de usuario debe tener al menos 3 caracteres.",
-      "name": "El nombre es obligatorio.",
-      "lastname": "El apellido es obligatorio.",
-      "email": "Correo electrónico inválido.",
-      "password": "La contraseña debe tener al menos 6 caracteres."
+      "nickname": "El apodo debe tener al menos 3 caracteres",
+      "name": "El nombre es obligatorio",
+      "lastname": "El apellido es obligatorio",
+      "email": "Correo electrónico inválido",
+      "password": "La contraseña debe tener al menos 6 caracteres",
+      "confirm_password": "Confirme su contraseña",
+      "confirm_password_mismatch": "Las contraseñas no coinciden"
     }
   },
   "forgot": {
@@ -157,6 +164,51 @@
       "new_password": "La contraseña debe tener al menos 6 caracteres."
     }
   },
+
+  "preferences": {
+    "title": "Preferencias de usuario",
+    "subtitle": "Actualice sus datos personales y preferencias de accesibilidad",
+    "name": "Nombre",
+    "lastname": "Apellido",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirm_password": "Confirmar contraseña",
+    "language": "Idioma",
+    "visual_theme": "Tema visual",
+    "wcag_version": "Versión WCAG",
+    "wcag_level": "Nivel WCAG",
+    "report_format": "Formato del informe",
+    "ai_response_level": "Nivel de detalle IA",
+    "notifications_enabled": "Notificaciones por correo electrónico",
+    "font_size": "Tamaño de fuente",
+    "restore": "Restaurar valores predeterminados",
+    "save": "Guardar cambios",
+    "saving": "Guardando...",
+    "success": "Preferencias actualizadas correctamente",
+    "error": "Error al actualizar las preferencias",
+    "restored": "Preferencias restauradas a los valores predeterminados",
+    "errors": {
+      "name": "El nombre es obligatorio",
+      "lastname": "El apellido es obligatorio",
+      "email": "El correo electrónico no es válido",
+      "password": "La contraseña debe tener al menos 6 caracteres",
+      "confirm_password": "Las contraseñas no coinciden"
+    },
+    "themes": {
+      "CLARO": "Claro",
+      "OSCURO": "Oscuro"
+    },
+    "ai_levels": {
+      "BASICO": "Básico",
+      "INTERMEDIO": "Intermedio",
+      "DETALLADO": "Detallado"
+    },
+    "languages": {
+      "ES": "Español",
+      "EN": "Inglés"
+    }
+  },
+
 
 
   "home": {

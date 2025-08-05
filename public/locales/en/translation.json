@@ -75,6 +75,10 @@
     "ES": "Spanish",
     "EN": "English"
   },
+  "themes": {
+    "CLARO": "Light",
+    "OSCURO": "Dark"
+  },
   "menu": {
     "home": "Home",
     "analytics": "Analytics",
@@ -114,22 +118,25 @@
 
   "register": {
     "title": "User Registration",
-    "subtitle": "Fill in the details to create your account.",
-    "nickname": "Username",
+    "subtitle": "Create a new account to get started",
+    "nickname": "Nickname",
     "name": "First Name",
     "lastname": "Last Name",
     "email": "Email",
     "password": "Password",
+    "confirm_password": "Confirm password",
     "submit": "Register",
     "loading": "Registering...",
-    "success": "Account created successfully!",
-    "error": "Error registering user.",
+    "success": "Registration successful. You can now log in.",
+    "error": "Registration failed. Please try again.",
     "errors": {
-      "nickname": "Username must be at least 3 characters.",
-      "name": "First name is required.",
-      "lastname": "Last name is required.",
-      "email": "Invalid email address.",
-      "password": "Password must be at least 6 characters."
+      "nickname": "Nickname must be at least 3 characters",
+      "name": "First name is required",
+      "lastname": "Last name is required",
+      "email": "Invalid email",
+      "password": "Password must be at least 6 characters",
+      "confirm_password": "Please confirm your password",
+      "confirm_password_mismatch": "Passwords do not match"
     }
   },
   "forgot": {
@@ -154,6 +161,50 @@
     "error": "Error resetting password.",
     "errors": {
       "new_password": "Password must be at least 6 characters."
+    }
+  },
+
+  "preferences": {
+    "title": "User Preferences",
+    "subtitle": "Update your personal information and accessibility preferences",
+    "name": "Name",
+    "lastname": "Last name",
+    "email": "Email",
+    "password": "Password",
+    "confirm_password": "Confirm password",
+    "language": "Language",
+    "visual_theme": "Visual theme",
+    "wcag_version": "WCAG version",
+    "wcag_level": "WCAG level",
+    "report_format": "Report format",
+    "ai_response_level": "AI response level",
+    "notifications_enabled": "Email notifications",
+    "font_size": "Font size",
+    "restore": "Restore default values",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "success": "Preferences updated successfully",
+    "error": "Failed to update preferences",
+    "restored": "Preferences restored to defaults",
+    "errors": {
+      "name": "Name is required",
+      "lastname": "Last name is required",
+      "email": "Email must be valid",
+      "password": "Password must be at least 6 characters",
+      "confirm_password": "Passwords do not match"
+    },
+    "themes": {
+      "CLARO": "Light",
+      "OSCURO": "Dark"
+    },
+    "ai_levels": {
+      "BASICO": "Basic",
+      "INTERMEDIO": "Intermediate",
+      "DETALLADO": "Detailed"
+    },
+    "languages": {
+      "ES": "Spanish",
+      "EN": "English"
     }
   },
 

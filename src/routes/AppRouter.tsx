@@ -1,17 +1,17 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PublicRoute } from './PublicRoute';
 import { ProtectedRoute } from './ProtectedRoute';
-import { LoginPage } from '../features/auth/pages/LoginPage';
-import { RegisterPage } from '../features/auth/pages/RegisterPage';
-import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { RegisterPage } from '@/features/auth/pages/RegisterPage';
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { HomePage } from '../features/home/pages/HomePage';
-import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
-import { AnalyticsPage } from '../features/analysis/pages/AnalyticsPage';
-import { HistoryPage } from '../features/history/pages/HistoryPage';
-import { SettingsPage } from '../features/settings/pages/SettingsPage';
-import { InfoPage } from '../features/info/pages/InfoPage';
-import { HelpPage } from '../features/help/pages/HelpPage';
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
+import { AnalyticsPage } from '@/features/analysis/pages/AnalyticsPage';
+import { HistoryPage } from '@/features/history/pages/HistoryPage';
+import { PreferencePage } from '@/features/auth/pages/PreferencePage';
+import { InfoPage } from '@/features/info/pages/InfoPage';
+import { HelpPage } from '@/features/help/pages/HelpPage';
 
 export const AppRouter = () => {
   return (
@@ -35,7 +35,7 @@ export const AppRouter = () => {
       {/* Rutas protegidas para usuarios autenticados */}
       <Route element={<ProtectedRoute />}>
         <Route path="/history" element={<HistoryPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/settings" element={<PreferencePage />} />
       </Route>
 
       {/* Redirección por defecto si la ruta no existe */}
