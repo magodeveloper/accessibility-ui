@@ -8,13 +8,19 @@ import { useUsers } from '@/hooks/useUsers';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
-const registerSchema = z.object({
-  nickname: z.string().min(3, { message: 'register.errors.nickname' }),
-  name: z.string().min(1, { message: 'register.errors.name' }),
-  lastname: z.string().min(1, { message: 'register.errors.lastname' }),
-  email: z.string().email({ message: 'register.errors.email' }),
-  password: z.string().min(6, { message: 'register.errors.password' }),
-});
+const registerSchema = z
+  .object({
+    nickname: z.string().min(3, { message: 'register.errors.nickname' }),
+    name: z.string().min(1, { message: 'register.errors.name' }),
+    lastname: z.string().min(1, { message: 'register.errors.lastname' }),
+    email: z.string().email({ message: 'register.errors.email' }),
+    password: z.string().min(6, { message: 'register.errors.password' }),
+    confirm_password: z.string(),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    message: 'register.errors.confirm_password_mismatch',
+    path: ['confirm_password'],
+  });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
@@ -33,7 +39,8 @@ export const RegisterForm = () => {
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      await registerUser({ ...data, id: Date.now() });
+      const { confirm_password, ...payload } = data;
+      await registerUser({ ...payload, id: Date.now() });
       toast.success(t('register.success'));
       navigate('/login');
     } catch (error) {
@@ -147,6 +154,30 @@ export const RegisterForm = () => {
           input: {
             'aria-label': t('register.password'),
             'aria-invalid': !!errors.password,
+            startAdornment: (
+              <InputAdornment position="start">
+                <Lock />
+              </InputAdornment>
+            ),
+          },
+        }}
+      />
+
+      <TextField
+        label={t('register.confirm_password')}
+        fullWidth
+        variant="outlined"
+        type="password"
+        {...register('confirm_password')}
+        error={!!errors.confirm_password}
+        helperText={
+          errors.confirm_password &&
+          t(errors.confirm_password.message ?? 'register.errors.confirm_password')
+        }
+        slotProps={{
+          input: {
+            'aria-label': t('register.confirm_password'),
+            'aria-invalid': !!errors.confirm_password,
             startAdornment: (
               <InputAdornment position="start">
                 <Lock />
