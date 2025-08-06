@@ -12,8 +12,9 @@ import Grid from '@mui/material/Grid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWcagCriteria } from '@/hooks/useWcagCriteria';
+import type { WCAGPrinciple  } from '@/types/wcagCriteria.types';
 import { AccessibilityNew, FilterAlt } from '@mui/icons-material';
-import type { WCAGPrinciple, WCAGLevel, WCAGVersion } from '@/types/wcagCriteria.types';
+import type { WCAGLevel, WCAGVersion } from '@/types/common.types';
 
 export const WcagCriteriaForm = () => {
   const { t } = useTranslation();

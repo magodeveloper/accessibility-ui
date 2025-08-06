@@ -1,10 +1,7 @@
 import type { BaseEntity } from './base.types';
+import type { WCAGLevel, WCAGVersion } from './common.types';
 
 export type WCAGPrinciple = 'Perceptible' | 'Operable' | 'Comprensible' | 'Robusto';
-
-export type WCAGLevel = 'A' | 'AA' | 'AAA';
-
-export type WCAGVersion = '2.0' | '2.1' | '2.2';
 
 export interface WCAGCriterion extends BaseEntity {
   code: string;
