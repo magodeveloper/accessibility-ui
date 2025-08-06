@@ -1,10 +1,10 @@
-import { fetcher } from './fetcher';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { fetcher } from './fetcher';
 
 import type { Session, CreateSessionDTO } from '@/types/session.types';
 
-const SESSIONS_URL = 'mocks/data/sessions.json'; // Simulación local
+const SESSIONS_URL = 'mocks/data/sessions.json';
 
 export const sessionsService = {
   getAll: async (): Promise<Session[]> => {
@@ -35,14 +35,12 @@ export const sessionsService = {
 
   create: async (data: CreateSessionDTO): Promise<Session> => {
     try {
-      // Simulamos creación de sesión local (mock)
       const newSession: Session = {
         ...data,
         id: Date.now(),
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
-
       toast.success(i18n.t('sessionsService.session.success.create'));
       console.info('Sesión creada (mock):', newSession);
       return newSession;
@@ -55,7 +53,6 @@ export const sessionsService = {
 
   delete: async (sessionId: number): Promise<void> => {
     try {
-      // En backend real: await apiClient.delete(`/sessions/${sessionId}`);
       toast.success(i18n.t('sessionsService.session.success.delete'));
       console.info('Sesión eliminada (mock):', sessionId);
     } catch (error) {
@@ -64,4 +61,48 @@ export const sessionsService = {
       throw error;
     }
   },
+
+  // Operaciones reales con backend (preparadas, comentadas)
+  /*
+  getAll: async (): Promise<Session[]> => {
+    try {
+      const response = await apiClient.get<Session[]>('/sessions');
+      return response.data;
+    } catch (error) {
+      toast.error(i18n.t('sessionsService.session.errors.fetchAll'));
+      throw error;
+    }
+  },
+
+  getByUserId: async (user_id: number): Promise<Session | undefined> => {
+    try {
+      const response = await apiClient.get<Session>(`/sessions/user/${user_id}`);
+      return response.data;
+    } catch (error) {
+      toast.error(i18n.t('sessionsService.session.errors.fetchOne'));
+      throw error;
+    }
+  },
+
+  create: async (data: CreateSessionDTO): Promise<Session> => {
+    try {
+      const response = await apiClient.post<Session>('/sessions', data);
+      toast.success(i18n.t('sessionsService.session.success.create'));
+      return response.data;
+    } catch (error) {
+      toast.error(i18n.t('sessionsService.session.errors.create'));
+      throw error;
+    }
+  },
+
+  delete: async (sessionId: number): Promise<void> => {
+    try {
+      await apiClient.delete(`/sessions/${sessionId}`);
+      toast.success(i18n.t('sessionsService.session.success.delete'));
+    } catch (error) {
+      toast.error(i18n.t('sessionsService.session.errors.delete'));
+      throw error;
+    }
+  },
+  */
 };

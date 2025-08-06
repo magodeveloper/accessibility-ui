@@ -10,19 +10,15 @@ import type {
   CreateUserDTO,
   UpdateUserDTO,
   ChangePasswordRequest,
+  SessionToken,
 } from '@/types/user.types';
 
-// Ruta del archivo mock de usuarios
 const USERS_URL = 'mocks/data/users.json';
 
 export const usersService = {
-  /**
-   * Obtener todos los usuarios (mock)
-   */
   getAll: async (): Promise<User[]> => {
     try {
-      const users = await fetcher<User[]>(USERS_URL);
-      return users;
+      return await fetcher<User[]>(USERS_URL);
     } catch (error) {
       toast.error(i18n.t('usersService.errors.fetchAll'));
       console.error('getAll error:', error);
@@ -30,16 +26,11 @@ export const usersService = {
     }
   },
 
-  /**
-   * Obtener un usuario por ID (mock)
-   */
   getById: async (id: number): Promise<User | undefined> => {
     try {
       const users = await usersService.getAll();
       const user = users.find((u) => u.id === id);
-      if (!user) {
-        toast.warning(i18n.t('usersService.errors.notFound'));
-      }
+      if (!user) toast.warning(i18n.t('usersService.errors.notFound'));
       return user;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.fetchOne'));
@@ -48,16 +39,11 @@ export const usersService = {
     }
   },
 
-  /**
-   * Obtener un usuario por email y contraseña (mock)
-   */
   getByEmail: async (email: string, password: string): Promise<User | undefined> => {
     try {
       const users = await usersService.getAll();
       const user = users.find((u) => u.email === email && u.password === password);
-      if (!user) {
-        toast.warning(i18n.t('usersService.errors.notFound'));
-      }
+      if (!user) toast.warning(i18n.t('usersService.errors.notFound'));
       return user;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.fetchOne'));
@@ -66,27 +52,27 @@ export const usersService = {
     }
   },
 
-  /**
-   * Obtener usuario autenticado (mock)
-   */
   getAuthenticated: async (email: string, password: string): Promise<AuthenticatedUser | undefined> => {
     try {
       const user = await usersService.getByEmail(email, password);
       if (!user) return undefined;
 
-      const expires = new Date(Date.now() + 60 * 60 * 1000); // +1h
       const preferences = await preferencesService.getByUserId(user.id) ?? DefaultSettings;
 
-      return {
+      await usersService.invalidateSessions(user.email);
+
+      // Crear nueva sesión válida (15 minutos de expiración)
+      const newSession: SessionToken = {
+        token: `token-${user.email}-${Date.now()}`,
+        expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(), // 15 minutos
+      };
+
+      const authUser: AuthenticatedUser = {
         ...user,
         preferences,
-        sessions: [
-          {
-            token: `token-${user.email}-${Date.now()}`,
-            expires_at: expires.toISOString(),
-          },
-        ],
+        sessions: [newSession],
       };
+      return authUser;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.authenticated'));
       console.error(`getAuthenticated error (${email}):`, error);
@@ -94,9 +80,6 @@ export const usersService = {
     }
   },
 
-  /**
-   * Crear nuevo usuario (mock)
-   */
   create: async (data: CreateUserDTO): Promise<User> => {
     try {
       const newUser: User = {
@@ -115,21 +98,17 @@ export const usersService = {
     }
   },
 
-  /**
-   * Actualizar usuario (mock)
-   */
   update: async (id: number, data: UpdateUserDTO): Promise<User> => {
     try {
       const user = await usersService.getById(id);
-      if (!user) {
-        toast.warning(i18n.t('usersService.errors.notFound'));
-        throw new Error('User not found');
-      }
-      const updatedUser = {
+      if (!user) throw new Error('User not found');
+
+      const updatedUser: User = {
         ...user,
         ...data,
         updated_at: new Date().toISOString(),
       };
+
       toast.success(i18n.t('usersService.success.updated'));
       return updatedUser;
     } catch (error) {
@@ -139,9 +118,6 @@ export const usersService = {
     }
   },
 
-  /**
-   * Eliminar usuario (mock)
-   */
   delete: async (id: number): Promise<void> => {
     try {
       toast.success(i18n.t('usersService.success.deleted'));
@@ -151,9 +127,6 @@ export const usersService = {
     }
   },
 
-  /**
-   * Enviar correo de recuperación de contraseña (mock)
-   */
   forgotPassword: async (email: string): Promise<void> => {
     try {
       toast.info(i18n.t('usersService.success.recoverySent'));
@@ -163,13 +136,9 @@ export const usersService = {
     }
   },
 
-  /**
-   * Restablecer contraseña con token (mock)
-   */
   resetPassword: async (token: string, newPassword: string): Promise<void> => {
     try {
-      // Simula el uso de newPassword para evitar el error de variable no usada
-      console.log(`Reset password for token: ${token} with new password: ${newPassword}`);
+      console.info(`Reset password for token: ${token} => ${newPassword}`);
       toast.success(i18n.t('usersService.success.passwordReset'));
     } catch (error) {
       toast.error(i18n.t('usersService.errors.reset'));
@@ -177,17 +146,31 @@ export const usersService = {
     }
   },
 
-  /**
-   * Cambiar contraseña autenticado (mock)
-   */
   changePassword: async (id: number, payload: ChangePasswordRequest): Promise<void> => {
     try {
-      // Simula el uso de payload para evitar el error de variable no usada
-      console.log(`Change password for user ID: ${id} with payload:`, payload);
+      console.info(`Change password for user ID: ${id}`, payload);
       toast.success(i18n.t('usersService.success.passwordChanged'));
     } catch (error) {
       toast.error(i18n.t('usersService.errors.changePassword'));
       console.error(`changePassword error (ID: ${id}):`, error);
+    }
+  },
+
+  invalidateSessions: async (email: string): Promise<void> => {
+    try {
+      const activeSessionsStr = localStorage.getItem('activeSessions');
+      const activeSessions: Record<string, string[]> = activeSessionsStr ? JSON.parse(activeSessionsStr) : {};
+
+      // Elimina las sesiones del email dado
+      delete activeSessions[email];
+
+      localStorage.setItem('activeSessions', JSON.stringify(activeSessions));
+
+      console.info(`Invalidate all sessions for: ${email}`);
+      toast.success(i18n.t('usersService.success.sessionsCleared'));
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.sessionClear'));
+      console.error(`invalidateSessions error (${email}):`, error);
     }
   },
 

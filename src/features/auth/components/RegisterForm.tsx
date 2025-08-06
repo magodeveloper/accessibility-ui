@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, TextField, InputAdornment } from '@mui/material';
-import { Person, Email, Lock } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
-import { useUsers } from '@/hooks/useUsers';
 import { toast } from 'sonner';
+import { useForm } from 'react-hook-form';
+import { useUsers } from '@/hooks/useUsers';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Person, Email, Lock } from '@mui/icons-material';
+import { Box, Button, TextField, InputAdornment } from '@mui/material';
 
 const registerSchema = z
   .object({

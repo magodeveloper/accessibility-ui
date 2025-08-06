@@ -1,12 +1,20 @@
 import { create } from 'zustand';
 import type { WCAGCriterion } from '@/types/wcagCriteria.types';
 
-interface WCAGCriteriaState {
+export interface WCAGCriteriaState {
   criteria: WCAGCriterion[];
-  setCriteria: (criteria: WCAGCriterion[]) => void;
+  setCriteria: (data: WCAGCriterion[]) => void;
+  resetCriteria: () => void;
 }
 
-export const useWCAGCriteriaStore = create<WCAGCriteriaState>((set) => ({
+export const useWCAGCriteriaStore = create<WCAGCriteriaState>()((set) => ({
   criteria: [],
-  setCriteria: (criteria) => set({ criteria }),
+
+  setCriteria: (data) => {
+    set({ criteria: data });
+  },
+
+  resetCriteria: () => {
+    set({ criteria: [] });
+  },
 }));

@@ -1,6 +1,5 @@
 [
   {
-    "id": 1,
     "user_id": 1,
     "wcag_version": "2.2",
     "wcag_level": "AA",
@@ -9,12 +8,9 @@
     "report_format": "PDF",
     "notifications_enabled": true,
     "ai_response_level": "DETALLADO",
-    "font_size": 14,
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "font_size": 14
   },
   {
-    "id": 2,
     "user_id": 2,
     "wcag_version": "2.1",
     "wcag_level": "AA",
@@ -23,12 +19,9 @@
     "report_format": "HTML",
     "notifications_enabled": true,
     "ai_response_level": "INTERMEDIO",
-    "font_size": 14,
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "font_size": 14
   },
   {
-    "id": 3,
     "user_id": 3,
     "wcag_version": "2.0",
     "wcag_level": "A",
@@ -37,8 +30,6 @@
     "report_format": "EXCEL",
     "notifications_enabled": false,
     "ai_response_level": "BASICO",
-    "font_size": 14,
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "font_size": 14
   }
 ]

@@ -2,6 +2,10 @@
   "devTeam": "Equipo AccessibilityApp",
   "appName": "AccessibilityApp",
 
+  "session": {
+    "expired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente."
+  },
+
   "sessionsService": {
    "success": {
       "create": "Sesión iniciada correctamente",
@@ -43,7 +47,8 @@
       "delete": "Error al eliminar el usuario.",
       "recovery": "Error al enviar correo de recuperación.",
       "reset": "Error al restablecer la contraseña.",
-      "changePassword": "Error al cambiar la contraseña."
+      "changePassword": "Error al cambiar la contraseña.",
+      "sessionClear": "No se pudieron cerrar las sesiones anteriores"
     },
     "success": {
       "created": "Usuario creado correctamente.",
@@ -51,7 +56,23 @@
       "deleted": "Usuario eliminado correctamente.",
       "recoverySent": "Correo de recuperación enviado.",
       "passwordReset": "Contraseña restablecida correctamente.",
-      "passwordChanged": "Contraseña actualizada correctamente."
+      "passwordChanged": "Contraseña actualizada correctamente.",
+      "sessionsCleared": "Sesiones anteriores cerradas"
+    }
+  },
+
+  "wcagCriteriaService": {
+    "errors": {
+      "fetchAll": "No se pudieron obtener los criterios WCAG.",
+      "fetchOne": "No se pudo obtener el criterio WCAG.",
+      "create": "No se pudo crear el criterio WCAG.",
+      "update": "No se pudo actualizar el criterio WCAG.",
+      "delete": "No se pudo eliminar el criterio WCAG."
+    },
+    "success": {
+      "create": "Criterio WCAG creado exitosamente.",
+      "update": "Criterio WCAG actualizado correctamente.",
+      "delete": "Criterio WCAG eliminado correctamente."
     }
   },
 
@@ -82,6 +103,7 @@
   "menu": {
     "home": "Inicio",
     "analytics": "Análisis",
+    "wcag": "Criterios WCAG",
     "settings": "Configuración",
     "history": "Historial",
     "info": "Información",
@@ -177,22 +199,20 @@
     "visual_theme": "Tema visual",
     "wcag_version": "Versión WCAG",
     "wcag_level": "Nivel WCAG",
-    "report_format": "Formato del informe",
-    "ai_response_level": "Nivel de detalle IA",
-    "notifications_enabled": "Notificaciones por correo electrónico",
+    "report_format": "Formato de informe",
+    "ai_response_level": "Nivel de respuesta de IA",
+    "notifications_enabled": "Habilitar notificaciones",
     "font_size": "Tamaño de fuente",
-    "restore": "Restaurar valores predeterminados",
     "save": "Guardar cambios",
     "saving": "Guardando...",
+    "restore": "Restaurar valores por defecto",
+    "restored": "Preferencias restauradas a los valores predeterminados",
     "success": "Preferencias actualizadas correctamente",
     "error": "Error al actualizar las preferencias",
-    "restored": "Preferencias restauradas a los valores predeterminados",
-    "errors": {
-      "name": "El nombre es obligatorio",
-      "lastname": "El apellido es obligatorio",
-      "email": "El correo electrónico no es válido",
-      "password": "La contraseña debe tener al menos 6 caracteres",
-      "confirm_password": "Las contraseñas no coinciden"
+
+    "languages": {
+      "ES": "Español",
+      "EN": "Inglés"
     },
     "themes": {
       "CLARO": "Claro",
@@ -203,9 +223,42 @@
       "INTERMEDIO": "Intermedio",
       "DETALLADO": "Detallado"
     },
-    "languages": {
-      "ES": "Español",
-      "EN": "Inglés"
+
+    "errors": {
+      "name": "El nombre es obligatorio",
+      "lastname": "El apellido es obligatorio",
+      "email": "Correo electrónico inválido",
+      "password": "Contraseña inválida",
+      "confirm_password": "La confirmación no coincide",
+      "confirm_password_mismatch": "Las contraseñas no coinciden"
+    }
+  },
+
+  "wcag": {
+    "title": "Criterios de Accesibilidad",
+    "subtitle": "Explora y filtra las Pautas de Accesibilidad para el Contenido Web (WCAG).",
+    "loading": "Cargando criterios WCAG...",
+    "error": "Error al cargar los criterios WCAG.",
+    "labels": {
+      "code": "Código",
+      "name": "Nombre",
+      "description": "Descripción",
+      "principle": "Principio",
+      "version": "Versión",
+      "level": "Nivel"
+    },
+    "principles": {
+      "Perceptible": "Perceptible",
+      "Operable": "Operable",
+      "Comprensible": "Comprensible",
+      "Robusto": "Robusto"
+    },
+    "filters": {
+      "search": "Buscar por nombre o descripción...",
+      "principle": "Filtrar por Principio",
+      "version": "Filtrar por Versión",
+      "level": "Filtrar por Nivel",
+      "all": "Todos"
     }
   },
 

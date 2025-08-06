@@ -23,6 +23,7 @@ import {
   Help,
   Info,
   BarChart,
+  Checklist,
   DarkMode,
   LightMode,
   TextIncrease,
@@ -75,8 +76,8 @@ export const Header = () => {
   const toggleDrawer = () => setDrawerOpen(prev => !prev);
 
   const menuItems = isAuthenticated
-    ? ['home', 'analytics', 'settings', 'history', 'info', 'help']
-    : ['home', 'analytics', 'info', 'help'];
+    ? ['home', 'analytics', 'wcag', 'settings', 'history', 'info', 'help']
+    : ['home', 'analytics', 'wcag', 'info', 'help'];
 
   const renderLanguageSelector = (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -149,6 +150,7 @@ export const Header = () => {
             {{
               home: <Home />,
               analytics: <BarChart />,
+              wcag: <Checklist />,
               settings: <Settings />,
               history: <History />,
               info: <Info />,
@@ -185,6 +187,7 @@ export const Header = () => {
                   {{
                     home: <Home />,
                     analytics: <BarChart />,
+                    wcag: <Checklist />,
                     settings: <Settings />,
                     history: <History />,
                     info: <Info />,

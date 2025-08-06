@@ -5,11 +5,11 @@
     "name": "John",
     "lastname": "Doe",
     "email": "jdoe@example.com",
-    "password": "hashed_password_1",
+    "password": "$2b$10$abcdefghijk1234567890abcdefghijk1234567890abcdefghijk",   
     "role": "ADMIN",
-    "registration_date": "2025-01-01T00:00:00Z",
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "status": "ACTIVE",
+    "email_confirmed": true,
+    "last_login": "2025-08-05 08:15:00"
   },
   {
     "id": 2,
@@ -17,11 +17,11 @@
     "name": "Alice",
     "lastname": "Smith",
     "email": "asmith@example.com",
-    "password": "hashed_password_2",
+    "password": "$2b$10$zyxwvutsrqponmlkjihgfedzyxwvutsrqponmlkjihgfedzyxwvu",  
     "role": "USER",
-    "registration_date": "2025-01-01T00:00:00Z",
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "status": "ACTIVE",
+    "email_confirmed": false,
+    "last_login": "2025-08-04 14:30:00"
   },
   {
     "id": 3,
@@ -29,10 +29,10 @@
     "name": "Bruce",
     "lastname": "Wayne",
     "email": "bwayne@example.com",
-    "password": "hashed_password_3",
+    "password": "$2b$10$lmnopqrstuv9876543210lmnopqrstuv9876543210lmnopqrstuv",  
     "role": "USER",
-    "registration_date": "2025-01-01T00:00:00Z",
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "status": "BLOCKED",
+    "email_confirmed": true,
+    "last_login": "2025-08-01 21:00:00"
   }
 ]

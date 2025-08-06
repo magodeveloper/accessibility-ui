@@ -2,6 +2,10 @@
   "appName": "AccessibilityApp",
   "devTeam": "AccessibilityApp Team",
 
+  "session": {
+    "expired": "Your session has expired. Please log in again."
+  },
+
   "sessionsService": {
     "success": {
       "create": "Session started successfully",
@@ -43,7 +47,8 @@
       "delete": "Error deleting user.",
       "recovery": "Error sending recovery email.",
       "reset": "Error resetting password.",
-      "changePassword": "Error changing password."
+      "changePassword": "Error changing password.",
+      "sessionClear": "Could not close previous sessions"
     },
     "success": {
       "created": "User created successfully.",
@@ -51,7 +56,23 @@
       "deleted": "User deleted successfully.",
       "recoverySent": "Recovery email sent.",
       "passwordReset": "Password reset successfully.",
-      "passwordChanged": "Password changed successfully."
+      "passwordChanged": "Password changed successfully.",
+      "sessionsCleared": "Previous sessions closed"
+    }
+  },
+
+  "wcagCriteriaService": {
+    "errors": {
+      "fetchAll": "Failed to fetch WCAG criteria.",
+      "fetchOne": "Failed to fetch WCAG criterion.",
+      "create": "Failed to create WCAG criterion.",
+      "update": "Failed to update WCAG criterion.",
+      "delete": "Failed to delete WCAG criterion."
+    },
+    "success": {
+      "create": "WCAG criterion created successfully.",
+      "update": "WCAG criterion updated successfully.",
+      "delete": "WCAG criterion deleted successfully."
     }
   },
 
@@ -82,6 +103,7 @@
   "menu": {
     "home": "Home",
     "analytics": "Analytics",
+    "wcag": "WCAG Criteria",
     "settings": "Settings",
     "history": "History",
     "info": "Information",
@@ -167,31 +189,29 @@
   "preferences": {
     "title": "User Preferences",
     "subtitle": "Update your personal information and accessibility preferences",
-    "name": "Name",
-    "lastname": "Last name",
-    "email": "Email",
+    "name": "First Name",
+    "lastname": "Last Name",
+    "email": "Email Address",
     "password": "Password",
-    "confirm_password": "Confirm password",
+    "confirm_password": "Confirm Password",
     "language": "Language",
-    "visual_theme": "Visual theme",
-    "wcag_version": "WCAG version",
-    "wcag_level": "WCAG level",
-    "report_format": "Report format",
-    "ai_response_level": "AI response level",
-    "notifications_enabled": "Email notifications",
-    "font_size": "Font size",
-    "restore": "Restore default values",
-    "save": "Save changes",
+    "visual_theme": "Visual Theme",
+    "wcag_version": "WCAG Version",
+    "wcag_level": "WCAG Level",
+    "report_format": "Report Format",
+    "ai_response_level": "AI Response Level",
+    "notifications_enabled": "Enable Notifications",
+    "font_size": "Font Size",
+    "save": "Save Changes",
     "saving": "Saving...",
+    "restore": "Restore Defaults",
+    "restored": "Preferences restored to default values",
     "success": "Preferences updated successfully",
     "error": "Failed to update preferences",
-    "restored": "Preferences restored to defaults",
-    "errors": {
-      "name": "Name is required",
-      "lastname": "Last name is required",
-      "email": "Email must be valid",
-      "password": "Password must be at least 6 characters",
-      "confirm_password": "Passwords do not match"
+
+    "languages": {
+      "ES": "Spanish",
+      "EN": "English"
     },
     "themes": {
       "CLARO": "Light",
@@ -202,9 +222,42 @@
       "INTERMEDIO": "Intermediate",
       "DETALLADO": "Detailed"
     },
-    "languages": {
-      "ES": "Spanish",
-      "EN": "English"
+
+    "errors": {
+      "name": "Name is required",
+      "lastname": "Last name is required",
+      "email": "Invalid email address",
+      "password": "Invalid password",
+      "confirm_password": "Passwords do not match",
+      "confirm_password_mismatch": "Passwords do not match"
+    }
+  },
+
+ "wcag": {
+    "title": "Accessibility Criteria",
+    "subtitle": "Explore and filter the Web Content Accessibility Guidelines (WCAG).",
+    "loading": "Loading WCAG criteria...",
+    "error": "Failed to load WCAG criteria.",
+    "labels": {
+      "code": "Code",
+      "name": "Name",
+      "description": "Description",
+      "principle": "Principle",
+      "version": "Version",
+      "level": "Level"
+    },
+    "principles": {
+      "Perceptible": "Perceivable",
+      "Operable": "Operable",
+      "Comprensible": "Understandable",
+      "Robusto": "Robust"
+    },
+    "filters": {
+      "search": "Search by name or description...",
+      "principle": "Filter by Principle",
+      "version": "Filter by Version",
+      "level": "Filter by Level",
+      "all": "All"
     }
   },
 

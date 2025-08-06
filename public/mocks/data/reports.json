@@ -1,20 +1,17 @@
 [
   {
-    "id": 1,
     "analysis_id": 1,
     "format": "PDF",
-    "file_path": "/reports/analysis1.pdf",
-    "generation_date": "2025-01-01T00:00:00Z",
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "file_path": "/reports/analysis1.pdf"
   },
   {
-    "id": 2,
     "analysis_id": 2,
     "format": "HTML",
-    "file_path": "/reports/analysis2.html",
-    "generation_date": "2025-01-01T00:00:00Z",
-    "created_at": "2025-01-01T00:00:00Z",
-    "updated_at": "2025-01-01T00:00:00Z"
+    "file_path": "/reports/analysis2.html"
+  },
+  {
+    "analysis_id": 3,
+    "format": "JSON",
+    "file_path": "/reports/analysis3.json"
   }
 ]

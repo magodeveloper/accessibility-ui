@@ -13,15 +13,15 @@ import {
   Switch,
   Slider,
 } from '@mui/material';
-import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Email, Lock, Person } from '@mui/icons-material';
-
+import { useEffect } from 'react';
 import { useUsers } from '@/hooks/useUsers';
+import { useTranslation } from 'react-i18next';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { usePreferences } from '@/hooks/usePreferences';
+import { Email, Lock, Person } from '@mui/icons-material';
 
 const preferenceSchema = z
   .object({
@@ -74,28 +74,37 @@ export const PreferenceForm = () => {
     },
   });
 
+  useEffect(() => {
+    reset({
+      name: currentUser?.name ?? '',
+      lastname: currentUser?.lastname ?? '',
+      email: currentUser?.email ?? '',
+      password: '',
+      confirm_password: '',
+      ...preferences,
+    });
+  }, [preferences, currentUser, reset]);
+
   const onSubmit = async (data: PreferenceFormData) => {
     try {
-      await updatePreferences(
-        {
-          preferences: {
-            language: data.language,
-            visual_theme: data.visual_theme,
-            wcag_version: data.wcag_version,
-            wcag_level: data.wcag_level,
-            report_format: data.report_format,
-            ai_response_level: data.ai_response_level,
-            notifications_enabled: data.notifications_enabled,
-            font_size: data.font_size,
-          },
-          user: {
-            name: data.name,
-            lastname: data.lastname,
-            email: data.email,
-            ...(data.password ? { password: data.password } : {}),
-          }
-        }
-      );
+      await updatePreferences({
+        preferences: {
+          language: data.language,
+          visual_theme: data.visual_theme,
+          wcag_version: data.wcag_version,
+          wcag_level: data.wcag_level,
+          report_format: data.report_format,
+          ai_response_level: data.ai_response_level,
+          notifications_enabled: data.notifications_enabled,
+          font_size: data.font_size,
+        },
+        user: {
+          name: data.name,
+          lastname: data.lastname,
+          email: data.email,
+          ...(data.password ? { password: data.password } : {}),
+        },
+      });
 
       toast.success(t('preferences.success'));
     } catch (error) {
@@ -106,14 +115,6 @@ export const PreferenceForm = () => {
 
   const handleRestore = () => {
     resetPreferences();
-    reset({
-      name: currentUser?.name ?? '',
-      lastname: currentUser?.lastname ?? '',
-      email: currentUser?.email ?? '',
-      password: '',
-      confirm_password: '',
-      ...preferences,
-    });
     toast.info(t('preferences.restored'));
   };
 

@@ -8,8 +8,8 @@ import type {
 } from '@/types/user.types';
 
 interface UsersState {
-  users: User[];
-  currentUser: AuthenticatedUser | null;
+  users: User[]; 
+  currentUser: AuthenticatedUser | null;       
   setUsers: (users: User[]) => void;
   addUser: (userData: CreateUserDTO) => void;
   updateUser: (id: number, data: UpdateUserDTO) => void;

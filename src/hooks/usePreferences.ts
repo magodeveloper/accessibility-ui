@@ -1,10 +1,9 @@
 import React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-
-import { usePreferencesStore } from '@/store/preferencesStore';
 import { useUsersStore } from '@/store/usersStore';
 import { preferencesService } from '@/api/preferencesService';
+import { usePreferencesStore } from '@/store/preferencesStore';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type {
   UpdatePreferenceDTO,
@@ -13,10 +12,6 @@ import type {
 } from '@/types/preference.types';
 import type { UpdateUserDTO } from '@/types/user.types';
 
-/**
- * Hook personalizado para manejar las preferencias del usuario autenticado o anónimo.
- * Integra Zustand, React Query e i18n.
- */
 export function usePreferences() {
   const {
     preferences,
@@ -37,12 +32,10 @@ export function usePreferences() {
 
   const user_id = currentUser?.id;
 
-  // Cambiar idioma de la app cuando cambia en preferencias
   React.useEffect(() => {
     i18n.changeLanguage(preferences.language.toLowerCase());
   }, [preferences.language, i18n]);
 
-  // Cargar preferencias remotas (solo si usuario autenticado)
   const { data, isLoading, isError, refetch } = useQuery<Preference>({
     queryKey: ['preferences', user_id],
     queryFn: async () => {
@@ -50,18 +43,16 @@ export function usePreferences() {
       if (!result) throw new Error('No preference found');
       return result;
     },
-    enabled: !!user_id && !loadedFromAPI, // solo si no se cargó ya
+    enabled: !!user_id && !loadedFromAPI,
     staleTime: 1000 * 60 * 10,
   });
 
-  // Inicializar preferencias desde API solo si aún no se cargaron
   React.useEffect(() => {
     if (data && user_id && !loadedFromAPI) {
       setPreferences(data);
     }
   }, [data, user_id, loadedFromAPI, setPreferences]);
 
-  // Crear preferencias (solo para nuevos usuarios)
   const createMutation = useMutation({
     mutationFn: (payload: CreatePreferenceDTO) =>
       preferencesService.create(payload),
@@ -71,7 +62,6 @@ export function usePreferences() {
     },
   });
 
-  // Actualizar preferencias y opcionalmente datos del usuario
   const updateMutation = useMutation({
     mutationFn: async ({
       preferences,
@@ -91,30 +81,21 @@ export function usePreferences() {
   });
 
   return {
-    // Preferencias actuales
     preferences,
     language: preferences.language,
     visual_theme: preferences.visual_theme,
     font_size: preferences.font_size,
-
-    // Estado
     isLoading,
     isError,
-
-    // Acciones locales
     setLanguage,
     setTheme,
     setFontSize,
     increaseFontSize,
     decreaseFontSize,
     resetPreferences,
-
-    // Mutaciones
     createPreferences: createMutation.mutateAsync,
     updatePreferences: updateMutation.mutateAsync,
     updatePreferencesAndUser,
-
-    // Control de sincronización
     refetchPreferences: refetch,
   };
 }

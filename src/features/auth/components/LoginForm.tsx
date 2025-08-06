@@ -1,11 +1,10 @@
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import { zodResolver } from '@hookform/resolvers/zod';
-
 import { useUsers } from '@/hooks/useUsers';
+import { useTranslation } from 'react-i18next';
 import { usersService } from '@/api/usersService';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 
 import {
   Box,
@@ -52,7 +51,7 @@ export const LoginForm = () => {
         formData.password
       );
       if (response) {
-        login(response);
+        login(formData.email, formData.password);
         toast.success(t('login.success'));
         navigate('/');
       } else {

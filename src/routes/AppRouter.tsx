@@ -1,17 +1,18 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
 import { PublicRoute } from './PublicRoute';
 import { ProtectedRoute } from './ProtectedRoute';
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { RegisterPage } from '@/features/auth/pages/RegisterPage';
-import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
-import { HomePage } from '../features/home/pages/HomePage';
-import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { AnalyticsPage } from '@/features/analysis/pages/AnalyticsPage';
-import { HistoryPage } from '@/features/history/pages/HistoryPage';
-import { PreferencePage } from '@/features/auth/pages/PreferencePage';
 import { InfoPage } from '@/features/info/pages/InfoPage';
 import { HelpPage } from '@/features/help/pages/HelpPage';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { HomePage } from '../features/home/pages/HomePage';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { RegisterPage } from '@/features/auth/pages/RegisterPage';
+import { HistoryPage } from '@/features/history/pages/HistoryPage';
+import { PreferencePage } from '@/features/auth/pages/PreferencePage';
+import { AnalyticsPage } from '@/features/analysis/pages/AnalyticsPage';
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
+import { WcagCriteriaPage } from '@/features/wcag/pages/WcagCriteriaPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 
 export const AppRouter = () => {
   return (
@@ -25,12 +26,13 @@ export const AppRouter = () => {
       </Route>
 
       {/* Rutas públicas accesibles para todos */}
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/home" element={<HomePage />} />
-      <Route path="/analytics" element={<AnalyticsPage />} />
       <Route path="/info" element={<InfoPage />} />
       <Route path="/help" element={<HelpPage />} />
+      <Route path="/home" element={<HomePage />} />
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/wcag" element={<WcagCriteriaPage />} />
+      <Route path="/analytics" element={<AnalyticsPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
 
       {/* Rutas protegidas para usuarios autenticados */}
       <Route element={<ProtectedRoute />}>

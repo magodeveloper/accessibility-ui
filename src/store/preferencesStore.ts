@@ -1,17 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-import { DefaultSettings } from '@/constants/defaultSettings';
-import type { Preference, UpdatePreferenceDTO } from '@/types/preference.types';
 import type { UpdateUserDTO } from '@/types/user.types';
 import { preferencesService } from '@/api/preferencesService';
+import type { Preference, UpdatePreferenceDTO } from '@/types/preference.types';
+import { DefaultSettings, MIN_FONT_SIZE, MAX_FONT_SIZE } from '@/constants/defaultSettings';
+
 import { useUsersStore } from './usersStore';
 
 export interface PreferencesState {
   preferences: Preference;
   loadedFromAPI: boolean;
-
-  // Acciones locales
   setPreferences: (prefs: Preference) => void;
   resetPreferences: () => void;
   setLanguage: (language: Preference['language']) => void;
@@ -19,8 +17,6 @@ export interface PreferencesState {
   setFontSize: (size: Preference['font_size']) => void;
   increaseFontSize: () => void;
   decreaseFontSize: () => void;
-
-  // Actualización remota
   updatePreferencesAndUser: (
     prefs: UpdatePreferenceDTO,
     user?: UpdateUserDTO
@@ -65,7 +61,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         set((state) => ({
           preferences: {
             ...state.preferences,
-            font_size: Math.min(state.preferences.font_size + 1, 30),
+            font_size: Math.min(state.preferences.font_size + 1, MAX_FONT_SIZE),
           },
         })),
 
@@ -73,7 +69,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         set((state) => ({
           preferences: {
             ...state.preferences,
-            font_size: Math.max(state.preferences.font_size - 1, 10),
+            font_size: Math.max(state.preferences.font_size - 1, MIN_FONT_SIZE),
           },
         })),
 

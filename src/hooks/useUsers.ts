@@ -4,15 +4,14 @@ import { useUsersStore } from '@/store/usersStore';
 import { usersService } from '@/api/usersService';
 
 import type {
-  AuthenticatedUser,
   CreateUserDTO,
-  SessionToken,
   ForgotPasswordRequest,
   ResetPasswordRequest,
   ChangePasswordRequest,
+  UpdateUserDTO,
 } from '@/types/user.types';
 
-export function useUsers(email?: string, password?: string) {
+export function useUsers() {
   const {
     users,
     currentUser,
@@ -33,7 +32,7 @@ export function useUsers(email?: string, password?: string) {
   } = useQuery({
     queryKey: ['users'],
     queryFn: () => usersService.getAll(),
-    staleTime: 1000 * 60 * 10,
+    staleTime: 1000 * 60 * 10, // 10 minutos
   });
 
   useEffect(() => {
@@ -42,46 +41,31 @@ export function useUsers(email?: string, password?: string) {
     }
   }, [usersData, setUsers]);
 
-  const {
-    data: authenticatedUser,
-    isLoading: isLoadingCurrent,
-    isError: isErrorCurrent,
-    refetch: refetchCurrentUser,
-  } = useQuery({
-    queryKey: ['auth', email, password],
-    queryFn: async () => {
-      if (!email || !password) throw new Error('Credenciales incompletas');
-      return await usersService.getAuthenticated(email, password);
-    },
-    enabled: !!email && !!password,
-    staleTime: 1000 * 60 * 10,
-  });
+  const login = async (email: string, password: string) => {
+    const authUser = await usersService.getAuthenticated(email, password);
+    if (!authUser) throw new Error('Usuario o contraseña inválidos');
+    setCurrentUser(authUser);
+  };
 
-  useEffect(() => {
-    if (authenticatedUser) {
-      setCurrentUser(authenticatedUser);
-    }
-  }, [authenticatedUser, setCurrentUser]);
-
-  const login = async (user: CreateUserDTO | AuthenticatedUser) => {
-    const isAuthenticatedUser = 'sessions' in user && 'preferences' in user;
-
-    let authenticated: AuthenticatedUser;
-    if (isAuthenticatedUser) {
-      authenticated = user;
-    } else {
-      const fetched = await usersService.getAuthenticated(user.email, user.password);
-      if (!fetched) throw new Error('Usuario no encontrado');
-      authenticated = fetched;
-      addUser(user);
-    }
-    setCurrentUser(authenticated);
+  const logout = () => {
+    logoutUser();
   };
 
   const register = async (data: CreateUserDTO) => {
     const newUser = await usersService.create(data);
     addUser(newUser);
     return newUser;
+  };
+
+  const updateProfile = async (id: number, data: UpdateUserDTO) => {
+    const updated = await usersService.update(id, data);
+    updateUser(id, updated); // Actualiza store
+    return updated;
+  };
+
+  const removeUser = async (id: number) => {
+    await usersService.delete(id);
+    deleteUser(id);
   };
 
   const recoverPassword = async (payload: ForgotPasswordRequest) => {
@@ -96,47 +80,40 @@ export function useUsers(email?: string, password?: string) {
     await usersService.changePassword(id, payload);
   };
 
-  const logout = () => logoutUser();
-
   const isAuthenticated = !!currentUser;
 
-  const allValidSessions: SessionToken[] = useMemo(() => {
+  const allValidSessions = useMemo(() => {
     if (!currentUser?.sessions) return [];
     const now = new Date();
     return currentUser.sessions.filter((s) => new Date(s.expires_at) > now);
   }, [currentUser]);
 
-  const activeSession: SessionToken | null = useMemo(() => {
+  const activeSession = useMemo(() => {
     return allValidSessions.length > 0 ? allValidSessions[0] : null;
   }, [allValidSessions]);
 
-  const accessToken: string | null = activeSession?.token ?? null;
+  const accessToken = activeSession?.token ?? null;
+  const hasActiveSession = !!accessToken;
 
   return {
     users,
     currentUser,
     isAuthenticated,
+    hasActiveSession,
     userProfile: getUserProfile(),
-
     isLoadingUsers,
     isErrorUsers,
-    isLoadingCurrent,
-    isErrorCurrent,
-
     login,
     logout,
     register,
-    updateUser,
-    deleteUser,
+    updateProfile,
+    removeUser,
     recoverPassword,
     resetPassword,
     changePassword,
-
     allValidSessions,
     activeSession,
     accessToken,
-
     refetchUsers,
-    refetchCurrentUser,
   };
 }

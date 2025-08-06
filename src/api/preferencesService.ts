@@ -11,9 +11,7 @@ import type {
 const PREFERENCES_URL = 'mocks/data/preferences.json';
 
 export const preferencesService = {
-  /**
-   * Obtener todas las preferencias (mock local)
-   */
+
   getAll: async (): Promise<Preference[]> => {
     try {
       const preferences = await fetcher<Preference[]>(PREFERENCES_URL);
@@ -25,9 +23,6 @@ export const preferencesService = {
     }
   },
 
-  /**
-   * Obtener preferencias por ID de usuario (mock local)
-   */
   getByUserId: async (user_id: number): Promise<Preference | undefined> => {
     try {
       const preferences = await preferencesService.getAll();
@@ -43,9 +38,6 @@ export const preferencesService = {
     }
   },
 
-  /**
-   * Actualizar preferencias de usuario (mock local)
-   */
   update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
     try {
       const updatedPreference: Preference = {
@@ -55,7 +47,6 @@ export const preferencesService = {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       } as Preference;
-
       toast.success(i18n.t('preferencesService.success.update'));
       console.info('Preferencias actualizadas (mock):', updatedPreference);
       return updatedPreference;
@@ -66,9 +57,6 @@ export const preferencesService = {
     }
   },
 
-  /**
-   * Crear preferencias para un nuevo usuario (mock local)
-   */
   create: async (data: CreatePreferenceDTO): Promise<Preference> => {
     try {
       const newPreference: Preference = {
@@ -88,9 +76,6 @@ export const preferencesService = {
     }
   },
 
-  /**
-   * Eliminar preferencias de un usuario (mock local)
-   */
   delete: async (user_id: number): Promise<void> => {
     try {
       toast.success(i18n.t('preferencesService.success.delete'));

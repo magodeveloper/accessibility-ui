@@ -7,11 +7,11 @@ import {
   TextField,
   InputAdornment,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import { useUsers } from '@/hooks/useUsers';
 import { toast } from 'sonner';
-import { LockReset } from '@mui/icons-material';
+import { useUsers } from '@/hooks/useUsers';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { LockReset } from '@mui/icons-material';
 
 const resetSchema = z.object({
   new_password: z.string().min(6, { message: 'reset.errors.new_password' }),

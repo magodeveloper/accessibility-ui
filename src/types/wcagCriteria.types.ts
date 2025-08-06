@@ -1,12 +1,22 @@
-import type { BaseEntity } from "./base.types";
-import type { WCAGLevel, WCAGVersion } from "./common.types";
+import type { BaseEntity } from './base.types';
+
+export type WCAGPrinciple = 'Perceptible' | 'Operable' | 'Comprensible' | 'Robusto';
+
+export type WCAGLevel = 'A' | 'AA' | 'AAA';
+
+export type WCAGVersion = '2.0' | '2.1' | '2.2';
 
 export interface WCAGCriterion extends BaseEntity {
   code: string;
-  name: string;
+  principle: WCAGPrinciple;
+  guideline: string;
+  description: string;
   level: WCAGLevel;
   version: WCAGVersion;
-  description: string;
 }
 
-export interface CreateWCAGCriterionDTO extends Omit<WCAGCriterion, 'id' | 'created_at' | 'updated_at'> {}
+export interface CreateWCAGCriterionDTO
+  extends Omit<WCAGCriterion, keyof BaseEntity> {}
+
+export interface UpdateWCAGCriterionDTO
+  extends Partial<Omit<WCAGCriterion, keyof BaseEntity>> {}

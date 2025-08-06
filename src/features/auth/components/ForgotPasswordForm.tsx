@@ -7,10 +7,10 @@ import {
   TextField,
   InputAdornment,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import { useUsers } from '@/hooks/useUsers';
 import { toast } from 'sonner';
 import { Email } from '@mui/icons-material';
+import { useUsers } from '@/hooks/useUsers';
+import { useTranslation } from 'react-i18next';
 
 const forgotSchema = z.object({
   email: z.string().email({ message: 'forgot.errors.email' }),
