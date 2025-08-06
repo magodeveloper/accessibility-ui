@@ -76,6 +76,22 @@
     }
   },
 
+  "analysisService": {
+    "errors": {
+      "fetchAll": "Failed to load the list of analyses.",
+      "fetchOne": "Failed to load the requested analysis.",
+      "notFound": "Analysis not found.",
+      "create": "Error while creating the analysis.",
+      "update": "Error while updating the analysis.",
+      "delete": "Error while deleting the analysis."
+    },
+    "success": {
+      "created": "Analysis created successfully.",
+      "updated": "Analysis updated successfully.",
+      "deleted": "Analysis deleted successfully."
+    }
+  },
+
   "footer": {
     "github": "GitHub Repository",
     "linkedin": "LinkedIn Profile",
@@ -261,6 +277,35 @@
     }
   },
 
+ "analysis": {
+    "title": "New Accessibility Analysis",
+    "subtitle": "Fill out the form below to start an automated web accessibility analysis.",
+    "form": {
+      "content_type": "Content type",
+      "url": "URL",
+      "html": "HTML",
+      "source_url": "Source URL",
+      "content_input": "HTML content",
+      "tool_used": "Analysis tool",
+      "both": "Both",
+      "wcag_version": "WCAG version",
+      "wcag_level": "WCAG level",
+      "preview": "Code preview",
+      "submit": "Start analysis"
+    },
+    "errors": {
+      "required_url": "You must enter a valid URL.",
+      "invalid_html": "You must enter valid HTML content with < > tags.",
+      "unexpected": "An unexpected error occurred while processing the analysis."
+    },
+    "temporary_result": "Temporary analysis started without authenticated user."
+  },
+
+  "codeViewer": {
+    "default_title": "Code snippet",
+    "empty": "No code to display."
+  },
+
 
 
 
@@ -269,10 +314,6 @@
     "description": "The all-in-one solution to analyze and improve your web application's accessibility.",
     "cta_login": "Log in",
     "cta_explore": "Explore the system"
-  },
-  "analytics": {
-    "title": "Accessibility Analysis",
-    "description": "Here you can review the results of your accessibility analyses."
   },
   "settings": {
     "title": "Settings",

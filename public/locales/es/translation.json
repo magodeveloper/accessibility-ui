@@ -76,6 +76,22 @@
     }
   },
 
+  "analysisService": {
+    "errors": {
+      "fetchAll": "No se pudo cargar la lista de análisis.",
+      "fetchOne": "No se pudo cargar el análisis solicitado.",
+      "notFound": "Análisis no encontrado.",
+      "create": "Error al crear el análisis.",
+      "update": "Error al actualizar el análisis.",
+      "delete": "Error al eliminar el análisis."
+    },
+    "success": {
+      "created": "Análisis creado correctamente.",
+      "updated": "Análisis actualizado.",
+      "deleted": "Análisis eliminado."
+    }
+  },
+
   "footer": {
     "github": "Repositorio en GitHub",
     "linkedin": "Perfil en LinkedIn",
@@ -262,6 +278,34 @@
     }
   },
 
+  "analysis": {
+    "title": "Nuevo análisis de accesibilidad",
+    "subtitle": "Completa el siguiente formulario para iniciar un análisis automático de accesibilidad web.",
+    "form": {
+      "content_type": "Tipo de contenido",
+      "url": "URL",
+      "html": "HTML",
+      "source_url": "URL de origen",
+      "content_input": "Contenido HTML",
+      "tool_used": "Herramienta de análisis",
+      "both": "Ambas",
+      "wcag_version": "Versión WCAG",
+      "wcag_level": "Nivel WCAG",
+      "preview": "Vista previa del código",
+      "submit": "Iniciar análisis"
+    },
+    "errors": {
+      "required_url": "Debe ingresar una URL válida.",
+      "invalid_html": "Debe ingresar contenido HTML válido con etiquetas < >.",
+      "unexpected": "Ocurrió un error inesperado al procesar el análisis."
+    },
+    "temporary_result": "Análisis temporal iniciado sin usuario autenticado."
+  },
+
+  "codeViewer": {
+    "default_title": "Fragmento de código",
+    "empty": "No hay código para mostrar."
+  },
 
 
   "home": {
@@ -269,10 +313,6 @@
     "description": "La solución integral para analizar y mejorar la accesibilidad de tus aplicaciones web.",
     "cta_login": "Iniciar sesión",
     "cta_explore": "Explorar el sistema"
-  },
-  "analytics": {
-    "title": "Análisis de Accesibilidad",
-    "description": "Aquí puedes revisar los resultados de tus análisis de accesibilidad."
   },
   "settings": {
     "title": "Configuración",

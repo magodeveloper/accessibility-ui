@@ -8,7 +8,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { HistoryPage } from '@/features/history/pages/HistoryPage';
 import { PreferencePage } from '@/features/auth/pages/PreferencePage';
-import { AnalyticsPage } from '@/features/analysis/pages/AnalyticsPage';
+import { AnalysisPage } from '@/features/analysis/pages/AnalyticsPage';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { WcagCriteriaPage } from '@/features/wcag/pages/WcagCriteriaPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
@@ -31,7 +31,7 @@ export const AppRouter = () => {
       <Route path="/home" element={<HomePage />} />
       <Route path="/" element={<DashboardPage />} />
       <Route path="/wcag" element={<WcagCriteriaPage />} />
-      <Route path="/analytics" element={<AnalyticsPage />} />
+      <Route path="/analytics" element={<AnalysisPage />} />
       <Route path="/dashboard" element={<DashboardPage />} />
 
       {/* Rutas protegidas para usuarios autenticados */}
