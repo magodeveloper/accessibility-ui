@@ -280,7 +280,7 @@
  "analysis": {
     "title": "New Accessibility Analysis",
     "subtitle": "Complete the form below to start an automatic web accessibility analysis.",
-    "success_analysis": "✅ Accessibility analysis completed successfully.",
+    "success_analysis": "Accessibility analysis completed successfully.",
     "form": {
       "content_type": "Content Type",
       "url": "URL",
@@ -385,9 +385,7 @@
     }
   },
 
-
-
-
+  
 
   "home": {
     "title": "Welcome to AccessibilityApp",

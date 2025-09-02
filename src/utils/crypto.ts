@@ -10,7 +10,7 @@ export function encryptData(data: string, key: string): string {
   try {
     // Base64 encoding con rotación simple (NO es criptografía real)
     // Para producción, considerar Web Crypto API o biblioteca externa
-    const encoded = btoa(unescape(encodeURIComponent(data)));
+    const encoded = btoa(encodeURIComponent(data));
     const keyHash = simpleHash(key);
 
     // XOR simple con clave
@@ -39,7 +39,7 @@ export function decryptData(encryptedData: string, key: string): string {
       decrypted += String.fromCharCode(charCode);
     }
 
-    return decodeURIComponent(escape(atob(decrypted)));
+    return decodeURIComponent(atob(decrypted));
   } catch (error) {
     console.error('Decryption error:', error);
     throw new Error('Failed to decrypt data');

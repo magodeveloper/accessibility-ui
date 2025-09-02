@@ -18,9 +18,8 @@ export const AnalysisPage = () => {
         keywords={['análisis accesibilidad', 'WCAG evaluation', 'web accessibility audit']}
       />
 
-      <Container maxWidth="md" sx={{ py: 5 }}>
+      <Container maxWidth="md" sx={{ py: 5 }} component="main">
         <Box
-          role="main"
           aria-labelledby="analysis-title"
           display="flex"
           flexDirection="column"

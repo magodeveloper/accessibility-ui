@@ -32,7 +32,7 @@ const PreferencePage = lazy(() =>
   })),
 );
 const AnalysisPage = lazy(() =>
-  import('@/features/analysis/pages/AnalyticsPage').then(module => ({
+  import('@/features/analysis/pages/AnalysisPage').then(module => ({
     default: module.AnalysisPage,
   })),
 );

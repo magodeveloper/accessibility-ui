@@ -16,7 +16,7 @@ const darkTheme = createTheme({
       secondary: '#bbbbbb',
     },
   },
-  typography: getTypography(16),
+  typography: { ...getTypography(16) },
 });
 
 export default darkTheme;

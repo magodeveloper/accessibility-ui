@@ -12,7 +12,7 @@ const lightTheme = createTheme({
       paper: '#ffffff',
     },
   },
-  typography: { ...getTypography(16) }, // Usa spread para asegurar el tipo correcto
+  typography: { ...getTypography(16) },
 });
 
 export default lightTheme;

@@ -2,7 +2,7 @@
  * Utilidades para importaciones optimizadas de Material-UI
  * Ayuda con tree shaking y reduce el bundle size
  *
- * ✅ OPTIMIZACIÓN COMPLETA - Punto D & Punto 5
+ * OPTIMIZACIÓN COMPLETA - Punto D & Punto 5
  * - Tree-shaking de todos los componentes e iconos
  * - Imports específicos para mejor performance
  * - Soporte completo para breadcrumbs navigation

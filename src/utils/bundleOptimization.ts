@@ -54,7 +54,7 @@ export const createOptimizedLazy = <T extends React.ComponentType<Record<string,
   // Note: displayName no es directamente asignable a LazyExoticComponent
   // pero podemos usar esta información para debugging
   if (displayName && import.meta.env.DEV) {
-    console.log(`🔄 Lazy loading component: ${displayName}`);
+    console.log(`Lazy loading component: ${displayName}`);
   }
 
   return LazyComponent;
@@ -65,7 +65,7 @@ export const createOptimizedLazy = <T extends React.ComponentType<Record<string,
  */
 export const preloadRoute = async (routePath: string) => {
   if (import.meta.env.DEV) {
-    console.log(`🚀 Preloading route: ${routePath}`);
+    console.log(`Preloading route: ${routePath}`);
   }
 
   // Lógica de preload genérica - las rutas específicas se implementarán según necesidad
@@ -87,9 +87,9 @@ export const analyzeImports = () => {
     'RenderOptimizationDisplay',
   ];
 
-  console.group('📦 Dynamic Imports Analysis');
+  console.group('Dynamic Imports Analysis');
   dynamicImports.forEach(component => {
-    console.log(`✅ ${component} - Lazy loaded`);
+    console.log(`${component} - Lazy loaded`);
   });
   console.groupEnd();
 };
@@ -102,13 +102,13 @@ export const checkTreeShaking = () => {
   if (!import.meta.env.DEV) return;
 
   const recommendations = [
-    '✅ Use import específicos: import { Button } from "@mui/material"',
-    '✅ Evita import *: import * as MUI from "@mui/material"',
-    '✅ Lazy load componentes pesados',
-    '✅ Separa vendors en chunks diferentes',
+    'Use import específicos: import { Button } from "@mui/material"',
+    'Evita import *: import * as MUI from "@mui/material"',
+    'Lazy load componentes pesados',
+    'Separa vendors en chunks diferentes',
   ];
 
-  console.group('🌳 Tree Shaking Recommendations');
+  console.group('Tree Shaking Recommendations');
   recommendations.forEach(rec => console.log(rec));
   console.groupEnd();
 };
@@ -145,7 +145,7 @@ if (import.meta.env.DEV) {
 
     const metrics = getBundleMetrics();
     if (metrics) {
-      console.group('📊 Bundle Metrics');
+      console.group('Bundle Metrics');
       console.log('DOM Content Loaded:', `${metrics.domContentLoaded}ms`);
       console.log('Load Complete:', `${metrics.loadComplete}ms`);
       console.log('Resources Loaded:', metrics.resourcesLoaded);
