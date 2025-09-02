@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { historyService } from '@/api/historyService';
 import type { History } from '@/types/history.types';
 

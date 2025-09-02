@@ -1,124 +1,179 @@
 import { toast } from 'sonner';
-import i18n from '@/i18n/config';
-import { fetcher } from './fetcher';
 
+import { DefaultSettings } from '@/constants/defaultSettings';
+import i18n from '@/i18n/config';
+import type { ApiResponse } from '@/types/common.types';
 import type {
   Preference,
   CreatePreferenceDTO,
   UpdatePreferenceDTO,
 } from '@/types/preference.types';
 
-const PREFERENCES_URL = 'mocks/data/preferences.json';
+import { apiClient } from './client';
 
-export const preferencesService = {
-
+const preferencesService = {
+  // === OBTENER TODAS LAS PREFERENCIAS ===
   getAll: async (): Promise<Preference[]> => {
     try {
-      const preferences = await fetcher<Preference[]>(PREFERENCES_URL);
-      return preferences;
+      const response = await apiClient.get<ApiResponse<Preference[]>>('/preferences');
+      return response.data.data ?? [];
     } catch (error) {
       toast.error(i18n.t('preferencesService.errors.fetchAll'));
-      console.error('Error al obtener preferencias:', error);
-      return [];
+      console.error('getAll error:', error);
+      throw error;
     }
   },
 
-  getByUserId: async (user_id: number): Promise<Preference | undefined> => {
+  // === OBTENER PREFERENCIA POR ID ===
+  getById: async (id: number): Promise<Preference | undefined> => {
     try {
-      const preferences = await preferencesService.getAll();
-      const preference = preferences.find((p) => p.user_id === user_id);
-      if (!preference) {
-        toast.warning(i18n.t('preferencesService.errors.notFound'));
-      }
-      return preference;
+      const response = await apiClient.get<ApiResponse<Preference>>(`/preferences/${id}`);
+      return response.data.data;
     } catch (error) {
       toast.error(i18n.t('preferencesService.errors.fetchOne'));
-      console.error(`Error al obtener preferencias del usuario ${user_id}:`, error);
+      console.error(`getById error (ID: ${id}):`, error);
       return undefined;
     }
   },
 
-  update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
+  // === OBTENER PREFERENCIAS POR USER ID ===
+  getByUserId: async (userId: number): Promise<Preference | undefined> => {
     try {
-      const updatedPreference: Preference = {
-        ...data,
-        user_id,
-        id: Date.now(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as Preference;
-      toast.success(i18n.t('preferencesService.success.update'));
-      console.info('Preferencias actualizadas (mock):', updatedPreference);
-      return updatedPreference;
-    } catch (error) {
-      toast.error(i18n.t('preferencesService.errors.update'));
-      console.error(`Error al actualizar preferencias del usuario ${user_id}:`, error);
-      throw error;
-    }
-  },
+      const response = await apiClient.get<ApiResponse<Preference>>(
+        `/preferences/by-user/${userId}`,
+      );
+      if (response.data.data) {
+        return response.data.data;
+      }
 
-  create: async (data: CreatePreferenceDTO): Promise<Preference> => {
-    try {
-      const newPreference: Preference = {
-        ...data,
-        id: Date.now(),
+      // Si no hay preferencias, devolver configuración por defecto
+      const defaultPreference: Preference = {
+        id: 0,
+        user_id: userId,
+        wcag_version: DefaultSettings.wcag_version,
+        wcag_level: DefaultSettings.wcag_level,
+        language: DefaultSettings.language,
+        visual_theme: DefaultSettings.visual_theme,
+        report_format: DefaultSettings.report_format,
+        notifications_enabled: DefaultSettings.notifications_enabled,
+        ai_response_level: DefaultSettings.ai_response_level,
+        font_size: DefaultSettings.font_size,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
+      return defaultPreference;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.fetchByUserId'));
+      console.error(`getByUserId error (User ID: ${userId}):`, error);
+      return undefined;
+    }
+  },
 
-      toast.success(i18n.t('preferencesService.success.create'));
-      console.info('Preferencias creadas (mock):', newPreference);
-      return newPreference;
+  // === CREAR PREFERENCIA ===
+  create: async (data: CreatePreferenceDTO): Promise<Preference | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<Preference>>('/preferences', data);
+      const newPreference = response.data.data;
+
+      if (newPreference) {
+        toast.success(i18n.t('preferencesService.success.created'));
+        return newPreference;
+      }
+
+      return null;
     } catch (error) {
       toast.error(i18n.t('preferencesService.errors.create'));
-      console.error('Error al crear preferencias:', error);
+      console.error('Create preference error:', error);
       throw error;
     }
   },
 
-  delete: async (user_id: number): Promise<void> => {
+  // === ACTUALIZAR PREFERENCIA ===
+  update: async (id: number, data: UpdatePreferenceDTO): Promise<Preference | null> => {
     try {
-      toast.success(i18n.t('preferencesService.success.delete'));
-      console.info('Preferencias eliminadas (mock):', user_id);
-    } catch (error) {
-      toast.error(i18n.t('preferencesService.errors.delete'));
-      console.error(`Error al eliminar preferencias del usuario ${user_id}:`, error);
-      throw error;
-    }
-  },
+      const response = await apiClient.patch<ApiResponse<Preference>>(`/preferences/${id}`, data);
+      const updatedPreference = response.data.data;
 
-  // Operaciones reales con backend (preparadas, comentadas)
-  /*
-  create: async (data: CreatePreferenceDTO): Promise<Preference> => {
-    try {
-      const response = await apiClient.post<Preference>('/preferences', data);
-      toast.success(i18n.t('preferencesService.success.create'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('preferencesService.errors.create'));
-      throw error;
-    }
-  },
+      if (updatedPreference) {
+        toast.success(i18n.t('preferencesService.success.updated'));
+        return updatedPreference;
+      }
 
-  update: async (user_id: number, data: UpdatePreferenceDTO): Promise<Preference> => {
-    try {
-      const response = await apiClient.put<Preference>(`/preferences/${user_id}`, data);
-      toast.success(i18n.t('preferencesService.success.update'));
-      return response.data;
+      return null;
     } catch (error) {
       toast.error(i18n.t('preferencesService.errors.update'));
+      console.error('Update preference error:', error);
       throw error;
     }
   },
 
-  delete: async (user_id: number): Promise<void> => {
+  // === ELIMINAR PREFERENCIA ===
+  delete: async (id: number): Promise<boolean> => {
     try {
-      await apiClient.delete(`/preferences/${user_id}`);
-      toast.success(i18n.t('preferencesService.success.delete'));
+      await apiClient.delete(`/preferences/${id}`);
+      toast.success(i18n.t('preferencesService.success.deleted'));
+      return true;
     } catch (error) {
       toast.error(i18n.t('preferencesService.errors.delete'));
+      console.error('Delete preference error:', error);
       throw error;
     }
   },
-  */
+
+  // === RESTAURAR CONFIGURACIÓN POR DEFECTO ===
+  restoreDefaults: async (userId: number): Promise<Preference | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<Preference>>(
+        '/preferences/restore-defaults',
+        {
+          user_id: userId,
+        },
+      );
+
+      const restoredPreference = response.data.data;
+      if (restoredPreference) {
+        toast.success(i18n.t('preferencesService.success.restored'));
+        return restoredPreference;
+      }
+
+      return null;
+    } catch (error) {
+      toast.error(i18n.t('preferencesService.errors.restore'));
+      console.error('Restore defaults error:', error);
+      throw error;
+    }
+  },
+
+  // === VALIDACIÓN DE DATOS ===
+  validatePreference: (preference: Partial<CreatePreferenceDTO>): boolean => {
+    try {
+      const validations = [
+        // Validar user_id requerido
+        preference.user_id && preference.user_id > 0,
+
+        // Validar versión WCAG
+        preference.wcag_version && ['2.0', '2.1', '2.2'].includes(preference.wcag_version),
+
+        // Validar nivel de respuesta AI
+        !preference.ai_response_level ||
+          ['basic', 'detailed', 'comprehensive'].includes(preference.ai_response_level),
+
+        // Validar tamaño de fuente
+        !preference.font_size || (preference.font_size >= 12 && preference.font_size <= 24),
+      ];
+
+      const isValid = validations.every(Boolean);
+
+      if (!isValid) {
+        toast.warning(i18n.t('preferencesService.errors.validation'));
+      }
+
+      return isValid;
+    } catch (error) {
+      console.error('Preference validation error:', error);
+      return false;
+    }
+  },
 };
+
+export default preferencesService;

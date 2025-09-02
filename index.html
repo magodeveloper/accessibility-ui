@@ -1,13 +1,57 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO Meta Tags -->
+  <title>Accessibility UI - Herramientas de Accesibilidad Web</title>
+  <meta name="description"
+    content="Aplicación web profesional para análisis y mejora de accesibilidad web, cumpliendo con estándares WCAG." />
+  <meta name="keywords" content="accesibilidad, web, WCAG, análisis, herramientas, ui, ux" />
+  <meta name="author" content="Fredy Geovanny Camacho León" />
+
+  <!-- Security Headers (Note: frame-ancestors and X-Frame-Options should be set by server headers) -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    img-src 'self' data: https:;
+    font-src 'self' https://fonts.gstatic.com;
+    connect-src 'self' http://localhost:* ws://localhost:* wss://localhost:*;
+    base-uri 'self';
+    form-action 'self';
+  ">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="Accessibility UI - Herramientas de Accesibilidad Web" />
+  <meta property="og:description" content="Aplicación web profesional para análisis y mejora de accesibilidad web" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/magodeveloper/accessibility-ui" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+
+  <!-- Tile color for Microsoft browsers -->
+  <meta name="msapplication-TileColor" content="#1976d2" />
+
+  <!-- Preload Critical Resources -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+
+<body>
+  <!-- Skip to main content for accessibility -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div id="root" role="application" aria-label="Accessibility UI Application"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

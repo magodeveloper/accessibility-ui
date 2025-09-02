@@ -1,33 +1,35 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSessionStore } from '@/store/sessionStore';
+import { useEffect } from 'react';
+
 import { sessionsService } from '@/api/sessionsService';
-import type { CreateSessionDTO } from '@/types/session.types';
+import { useSessionStore } from '@/store/sessionStore';
+import type { Session, CreateSessionDTO } from '@/types/session.types';
 
 export function useSession(user_id?: number) {
-  const {
-    session,
-    setSession,
-    clearSession,
-  } = useSessionStore();
+  const { _session, setSession, clearSession } = useSessionStore();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['session', user_id],
-    queryFn: () => sessionsService.getByUserId(user_id!),
+    queryFn: async () => {
+      if (!user_id) return null;
+      const sessions = await sessionsService.getByUserId(user_id);
+      // Devolvemos la sesión más reciente que no haya expirado
+      const validSessions = sessions.filter((s: Session) => new Date(s.expires_at) > new Date());
+      return validSessions.length > 0 ? validSessions[0] : null;
+    },
     enabled: !!user_id,
     staleTime: 1000 * 60 * 5, // 5 minutos de caché
   });
 
   // Sincroniza el estado global cuando cambia la data desde React Query
-  React.useEffect(() => {
+  useEffect(() => {
     if (!data) return;
 
     const now = new Date();
     const expires = new Date(data.expires_at);
 
     if (expires > now) {
-      const shouldUpdate =
-        !session || new Date(session.expires_at) < expires;
+      const shouldUpdate = !_session || new Date(_session.expires_at) < expires;
 
       if (shouldUpdate) {
         setSession(data);
@@ -38,13 +40,13 @@ export function useSession(user_id?: number) {
       localStorage.removeItem('access_token');
       console.warn('Sesión recibida desde el backend ya está expirada.');
     }
-  }, [data, session, setSession, clearSession]);
+  }, [data, _session, setSession, clearSession]);
 
   // Temporizador para validar expiración de sesión cada minuto
-  React.useEffect(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
-      if (session?.expires_at) {
-        const expires = new Date(session.expires_at);
+      if (_session?.expires_at) {
+        const expires = new Date(_session.expires_at);
         const now = new Date();
         if (expires <= now) {
           clearSession();
@@ -55,14 +57,17 @@ export function useSession(user_id?: number) {
     }, 60 * 1000); // cada 1 minuto
 
     return () => clearInterval(interval);
-  }, [session, clearSession]);
+  }, [_session, clearSession]);
 
   // Login real al backend
   const login = async (dto: CreateSessionDTO) => {
     try {
       const session = await sessionsService.create(dto);
-      setSession(session);
-      localStorage.setItem('access_token', session.token);
+      if (session) {
+        setSession(session);
+        const token = `token-${session.id}-${Date.now()}`;
+        localStorage.setItem('access_token', token);
+      }
     } catch (error) {
       console.error('Error en login:', error);
       throw error;
@@ -71,17 +76,17 @@ export function useSession(user_id?: number) {
 
   // Logout y limpieza local
   const logout = async () => {
-    if (session?.id) {
-      await sessionsService.delete(session.id);
+    if (_session?.id) {
+      await sessionsService.delete(_session.id);
     }
     clearSession();
     localStorage.removeItem('access_token');
   };
 
-  const isAuthenticated = !!session;
+  const isAuthenticated = !!_session;
 
   return {
-    session,
+    session: _session,
     isAuthenticated,
     isLoading,
     isError,

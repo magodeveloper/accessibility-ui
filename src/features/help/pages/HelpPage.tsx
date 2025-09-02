@@ -1,4 +1,5 @@
 // src/features/help/pages/HelpPage.tsx
+import { ExpandMore } from '@mui/icons-material';
 import {
   Box,
   Typography,
@@ -7,8 +8,8 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from '@mui/material';
-import { ExpandMore } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+
 import { MainLayout } from '../../../components/layout/MainLayout';
 
 export const HelpPage = () => {
@@ -26,12 +27,10 @@ export const HelpPage = () => {
         </Typography>
 
         <Box>
-          {[1, 2, 3].map((faq) => (
+          {[1, 2, 3].map(faq => (
             <Accordion key={faq}>
               <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography variant="subtitle1">
-                  {t(`help.faq.q${faq}`)}
-                </Typography>
+                <Typography variant="subtitle1">{t(`help.faq.q${faq}`)}</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Typography>{t(`help.faq.a${faq}`)}</Typography>

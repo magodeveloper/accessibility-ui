@@ -1,5 +1,6 @@
 import { Box, Typography, Container } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+
 import { MainLayout } from '../../../components/layout/MainLayout';
 
 export const InfoPage = () => {
@@ -23,7 +24,7 @@ export const InfoPage = () => {
           <Typography variant="body2" color="text.secondary">
             {t('info.details', {
               version: t('appVersion'),
-              team: t('devTeam')
+              team: t('devTeam'),
             })}
           </Typography>
         </Box>

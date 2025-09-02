@@ -1,12 +1,12 @@
-// src/components/layout/Footer.tsx
-import { Box, Typography, IconButton, Tooltip } from '@mui/material';
 import { GitHub, LinkedIn } from '@mui/icons-material';
+import { Box, Typography, IconButton, Tooltip } from '@mui/material';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL;
 const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL;
 
-export const Footer = () => {
+export const Footer = memo(() => {
   const { t } = useTranslation();
 
   return (
@@ -31,12 +31,7 @@ export const Footer = () => {
         alignItems="center"
         textAlign={{ xs: 'center', sm: 'left' }}
       >
-       <Typography
-          variant="body1"
-          fontWeight="bold"
-          textAlign="center"
-          id="footer-info"
-        >
+        <Typography variant="body1" fontWeight="bold" textAlign="center" id="footer-info">
           {t('appName')} © {new Date().getFullYear()}
         </Typography>
 
@@ -47,7 +42,7 @@ export const Footer = () => {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t('footer.githubAria')}
+              aria-label={`${t('footer.githubAria')} (${t('footer.opensNewTab')})`}
               aria-describedby="footer-info"
               sx={{
                 transition: 'color 0.3s',
@@ -60,7 +55,6 @@ export const Footer = () => {
               }}
             >
               <GitHub />
-              <span className="sr-only">{t('footer.opensNewTab')}</span>
             </IconButton>
           </Tooltip>
 
@@ -70,7 +64,7 @@ export const Footer = () => {
               href={LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t('footer.linkedinAria')}
+              aria-label={`${t('footer.linkedinAria')} (${t('footer.opensNewTab')})`}
               aria-describedby="footer-info"
               sx={{
                 transition: 'color 0.3s',
@@ -83,11 +77,12 @@ export const Footer = () => {
               }}
             >
               <LinkedIn />
-              <span className="sr-only">{t('footer.opensNewTab')}</span>
             </IconButton>
           </Tooltip>
         </Box>
       </Box>
     </Box>
   );
-};
+});
+
+Footer.displayName = 'Footer';

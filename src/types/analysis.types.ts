@@ -1,15 +1,36 @@
 import type { BaseEntity } from './base.types';
-import type { WCAGVersion, WCAGLevel } from './common.types';
+import type { WCAGVersion, WCAGLevel, AnalysisStatus, AnalysisTool } from './common.types';
 
 export type AnalysisContentType = 'URL' | 'HTML';
-export type AnalysisTool = 'axe-core' | 'equal-access' | 'both';
-export type AnalysisStatus = 'PENDING' | 'SUCCESS' | 'ERROR';
+export type AnalysisLevel =
+  | 'violation'
+  | 'recommendation'
+  | 'potentialViolation'
+  | 'manualCheck'
+  | 'pass';
+
+// Resultado enriquecido que viene de la API accessibility-mw
+export interface EnrichedAccessibilityResult {
+  ruleId: string;
+  message: string;
+  level: AnalysisLevel;
+  snippet: string;
+  path: string;
+  wcagLevel?: WCAGLevel;
+  wcagCriteria?: string[];
+  wcagVersions?: WCAGVersion[];
+  tool: string; // Información de la herramienta que viene de la API
+  impact?: string;
+  selector?: string;
+  tags?: string[];
+}
 
 export interface AnalysisResultJSON {
   violations: number;
   passes: number;
   incomplete?: number;
   inapplicable?: number;
+  results?: EnrichedAccessibilityResult[]; // Resultados detallados de la API
 }
 
 export interface Analysis extends BaseEntity {

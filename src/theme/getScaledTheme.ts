@@ -23,12 +23,12 @@ export const getScaledTheme = (baseTheme: Theme, fontSize: number): Theme => {
       button: {
         fontSize,
         fontWeight: 500,
-        textTransform: 'none' as const
+        textTransform: 'none' as const,
       },
 
       caption: {
         fontSize: fontSize * 0.8,
-        color: '#888888'
+        color: '#888888',
       },
     },
   });

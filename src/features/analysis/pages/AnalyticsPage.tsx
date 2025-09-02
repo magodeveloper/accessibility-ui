@@ -1,6 +1,8 @@
-import { useTranslation } from 'react-i18next';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { Container, Box, Typography, Paper } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageMetaTags } from '@/components/seo/PageMetaTags';
 import { AnalysisForm } from '@/features/analysis/components/AnalysisForm';
 
 export const AnalysisPage = () => {
@@ -8,6 +10,14 @@ export const AnalysisPage = () => {
 
   return (
     <MainLayout>
+      {/* Meta tags SEO para análisis */}
+      <PageMetaTags
+        pageKey="analysisPage"
+        title={t('analysis.title')}
+        description={t('analysis.subtitle')}
+        keywords={['análisis accesibilidad', 'WCAG evaluation', 'web accessibility audit']}
+      />
+
       <Container maxWidth="md" sx={{ py: 5 }}>
         <Box
           role="main"

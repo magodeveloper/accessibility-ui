@@ -1,24 +1,26 @@
 import { toast } from 'sonner';
-import i18n from '@/i18n/config';
-import { fetcher } from './fetcher';
-import { preferencesService } from './preferencesService';
-import { DefaultSettings } from '@/constants/defaultSettings';
 
+import i18n from '@/i18n/config';
+import type { LoginRequest, LoginResponse } from '@/types/auth.types';
+import type { ApiResponse } from '@/types/common.types';
 import type {
   User,
-  AuthenticatedUser,
+  PublicUser,
   CreateUserDTO,
   UpdateUserDTO,
   ChangePasswordRequest,
-  SessionToken,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
 } from '@/types/user.types';
 
-const USERS_URL = 'mocks/data/users.json';
+import { apiClient } from './client';
 
 export const usersService = {
+  // === OBTENER TODOS LOS USUARIOS ===
   getAll: async (): Promise<User[]> => {
     try {
-      return await fetcher<User[]>(USERS_URL);
+      const response = await apiClient.get<ApiResponse<User[]>>('/users');
+      return response.data.data ?? [];
     } catch (error) {
       toast.error(i18n.t('usersService.errors.fetchAll'));
       console.error('getAll error:', error);
@@ -26,12 +28,11 @@ export const usersService = {
     }
   },
 
-  getById: async (id: number): Promise<User | undefined> => {
+  // === OBTENER USUARIO POR ID ===
+  getById: async (id: number): Promise<PublicUser | undefined> => {
     try {
-      const users = await usersService.getAll();
-      const user = users.find((u) => u.id === id);
-      if (!user) toast.warning(i18n.t('usersService.errors.notFound'));
-      return user;
+      const response = await apiClient.get<ApiResponse<PublicUser>>(`/users/${id}`);
+      return response.data.data;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.fetchOne'));
       console.error(`getById error (ID: ${id}):`, error);
@@ -39,199 +40,238 @@ export const usersService = {
     }
   },
 
-  getByEmail: async (email: string, password: string): Promise<User | undefined> => {
+  // === OBTENER USUARIO POR EMAIL ===
+  getByEmail: async (email: string): Promise<PublicUser | undefined> => {
     try {
-      const users = await usersService.getAll();
-      const user = users.find((u) => u.email === email && u.password === password);
-      if (!user) toast.warning(i18n.t('usersService.errors.notFound'));
-      return user;
+      const response = await apiClient.get<ApiResponse<PublicUser>>(`/users/by-email/${email}`);
+      return response.data.data;
     } catch (error) {
-      toast.error(i18n.t('usersService.errors.fetchOne'));
-      console.error(`getByEmail error (${email}):`, error);
+      console.error(`getByEmail error (Email: ${email}):`, error);
       return undefined;
     }
   },
 
-  getAuthenticated: async (email: string, password: string): Promise<AuthenticatedUser | undefined> => {
+  // === LOGIN DE USUARIO ===
+  login: async (credentials: LoginRequest): Promise<LoginResponse | null> => {
     try {
-      const user = await usersService.getByEmail(email, password);
-      if (!user) return undefined;
+      const response = await apiClient.post<ApiResponse<LoginResponse>>('/auth/login', credentials);
+      const loginData = response.data.data;
 
-      const preferences = await preferencesService.getByUserId(user.id) ?? DefaultSettings;
+      if (loginData) {
+        toast.success(i18n.t('usersService.success.login'));
+        return loginData;
+      }
 
-      await usersService.invalidateSessions(user.email);
-
-      // Crear nueva sesión válida (15 minutos de expiración)
-      const newSession: SessionToken = {
-        token: `token-${user.email}-${Date.now()}`,
-        expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(), // 15 minutos
-      };
-
-      const authUser: AuthenticatedUser = {
-        ...user,
-        preferences,
-        sessions: [newSession],
-      };
-      return authUser;
+      return null;
     } catch (error) {
-      toast.error(i18n.t('usersService.errors.authenticated'));
-      console.error(`getAuthenticated error (${email}):`, error);
-      return undefined;
-    }
-  },
-
-  create: async (data: CreateUserDTO): Promise<User> => {
-    try {
-      const newUser: User = {
-        ...data,
-        id: data.id ?? Date.now(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        role: data.role ?? 'USER',
-      };
-      toast.success(i18n.t('usersService.success.created'));
-      return newUser;
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.create'));
-      console.error('create error:', error);
+      toast.error(i18n.t('usersService.errors.login'));
+      console.error('Login error:', error);
       throw error;
     }
   },
 
-  update: async (id: number, data: UpdateUserDTO): Promise<User> => {
+  // === LOGOUT DE USUARIO ===
+  logout: async (): Promise<void> => {
     try {
-      const user = await usersService.getById(id);
-      if (!user) throw new Error('User not found');
+      await apiClient.post('/auth/logout');
+      toast.success(i18n.t('usersService.success.logout'));
+    } catch (error) {
+      console.error('Logout error:', error);
+      // No mostrar error de logout al usuario, solo log interno
+    }
+  },
 
-      const updatedUser: User = {
-        ...user,
-        ...data,
-        updated_at: new Date().toISOString(),
-      };
+  // === REGISTRO DE USUARIO ===
+  register: async (userData: CreateUserDTO): Promise<PublicUser | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<PublicUser>>('/auth/register', userData);
+      const newUser = response.data.data;
 
-      toast.success(i18n.t('usersService.success.updated'));
-      return updatedUser;
+      if (newUser) {
+        toast.success(i18n.t('usersService.success.registered'));
+        return newUser;
+      }
+
+      return null;
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.register'));
+      console.error('Register error:', error);
+      throw error;
+    }
+  },
+
+  // === ACTUALIZAR USUARIO ===
+  update: async (id: number, data: UpdateUserDTO): Promise<PublicUser | null> => {
+    try {
+      const response = await apiClient.patch<ApiResponse<PublicUser>>(`/users/${id}`, data);
+      const updatedUser = response.data.data;
+
+      if (updatedUser) {
+        toast.success(i18n.t('usersService.success.updated'));
+        return updatedUser;
+      }
+
+      return null;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.update'));
-      console.error(`update error (ID: ${id}):`, error);
+      console.error('Update user error:', error);
       throw error;
     }
   },
 
-  delete: async (id: number): Promise<void> => {
-    try {
-      toast.success(i18n.t('usersService.success.deleted'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.delete'));
-      console.error(`delete error (ID: ${id}):`, error);
-    }
-  },
-
-  forgotPassword: async (email: string): Promise<void> => {
-    try {
-      toast.info(i18n.t('usersService.success.recoverySent'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.recovery'));
-      console.error(`forgotPassword error (${email}):`, error);
-    }
-  },
-
-  resetPassword: async (token: string, newPassword: string): Promise<void> => {
-    try {
-      console.info(`Reset password for token: ${token} => ${newPassword}`);
-      toast.success(i18n.t('usersService.success.passwordReset'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.reset'));
-      console.error(`resetPassword error (token: ${token}):`, error);
-    }
-  },
-
-  changePassword: async (id: number, payload: ChangePasswordRequest): Promise<void> => {
-    try {
-      console.info(`Change password for user ID: ${id}`, payload);
-      toast.success(i18n.t('usersService.success.passwordChanged'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.changePassword'));
-      console.error(`changePassword error (ID: ${id}):`, error);
-    }
-  },
-
-  invalidateSessions: async (email: string): Promise<void> => {
-    try {
-      const activeSessionsStr = localStorage.getItem('activeSessions');
-      const activeSessions: Record<string, string[]> = activeSessionsStr ? JSON.parse(activeSessionsStr) : {};
-
-      // Elimina las sesiones del email dado
-      delete activeSessions[email];
-
-      localStorage.setItem('activeSessions', JSON.stringify(activeSessions));
-
-      console.info(`Invalidate all sessions for: ${email}`);
-      toast.success(i18n.t('usersService.success.sessionsCleared'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.sessionClear'));
-      console.error(`invalidateSessions error (${email}):`, error);
-    }
-  },
-
-  // Operaciones reales con backend (preparadas, comentadas)
-  /*
-  create: async (data: CreateUserDTO): Promise<User> => {
-    try {
-      const response = await apiClient.post<User>('/users', data);
-      toast.success(i18n.t('usersService.success.created'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.create'));
-      throw error;
-    }
-  },
-
-  update: async (id: number, data: UpdateUserDTO): Promise<User> => {
-    try {
-      const response = await apiClient.put<User>(`/users/${id}`, data);
-      toast.success(i18n.t('usersService.success.updated'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.update'));
-      throw error;
-    }
-  },
-
-  delete: async (id: number): Promise<void> => {
+  // === ELIMINAR USUARIO ===
+  delete: async (id: number): Promise<boolean> => {
     try {
       await apiClient.delete(`/users/${id}`);
       toast.success(i18n.t('usersService.success.deleted'));
+      return true;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.delete'));
+      console.error('Delete user error:', error);
+      throw error;
     }
   },
 
-  forgotPassword: async (email: string): Promise<void> => {
+  // === CAMBIAR CONTRASEÑA ===
+  changePassword: async (data: ChangePasswordRequest): Promise<boolean> => {
     try {
-      await apiClient.post('/users/forgot-password', { email });
-      toast.success(i18n.t('usersService.success.recoverySent'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.recovery'));
-    }
-  },
-
-  resetPassword: async (token: string, newPassword: string): Promise<void> => {
-    try {
-      await apiClient.post('/users/reset-password', { token, new_password: newPassword });
-      toast.success(i18n.t('usersService.success.passwordReset'));
-    } catch (error) {
-      toast.error(i18n.t('usersService.errors.reset'));
-    }
-  },
-
-  changePassword: async (id: number, data: ChangePasswordRequest): Promise<void> => {
-    try {
-      await apiClient.put(`/users/${id}/change-password`, data);
+      await apiClient.post('/auth/change-password', data);
       toast.success(i18n.t('usersService.success.passwordChanged'));
+      return true;
     } catch (error) {
       toast.error(i18n.t('usersService.errors.changePassword'));
+      console.error('Change password error:', error);
+      throw error;
     }
   },
-  */
+
+  // === SOLICITAR RECUPERACIÓN DE CONTRASEÑA ===
+  forgotPassword: async (data: ForgotPasswordRequest): Promise<boolean> => {
+    try {
+      await apiClient.post('/auth/forgot-password', data);
+      toast.success(i18n.t('usersService.success.passwordResetRequested'));
+      return true;
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.forgotPassword'));
+      console.error('Forgot password error:', error);
+      throw error;
+    }
+  },
+
+  // === RESTABLECER CONTRASEÑA ===
+  resetPassword: async (data: ResetPasswordRequest): Promise<boolean> => {
+    try {
+      await apiClient.post('/auth/reset-password', data);
+      toast.success(i18n.t('usersService.success.passwordReset'));
+      return true;
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.resetPassword'));
+      console.error('Reset password error:', error);
+      throw error;
+    }
+  },
+
+  // === VALIDAR TOKEN DE RECUPERACIÓN ===
+  validateResetToken: async (token: string): Promise<boolean> => {
+    try {
+      const response = await apiClient.post<ApiResponse<{ valid: boolean }>>(
+        '/auth/validate-reset-token',
+        {
+          token,
+        },
+      );
+
+      return response.data.data?.valid || false;
+    } catch (error) {
+      console.error('Validate reset token error:', error);
+      return false;
+    }
+  },
+
+  // === VERIFICAR DISPONIBILIDAD DE EMAIL ===
+  checkEmailAvailability: async (email: string): Promise<boolean> => {
+    try {
+      const response = await apiClient.post<ApiResponse<{ available: boolean }>>(
+        '/auth/check-email',
+        {
+          email,
+        },
+      );
+
+      return response.data.data?.available || false;
+    } catch (error) {
+      console.error('Check email availability error:', error);
+      return false;
+    }
+  },
+
+  // === CREAR USUARIO ===
+  create: async (userData: CreateUserDTO): Promise<PublicUser | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<PublicUser>>('/users', userData);
+      const newUser = response.data.data;
+
+      if (newUser) {
+        toast.success(i18n.t('usersService.success.created'));
+        return newUser;
+      }
+
+      return null;
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.create'));
+      console.error('Create user error:', error);
+      throw error;
+    }
+  },
+
+  // === CONFIRMAR EMAIL ===
+  confirmEmail: async (token: string): Promise<boolean> => {
+    try {
+      await apiClient.post('/auth/confirm-email', { token });
+      toast.success(i18n.t('usersService.success.emailConfirmed'));
+      return true;
+    } catch (error) {
+      toast.error(i18n.t('usersService.errors.confirmEmail'));
+      console.error('Confirm email error:', error);
+      throw error;
+    }
+  },
+
+  // === VALIDAR TOKEN ===
+  isTokenValid: (): boolean => {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) return false;
+
+      // Verificar si el token no ha expirado (básica)
+      const tokenData = JSON.parse(atob(token.split('.')[1]));
+      return tokenData.exp > Date.now() / 1000;
+    } catch (error) {
+      console.error('Token validation error:', error);
+      return false;
+    }
+  },
+
+  // === VALIDACIÓN DE DATOS DE USUARIO ===
+  validateUserData: (userData: Partial<CreateUserDTO>): boolean => {
+    try {
+      const validations = [
+        // Email válido
+        userData.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userData.email),
+
+        // Nombre requerido
+        userData.name && userData.name.length >= 2,
+
+        // Contraseña segura (si se proporciona)
+        !userData.password || userData.password.length >= 8,
+      ];
+
+      return validations.every(Boolean);
+    } catch (error) {
+      console.error('User data validation error:', error);
+      return false;
+    }
+  },
 };
+
+export default usersService;

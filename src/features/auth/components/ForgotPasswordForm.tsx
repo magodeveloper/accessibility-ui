@@ -1,19 +1,18 @@
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  TextField,
-  InputAdornment,
-} from '@mui/material';
-import { toast } from 'sonner';
 import { Email } from '@mui/icons-material';
-import { useUsers } from '@/hooks/useUsers';
+import { Box, TextField, InputAdornment } from '@mui/material';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+import { useNotify } from '@/hooks/useNotify';
+import { useUsers } from '@/hooks/useUsers';
 
 const forgotSchema = z.object({
-  email: z.string().email({ message: 'forgot.errors.email' }),
+  email: z.string().email('forgot.errors.email'),
 });
 
 type ForgotFormData = z.infer<typeof forgotSchema>;
@@ -21,29 +20,38 @@ type ForgotFormData = z.infer<typeof forgotSchema>;
 export const ForgotPasswordForm = () => {
   const { t } = useTranslation();
   const { recoverPassword } = useUsers();
+  const notify = useNotify();
+  const [isLoading, setIsLoading] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ForgotFormData>({
     resolver: zodResolver(forgotSchema),
   });
 
   const onSubmit = async (data: ForgotFormData) => {
+    setIsLoading(true);
+
     try {
       await recoverPassword({ email: data.email });
-      toast.success(t('forgot.success'));
+
+      notify.showSuccess(t('forgot.success'), t('forgot.successMessage'));
     } catch (error) {
       console.error('Recover password error:', error);
-      toast.error(t('forgot.error'));
+      notify.showError(
+        t('forgot.error'),
+        error instanceof Error ? error.message : t('forgot.serverError'),
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <Box
       component="form"
-      role="form"
       aria-label={t('forgot.title')}
       aria-live="polite"
       onSubmit={handleSubmit(onSubmit)}
@@ -57,6 +65,7 @@ export const ForgotPasswordForm = () => {
         type="email"
         fullWidth
         variant="outlined"
+        disabled={isLoading}
         {...register('email')}
         error={!!errors.email}
         helperText={errors.email ? t(errors.email.message as string) : ''}
@@ -76,12 +85,11 @@ export const ForgotPasswordForm = () => {
       <Button
         type="submit"
         variant="contained"
-        size="large"
-        fullWidth
-        disabled={isSubmitting}
-        aria-busy={isSubmitting}
+        disabled={isLoading}
+        className="w-full py-3 text-lg font-semibold"
+        startIcon={isLoading ? <CircularProgress size={20} /> : undefined}
       >
-        {isSubmitting ? t('forgot.loading') : t('forgot.submit')}
+        {isLoading ? t('forgot.loading') : t('forgot.submit')}
       </Button>
     </Box>
   );

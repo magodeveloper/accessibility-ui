@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { errorsService } from '@/api/errorsService';
 import type { ErrorEntry } from '@/types/error.types';
 

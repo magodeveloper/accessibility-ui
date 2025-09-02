@@ -1,5 +1,6 @@
-import { fetcher } from './fetcher';
 import type { Report } from '@/types/report.types';
+
+import { fetcher } from './fetcher';
 
 const REPORTS_URL = 'mocks/data/reports.json';
 

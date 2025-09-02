@@ -1,5 +1,6 @@
-import { fetcher } from './fetcher';
 import type { History } from '@/types/history.types';
+
+import { fetcher } from './fetcher';
 
 const HISTORY_URL = 'mocks/data/history.json';
 

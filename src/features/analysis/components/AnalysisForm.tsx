@@ -1,4 +1,11 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from '@mui/icons-material';
+import CodeIcon from '@mui/icons-material/Code';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
   FormControl,
@@ -11,41 +18,45 @@ import {
   Select,
   TextField,
   Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails
 } from '@mui/material';
-import { z } from 'zod';
-import { toast } from 'sonner';
-import { Link } from '@mui/icons-material';
-import { useUsers } from '@/hooks/useUsers';
+import { useForm, Controller, useWatch, type SubmitHandler } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import CodeIcon from '@mui/icons-material/Code';
-import { useAnalysis } from '@/hooks/useAnalysis';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { usePreferences } from '@/hooks/usePreferences';
+import { toast } from 'sonner';
+import { z } from 'zod';
+
 import { CodeViewer } from '@/components/shared/CodeViewer';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { useForm, Controller, useWatch } from 'react-hook-form';
+import { useAnalysis } from '@/hooks/useAnalysis';
+import { usePreferences } from '@/hooks/usePreferences';
+import { useUsers } from '@/hooks/useUsers';
 
 const schema = z
   .object({
     content_type: z.enum(['URL', 'HTML']),
     source_url: z.string().url().optional(),
     content_input: z.string().optional(),
-    tool_used: z.enum(['axe-core', 'equal-access', 'both']),
+    tool_used: z.enum(['accessibility-mw']), // Solo usamos la API
     wcag_version: z.enum(['2.0', '2.1', '2.2']),
     wcag_level: z.enum(['A', 'AA', 'AAA']),
   })
   .superRefine((data, ctx) => {
-    if (data.content_type === 'URL') {
-      if (!data.source_url) {
-        ctx.addIssue({ path: ['source_url'], code: 'custom', message: 'analysis.errors.required_url' });
-      }
+    if (data.content_type === 'URL' && !data.source_url) {
+      ctx.addIssue({
+        path: ['source_url'],
+        code: 'custom',
+        message: 'analysis.errors.required_url',
+      });
     }
     if (data.content_type === 'HTML') {
-      if (!data.content_input || !data.content_input.includes('<') || !data.content_input.includes('>')) {
-        ctx.addIssue({ path: ['content_input'], code: 'custom', message: 'analysis.errors.invalid_html' });
+      if (
+        !data.content_input ||
+        !data.content_input.includes('<') ||
+        !data.content_input.includes('>')
+      ) {
+        ctx.addIssue({
+          path: ['content_input'],
+          code: 'custom',
+          message: 'analysis.errors.invalid_html',
+        });
       }
     }
   });
@@ -66,8 +77,8 @@ export const AnalysisForm = () => {
     resolver: zodResolver(schema),
     defaultValues: {
       content_type: 'URL',
-      tool_used: 'axe-core',
-      wcag_version: currentUser ? preferences.wcag_version : '2.1',
+      tool_used: 'accessibility-mw',
+      wcag_version: currentUser ? (preferences.wcag_version as '2.0' | '2.1' | '2.2') : '2.1',
       wcag_level: currentUser ? preferences.wcag_level : 'AA',
     },
   });
@@ -75,29 +86,38 @@ export const AnalysisForm = () => {
   const contentType = useWatch({ control, name: 'content_type' });
   const contentInput = useWatch({ control, name: 'content_input' });
 
-  const onSubmit = async (data: AnalysisFormData) => {
+  const onSubmit: SubmitHandler<AnalysisFormData> = async data => {
     try {
-      if (currentUser) {
-        await createAnalysis({
-          user_id: currentUser.id,
-          content_type: data.content_type,
-          content_input: data.content_input ?? '',
-          source_url: data.source_url ?? null,
-          tool_used: data.tool_used,
-          wcag_version: data.wcag_version,
-          wcag_level: data.wcag_level,
-        });
-      } else {
-        toast.info(t('analysis.temporary_result'));
-        // Ejecutar análisis temporal aquí si es necesario
+      if (!currentUser) {
+        toast.error(t('analysis.errors.login_required'));
+        return;
       }
+
+      await createAnalysis({
+        user_id: currentUser.id,
+        content_type: data.content_type,
+        content_input: data.content_input ?? '',
+        source_url: data.source_url ?? null,
+        tool_used: data.tool_used,
+        wcag_version: data.wcag_version,
+        wcag_level: data.wcag_level,
+      });
+
+      toast.success(t('analysis.success_analysis'));
     } catch (error) {
-      console.error(error);
+      console.error('Error creating analysis:', error);
+      toast.error(t('analysis.errors.generic'));
     }
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} display="flex" flexDirection="column" gap={3}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      display="flex"
+      flexDirection="column"
+      gap={3}
+    >
       <FormControl>
         <FormLabel>{t('analysis.form.content_type')}</FormLabel>
         <Controller
@@ -122,7 +142,7 @@ export const AnalysisForm = () => {
               label={t('analysis.form.source_url')}
               fullWidth
               error={!!errors.source_url}
-              helperText={errors.source_url && t(errors.source_url.message || '')}
+              helperText={errors.source_url && t(errors.source_url.message ?? '')}
               slotProps={{
                 input: {
                   startAdornment: (
@@ -130,7 +150,7 @@ export const AnalysisForm = () => {
                       <Link fontSize="small" />
                     </InputAdornment>
                   ),
-                }
+                },
               }}
             />
           )}
@@ -150,11 +170,10 @@ export const AnalysisForm = () => {
                 multiline
                 minRows={6}
                 error={!!errors.content_input}
-                helperText={errors.content_input && t(errors.content_input.message || '')}
+                helperText={errors.content_input && t(errors.content_input.message ?? '')}
               />
             )}
           />
-
           {contentInput?.trim() && (
             <Accordion
               defaultExpanded
@@ -167,29 +186,21 @@ export const AnalysisForm = () => {
                 borderColor: 'divider',
               }}
             >
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
-              sx={{
-                bgcolor: 'primary.light',
-                color: 'primary.contrastText',
-                '&:hover': { bgcolor: 'primary.main' },
-              }}
-            >
-              <Box display="flex" alignItems="center" justifyContent="space-between" width="100%">
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon />}
+                sx={{
+                  bgcolor: 'primary.light',
+                  color: 'primary.contrastText',
+                  '&:hover': { bgcolor: 'primary.main' },
+                }}
+              >
                 <Box display="flex" alignItems="center" gap={1}>
                   <CodeIcon fontSize="small" />
                   <Typography variant="subtitle2">{t('analysis.form.preview')}</Typography>
                 </Box>
-              </Box>
-            </AccordionSummary>
-
-            <AccordionDetails sx={{ bgcolor: 'background.paper' }}>
-                <CodeViewer
-                  code={contentInput.trim()}
-                  language="html"
-                  title="analysis.form.preview"
-                  showLineNumbers
-                />
+              </AccordionSummary>
+              <AccordionDetails sx={{ bgcolor: 'background.paper' }}>
+                <CodeViewer code={contentInput.trim()} language="html" showLineNumbers />
               </AccordionDetails>
             </Accordion>
           )}
@@ -202,10 +213,8 @@ export const AnalysisForm = () => {
         render={({ field }) => (
           <FormControl fullWidth>
             <FormLabel>{t('analysis.form.tool_used')}</FormLabel>
-            <Select {...field}>
-              <MenuItem value="axe-core">axe-core</MenuItem>
-              <MenuItem value="equal-access">equal-access</MenuItem>
-              <MenuItem value="both">{t('analysis.form.both')}</MenuItem>
+            <Select {...field} disabled>
+              <MenuItem value="accessibility-mw">{t('analysis.form.accessibility_mw')}</MenuItem>
             </Select>
           </FormControl>
         )}

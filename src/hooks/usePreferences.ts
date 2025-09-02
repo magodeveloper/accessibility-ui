@@ -1,10 +1,10 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { useUsersStore } from '@/store/usersStore';
-import { preferencesService } from '@/api/preferencesService';
-import { usePreferencesStore } from '@/store/preferencesStore';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import preferencesService from '@/api/preferencesService';
+import { usePreferencesStore } from '@/store/preferencesStore';
+import { useUsersStore } from '@/store/usersStore';
 import type {
   UpdatePreferenceDTO,
   CreatePreferenceDTO,
@@ -32,7 +32,7 @@ export function usePreferences() {
 
   const user_id = currentUser?.id;
 
-  React.useEffect(() => {
+  useEffect(() => {
     i18n.changeLanguage(preferences.language.toLowerCase());
   }, [preferences.language, i18n]);
 
@@ -47,16 +47,19 @@ export function usePreferences() {
     staleTime: 1000 * 60 * 10,
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (data && user_id && !loadedFromAPI) {
       setPreferences(data);
     }
   }, [data, user_id, loadedFromAPI, setPreferences]);
 
   const createMutation = useMutation({
-    mutationFn: (payload: CreatePreferenceDTO) =>
-      preferencesService.create(payload),
-    onSuccess: (data) => {
+    mutationFn: async (payload: CreatePreferenceDTO) => {
+      const result = await preferencesService.create(payload);
+      if (!result) throw new Error('Failed to create preference');
+      return result;
+    },
+    onSuccess: (data: Preference) => {
       setPreferences(data);
       queryClient.invalidateQueries({ queryKey: ['preferences', user_id] });
     },
@@ -74,8 +77,10 @@ export function usePreferences() {
       if (user) updateUser(user_id!, user);
       return updated;
     },
-    onSuccess: (data) => {
-      setPreferences(data);
+    onSuccess: data => {
+      if (data) {
+        setPreferences(data);
+      }
       queryClient.invalidateQueries({ queryKey: ['preferences', user_id] });
     },
   });

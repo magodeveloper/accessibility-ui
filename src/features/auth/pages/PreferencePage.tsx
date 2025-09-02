@@ -1,14 +1,19 @@
 import { Container, Box, Typography, Paper } from '@mui/material';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { PreferenceForm } from '../components/PreferenceForm';
 import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+
+import { PreferenceForm } from '../components/PreferenceForm';
 
 export const PreferencePage = () => {
   const { t } = useTranslation();
 
   return (
     <MainLayout>
-      <Container maxWidth="md" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <Container
+        maxWidth="md"
+        sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+      >
         <Box
           role="main"
           aria-labelledby="preference-title"
@@ -30,12 +35,7 @@ export const PreferencePage = () => {
               {t('preferences.title')}
             </Typography>
 
-            <Typography
-              variant="body1"
-              textAlign="center"
-              color="text.secondary"
-              mb={4}
-            >
+            <Typography variant="body1" textAlign="center" color="text.secondary" mb={4}>
               {t('preferences.subtitle')}
             </Typography>
 

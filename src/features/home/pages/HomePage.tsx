@@ -1,6 +1,9 @@
 import { Box, Typography, Button, Container } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+
+import { PageMetaTags } from '@/components/seo/PageMetaTags';
+
 import { MainLayout } from '../../../components/layout/MainLayout';
 
 export const HomePage = () => {
@@ -9,6 +12,14 @@ export const HomePage = () => {
 
   return (
     <MainLayout>
+      {/* Meta tags SEO para la página de inicio */}
+      <PageMetaTags
+        pageKey="homePage"
+        title={t('home.title')}
+        description={t('home.description')}
+        keywords={['accesibilidad', 'análisis web', 'WCAG', 'inclusión digital']}
+      />
+
       <Container maxWidth="md" sx={{ py: 8 }}>
         <Box textAlign="center">
           <Typography variant="h3" gutterBottom>

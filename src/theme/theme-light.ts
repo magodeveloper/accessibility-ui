@@ -1,5 +1,5 @@
-// src/theme/theme-light.ts
 import { createTheme } from '@mui/material/styles';
+
 import getTypography from './typography';
 
 const lightTheme = createTheme({

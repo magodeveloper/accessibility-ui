@@ -1,19 +1,16 @@
 import { toast } from 'sonner';
+
 import i18n from '@/i18n/config';
-import { fetcher } from './fetcher';
+import type { Analysis, CreateAnalysisDTO, UpdateAnalysisDTO } from '@/types/analysis.types';
+import type { ApiResponse } from '@/types/common.types';
 
-import type {
-  Analysis,
-  CreateAnalysisDTO,
-  UpdateAnalysisDTO,
-} from '@/types/analysis.types';
-
-const ANALYSIS_URL = 'mocks/data/analysis.json';
+import { apiClient } from './client';
 
 export const analysisService = {
   getAll: async (): Promise<Analysis[]> => {
     try {
-      return await fetcher<Analysis[]>(ANALYSIS_URL);
+      const response = await apiClient.get<ApiResponse<Analysis[]>>('/analysis');
+      return response.data.data ?? [];
     } catch (error) {
       toast.error(i18n.t('analysisService.errors.fetchAll'));
       console.error('getAll error:', error);
@@ -23,10 +20,8 @@ export const analysisService = {
 
   getById: async (id: number): Promise<Analysis | undefined> => {
     try {
-      const records = await analysisService.getAll();
-      const result = records.find((a) => a.id === id);
-      if (!result) toast.warning(i18n.t('analysisService.errors.notFound'));
-      return result;
+      const response = await apiClient.get<ApiResponse<Analysis>>(`/analysis/${id}`);
+      return response.data.data;
     } catch (error) {
       toast.error(i18n.t('analysisService.errors.fetchOne'));
       console.error(`getById error (ID: ${id}):`, error);
@@ -34,90 +29,88 @@ export const analysisService = {
     }
   },
 
-  create: async (data: CreateAnalysisDTO): Promise<Analysis> => {
+  getByUserId: async (userId: number): Promise<Analysis[]> => {
     try {
-      const newAnalysis: Analysis = {
-        ...data,
-        id: Date.now(),
-        date_analysis: new Date().toISOString(),
-        status: 'PENDING',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      toast.success(i18n.t('analysisService.success.created'));
-      console.info('Análisis creado (mock):', newAnalysis);
-      return newAnalysis;
+      const response = await apiClient.get<ApiResponse<Analysis[]>>(`/analysis/by-user/${userId}`);
+      return response.data.data ?? [];
+    } catch (error) {
+      toast.error(i18n.t('analysisService.errors.fetchByUserId'));
+      console.error(`getByUserId error (User ID: ${userId}):`, error);
+      return [];
+    }
+  },
+
+  create: async (data: CreateAnalysisDTO): Promise<Analysis | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<Analysis>>('/analysis', data);
+      const newAnalysis = response.data.data;
+
+      if (newAnalysis) {
+        toast.success(i18n.t('analysisService.success.created'));
+        return newAnalysis;
+      }
+
+      return null;
     } catch (error) {
       toast.error(i18n.t('analysisService.errors.create'));
-      console.error('create error:', error);
+      console.error('Create analysis error:', error);
       throw error;
     }
   },
 
-  update: async (id: number, data: UpdateAnalysisDTO): Promise<Analysis> => {
+  update: async (id: number, data: UpdateAnalysisDTO): Promise<Analysis | null> => {
     try {
-      const existing = await analysisService.getById(id);
-      if (!existing) throw new Error('Analysis not found');
+      const response = await apiClient.patch<ApiResponse<Analysis>>(`/analysis/${id}`, data);
+      const updatedAnalysis = response.data.data;
 
-      const updated: Analysis = {
-        ...existing,
-        ...data,
-        updated_at: new Date().toISOString(),
-      };
+      if (updatedAnalysis) {
+        toast.success(i18n.t('analysisService.success.updated'));
+        return updatedAnalysis;
+      }
 
-      toast.success(i18n.t('analysisService.success.updated'));
-      console.info('Análisis actualizado (mock):', updated);
-      return updated;
+      return null;
     } catch (error) {
       toast.error(i18n.t('analysisService.errors.update'));
-      console.error(`update error (ID: ${id}):`, error);
+      console.error('Update analysis error:', error);
       throw error;
     }
   },
 
-  delete: async (id: number): Promise<void> => {
-    try {
-      toast.success(i18n.t('analysisService.success.deleted'));
-      console.info('Análisis eliminado (mock):', id);
-    } catch (error) {
-      toast.error(i18n.t('analysisService.errors.delete'));
-      console.error(`delete error (ID: ${id}):`, error);
-      throw error;
-    }
-  },
-
-  // Operaciones reales con backend (preparadas, comentadas)
-  /*
-  create: async (data: CreateAnalysisDTO): Promise<Analysis> => {
-    try {
-      const response = await apiClient.post<Analysis>('/analysis', data);
-      toast.success(i18n.t('analysisService.success.created'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('analysisService.errors.create'));
-      throw error;
-    }
-  },
-
-  update: async (id: number, data: UpdateAnalysisDTO): Promise<Analysis> => {
-    try {
-      const response = await apiClient.put<Analysis>(`/analysis/${id}`, data);
-      toast.success(i18n.t('analysisService.success.updated'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('analysisService.errors.update'));
-      throw error;
-    }
-  },
-
-  delete: async (id: number): Promise<void> => {
+  delete: async (id: number): Promise<boolean> => {
     try {
       await apiClient.delete(`/analysis/${id}`);
       toast.success(i18n.t('analysisService.success.deleted'));
+      return true;
     } catch (error) {
       toast.error(i18n.t('analysisService.errors.delete'));
+      console.error('Delete analysis error:', error);
       throw error;
     }
   },
-  */
+
+  startAnalysis: async (id: number): Promise<boolean> => {
+    try {
+      await apiClient.post(`/analysis/${id}/start`);
+      toast.success(i18n.t('analysisService.success.started'));
+      return true;
+    } catch (error) {
+      toast.error(i18n.t('analysisService.errors.start'));
+      console.error('Start analysis error:', error);
+      throw error;
+    }
+  },
+
+  cancelAnalysis: async (id: number): Promise<boolean> => {
+    try {
+      await apiClient.post(`/analysis/${id}/cancel`);
+      toast.success(i18n.t('analysisService.success.cancelled'));
+      return true;
+    } catch (error) {
+      toast.error(i18n.t('analysisService.errors.cancel'));
+      console.error('Cancel analysis error:', error);
+      throw error;
+    }
+  },
 };
+
+export default analysisService;

@@ -109,12 +109,12 @@
     "drawerMenu": "Menú lateral de navegación"
   },
   "languages": {
-    "ES": "Español",
-    "EN": "Inglés"
+    "es": "Español",
+    "en": "Inglés"
   },
   "themes": {
-    "CLARO": "Claro",
-    "OSCURO": "Oscuro"
+    "light": "Claro",
+    "dark": "Oscuro"
   },
   "menu": {
     "home": "Inicio",
@@ -227,17 +227,17 @@
     "error": "Error al actualizar las preferencias",
 
     "languages": {
-      "ES": "Español",
-      "EN": "Inglés"
+      "es": "Español",
+      "en": "Inglés"
     },
     "themes": {
-      "CLARO": "Claro",
-      "OSCURO": "Oscuro"
+      "light": "Claro",
+      "dark": "Oscuro"
     },
     "ai_levels": {
-      "BASICO": "Básico",
-      "INTERMEDIO": "Intermedio",
-      "DETALLADO": "Detallado"
+      "basic": "Básico",
+      "intermediate": "Intermedio",
+      "detailed": "Detallado"
     },
 
     "errors": {
@@ -264,10 +264,13 @@
       "level": "Nivel"
     },
     "principles": {
-      "Perceptible": "Perceptible",
-      "Operable": "Operable",
-      "Comprensible": "Comprensible",
-      "Robusto": "Robusto"
+      "perceivable": "Perceptible",
+      "perceptible": "Perceptible",
+      "operable": "Operable",
+      "understandable": "Comprensible",
+      "comprensible": "Comprensible",
+      "robust": "Robusto",
+      "robusto": "Robusto"
     },
     "filters": {
       "search": "Buscar por nombre o descripción...",
@@ -281,6 +284,7 @@
   "analysis": {
     "title": "Nuevo análisis de accesibilidad",
     "subtitle": "Completa el siguiente formulario para iniciar un análisis automático de accesibilidad web.",
+    "success_analysis": "✅ Análisis de accesibilidad completado con éxito.",
     "form": {
       "content_type": "Tipo de contenido",
       "url": "URL",
@@ -299,7 +303,14 @@
       "invalid_html": "Debe ingresar contenido HTML válido con etiquetas < >.",
       "unexpected": "Ocurrió un error inesperado al procesar el análisis."
     },
-    "temporary_result": "Análisis temporal iniciado sin usuario autenticado."
+    "temporary_result": "Análisis temporal iniciado sin usuario autenticado.",
+    "results_title": "Resultados del análisis de accesibilidad"
+  },
+
+  "breadcrumbs": {
+    "navigation": "Navegación por migas de pan",
+    "home": "Inicio",
+    "navigateTo": "Navegar a {{page}}"
   },
 
   "codeViewer": {
@@ -307,16 +318,91 @@
     "empty": "No hay código para mostrar."
   },
 
+  "export": {
+    "json": "Exportar como JSON",
+    "excel": "Exportar como Excel",
+    "pdf": "Exportar como PDF",
+    "html": "Exportar como HTML",
+
+    "success": {
+      "json": "Exportación a JSON completada",
+      "excel": "Exportación a Excel completada",
+      "pdf": "Exportación a PDF completada",
+      "html": "Exportación a HTML completada"
+    },
+    "error": {
+      "json": "Error al exportar a JSON",
+      "excel": "Error al exportar a Excel",
+      "pdf": "Error al exportar a PDF",
+      "html": "Error al exportar a HTML"
+    },
+
+    "reportTitle": "Informe de Accesibilidad",
+    "generatedAt": "Generado el",
+
+    "footer": {
+      "author": "Autor: Fredy Geovanny Camacho León",
+      "license": "Licencia: Uso educativo y académico únicamente",
+      "copy": "© 2025 Todos los derechos reservados"
+    }
+  },
+  
+  "WcagResultsTable": {
+    "noResults": "No se encontraron resultados de accesibilidad.",
+    "filters": {
+      "tool": "Herramienta",
+      "level": "Nivel WCAG",
+      "criterion": "Criterio WCAG",
+      "all": "Todos"
+    },
+    "tools": {
+      "axe-core": "Axe Core",
+      "equal-access": "Equal Access"
+    },
+    "table": {
+      "rule": "Regla",
+      "ruleIdTooltip": "Identificador único de la regla aplicada",
+      "message": "Mensaje",
+      "snippet": "Fragmento HTML",
+      "path": "Ruta del elemento",
+      "level": "Nivel",
+      "criteria": "Criterios WCAG",
+      "versions": "Versiones",
+      "tool": "Herramienta",
+      "resultType": "Tipo de resultado"
+    },
+    "resultTypes": {
+      "violation": "Violación",
+      "potentialViolation": "Violación potencial",
+      "recommendation": "Recomendación",
+      "manualCheck": "Verificación manual",
+      "pass": "Correcto",
+      "inapplicable": "No aplica"
+    },
+    "resultDescriptions": {
+      "violation": "Infracción confirmada de los criterios de accesibilidad",
+      "potentialViolation": "Posible infracción que requiere revisión",
+      "recommendation": "Sugerencia para mejorar la accesibilidad",
+      "manualCheck": "Debe revisarse manualmente",
+      "pass": "Cumple con los criterios evaluados",
+      "inapplicable": "No se aplica a este elemento o contenido"
+    }
+  },
+
+
+
+
+
+
+
+
+
 
   "home": {
     "title": "Bienvenido a AccessibilityApp",
     "description": "La solución integral para analizar y mejorar la accesibilidad de tus aplicaciones web.",
     "cta_login": "Iniciar sesión",
     "cta_explore": "Explorar el sistema"
-  },
-  "settings": {
-    "title": "Configuración",
-    "description": "Gestiona tus preferencias de usuario y opciones del sistema."
   },
   "history": {
     "title": "Historial",

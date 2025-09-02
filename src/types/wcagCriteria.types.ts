@@ -1,7 +1,7 @@
 import type { BaseEntity } from './base.types';
 import type { WCAGLevel, WCAGVersion } from './common.types';
 
-export type WCAGPrinciple = 'Perceptible' | 'Operable' | 'Comprensible' | 'Robusto';
+export type WCAGPrinciple = 'perceptible' | 'operable' | 'comprensible' | 'robusto';
 
 export interface WCAGCriterion extends BaseEntity {
   code: string;
@@ -12,8 +12,6 @@ export interface WCAGCriterion extends BaseEntity {
   version: WCAGVersion;
 }
 
-export interface CreateWCAGCriterionDTO
-  extends Omit<WCAGCriterion, keyof BaseEntity> {}
+export interface CreateWCAGCriterionDTO extends Omit<WCAGCriterion, keyof BaseEntity> {}
 
-export interface UpdateWCAGCriterionDTO
-  extends Partial<Omit<WCAGCriterion, keyof BaseEntity>> {}
+export interface UpdateWCAGCriterionDTO extends Partial<Omit<WCAGCriterion, keyof BaseEntity>> {}

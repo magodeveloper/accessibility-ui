@@ -20,12 +20,12 @@ const getTypography = (baseFontSize: number = DefaultSettings.font_size) => ({
   button: {
     fontSize: baseFontSize,
     fontWeight: 500,
-    textTransform: 'none' as const
+    textTransform: 'none' as const,
   },
 
   caption: {
     fontSize: baseFontSize * 0.8,
-    color: '#888888'
+    color: '#888888',
   },
 });
 

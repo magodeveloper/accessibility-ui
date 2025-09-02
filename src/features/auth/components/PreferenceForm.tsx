@@ -1,27 +1,33 @@
-import {
-  Box,
-  Button,
-  TextField,
-  InputAdornment,
-  MenuItem,
-  Select,
-  FormControl,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Switch,
-  Slider,
-} from '@mui/material';
-import { z } from 'zod';
-import { toast } from 'sonner';
-import { useEffect } from 'react';
-import { useUsers } from '@/hooks/useUsers';
-import { useTranslation } from 'react-i18next';
-import { useForm, Controller } from 'react-hook-form';
+// Tree-shaking optimized imports
 import { zodResolver } from '@hookform/resolvers/zod';
+// Icon tree-shaking optimized imports
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import PersonIcon from '@mui/icons-material/Person';
+import RestoreIcon from '@mui/icons-material/Restore';
+import SaveIcon from '@mui/icons-material/Save';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
+import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormLabel from '@mui/material/FormLabel';
+import InputAdornment from '@mui/material/InputAdornment';
+import MenuItem from '@mui/material/MenuItem';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import Select from '@mui/material/Select';
+import Slider from '@mui/material/Slider';
+import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
+import { useEffect, useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+import { useNotify } from '@/hooks/useNotify';
 import { usePreferences } from '@/hooks/usePreferences';
-import { Email, Lock, Person } from '@mui/icons-material';
+import { useUsers } from '@/hooks/useUsers';
 
 const preferenceSchema = z
   .object({
@@ -31,16 +37,16 @@ const preferenceSchema = z
     password: z.string().optional(),
     confirm_password: z.string().optional(),
 
-    language: z.enum(['ES', 'EN']),
-    visual_theme: z.enum(['CLARO', 'OSCURO']),
+    language: z.enum(['es', 'en']),
+    visual_theme: z.enum(['light', 'dark']),
     wcag_version: z.enum(['2.0', '2.1', '2.2']),
     wcag_level: z.enum(['A', 'AA', 'AAA']),
-    report_format: z.enum(['PDF', 'HTML', 'JSON', 'EXCEL']),
-    ai_response_level: z.enum(['BASICO', 'INTERMEDIO', 'DETALLADO']),
+    report_format: z.enum(['pdf', 'html', 'json', 'excel']),
+    ai_response_level: z.enum(['basic', 'intermediate', 'detailed']),
     notifications_enabled: z.boolean(),
     font_size: z.number().min(10).max(30),
   })
-  .refine((data) => data.password === data.confirm_password, {
+  .refine(data => data.password === data.confirm_password, {
     message: 'preferences.errors.confirm_password_mismatch',
     path: ['confirm_password'],
   });
@@ -50,18 +56,17 @@ type PreferenceFormData = z.infer<typeof preferenceSchema>;
 export const PreferenceForm = () => {
   const { t } = useTranslation();
   const { currentUser } = useUsers();
-  const {
-    preferences,
-    updatePreferences,
-    resetPreferences,
-  } = usePreferences();
+  const { preferences, updatePreferences, resetPreferences } = usePreferences();
+  const notify = useNotify();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
 
   const {
     control,
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<PreferenceFormData>({
     resolver: zodResolver(preferenceSchema),
     defaultValues: {
@@ -70,7 +75,14 @@ export const PreferenceForm = () => {
       email: currentUser?.email ?? '',
       password: '',
       confirm_password: '',
-      ...preferences,
+      language: preferences?.language ?? 'es',
+      visual_theme: preferences?.visual_theme ?? 'light',
+      wcag_version: (preferences?.wcag_version as '2.0' | '2.1' | '2.2') ?? '2.2',
+      wcag_level: preferences?.wcag_level ?? 'AA',
+      report_format: preferences?.report_format ?? 'pdf',
+      ai_response_level: preferences?.ai_response_level ?? 'detailed',
+      notifications_enabled: preferences?.notifications_enabled ?? true,
+      font_size: preferences?.font_size ?? 12,
     },
   });
 
@@ -81,11 +93,20 @@ export const PreferenceForm = () => {
       email: currentUser?.email ?? '',
       password: '',
       confirm_password: '',
-      ...preferences,
+      language: preferences?.language ?? 'es',
+      visual_theme: preferences?.visual_theme ?? 'light',
+      wcag_version: (preferences?.wcag_version as '2.0' | '2.1' | '2.2') ?? '2.2',
+      wcag_level: preferences?.wcag_level ?? 'AA',
+      report_format: preferences?.report_format ?? 'pdf',
+      ai_response_level: preferences?.ai_response_level ?? 'detailed',
+      notifications_enabled: preferences?.notifications_enabled ?? true,
+      font_size: preferences?.font_size ?? 12,
     });
   }, [preferences, currentUser, reset]);
 
   const onSubmit = async (data: PreferenceFormData) => {
+    setIsLoading(true);
+
     try {
       await updatePreferences({
         preferences: {
@@ -106,23 +127,50 @@ export const PreferenceForm = () => {
         },
       });
 
-      toast.success(t('preferences.success'));
+      notify.showSuccess(t('preferences.success'), t('preferences.successMessage'));
     } catch (error) {
-      console.error(error);
-      toast.error(t('preferences.error'));
+      console.error('Preferences update error:', error);
+      notify.showError(
+        t('preferences.error'),
+        error instanceof Error ? error.message : t('preferences.serverError'),
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleRestore = () => {
-    resetPreferences();
-    toast.info(t('preferences.restored'));
+  const handleRestore = async () => {
+    setIsRestoring(true);
+
+    try {
+      await resetPreferences();
+      notify.showInfo(t('preferences.restored'), t('preferences.restoredMessage'));
+    } catch (error) {
+      console.error('Preferences restore error:', error);
+      notify.showError(
+        t('preferences.restoreError'),
+        error instanceof Error ? error.message : t('preferences.serverError'),
+      );
+    } finally {
+      setIsRestoring(false);
+    }
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} display="flex" flexDirection="column" gap={3}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      aria-label={t('preferences.title')}
+      aria-live="polite"
+      display="flex"
+      flexDirection="column"
+      gap={3}
+      noValidate
+    >
       <TextField
         label={t('preferences.name')}
         fullWidth
+        disabled={isLoading}
         {...register('name')}
         error={!!errors.name}
         helperText={errors.name && t('preferences.errors.name')}
@@ -132,7 +180,7 @@ export const PreferenceForm = () => {
             'aria-invalid': !!errors.name,
             startAdornment: (
               <InputAdornment position="start">
-                <Person />
+                <PersonIcon />
               </InputAdornment>
             ),
           },
@@ -142,6 +190,7 @@ export const PreferenceForm = () => {
       <TextField
         label={t('preferences.lastname')}
         fullWidth
+        disabled={isLoading}
         {...register('lastname')}
         error={!!errors.lastname}
         helperText={errors.lastname && t('preferences.errors.lastname')}
@@ -149,6 +198,11 @@ export const PreferenceForm = () => {
           input: {
             'aria-label': t('preferences.lastname'),
             'aria-invalid': !!errors.lastname,
+            startAdornment: (
+              <InputAdornment position="start">
+                <PersonIcon />
+              </InputAdornment>
+            ),
           },
         }}
       />
@@ -157,6 +211,7 @@ export const PreferenceForm = () => {
         label={t('preferences.email')}
         fullWidth
         type="email"
+        disabled={isLoading}
         {...register('email')}
         error={!!errors.email}
         helperText={errors.email && t('preferences.errors.email')}
@@ -166,7 +221,7 @@ export const PreferenceForm = () => {
             'aria-invalid': !!errors.email,
             startAdornment: (
               <InputAdornment position="start">
-                <Email />
+                <EmailIcon />
               </InputAdornment>
             ),
           },
@@ -177,6 +232,7 @@ export const PreferenceForm = () => {
         label={t('preferences.password')}
         fullWidth
         type="password"
+        disabled={isLoading}
         {...register('password')}
         error={!!errors.password}
         helperText={errors.password && t('preferences.errors.password')}
@@ -186,7 +242,7 @@ export const PreferenceForm = () => {
             'aria-invalid': !!errors.password,
             startAdornment: (
               <InputAdornment position="start">
-                <Lock />
+                <LockIcon />
               </InputAdornment>
             ),
           },
@@ -197,6 +253,7 @@ export const PreferenceForm = () => {
         label={t('preferences.confirm_password')}
         fullWidth
         type="password"
+        disabled={isLoading}
         {...register('confirm_password')}
         error={!!errors.confirm_password}
         helperText={
@@ -209,7 +266,7 @@ export const PreferenceForm = () => {
             'aria-invalid': !!errors.confirm_password,
             startAdornment: (
               <InputAdornment position="start">
-                <Lock />
+                <LockIcon />
               </InputAdornment>
             ),
           },
@@ -220,10 +277,10 @@ export const PreferenceForm = () => {
         control={control}
         name="language"
         render={({ field }) => (
-          <FormControl fullWidth>
+          <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.language')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.language.options.map((lang) => (
+              {preferenceSchema.shape.language.options.map(lang => (
                 <MenuItem key={lang} value={lang}>
                   {t(`preferences.languages.${lang}`)}
                 </MenuItem>
@@ -237,10 +294,10 @@ export const PreferenceForm = () => {
         control={control}
         name="visual_theme"
         render={({ field }) => (
-          <FormControl fullWidth>
+          <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.visual_theme')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.visual_theme.options.map((theme) => (
+              {preferenceSchema.shape.visual_theme.options.map(theme => (
                 <MenuItem key={theme} value={theme}>
                   {t(`preferences.themes.${theme}`)}
                 </MenuItem>
@@ -254,11 +311,16 @@ export const PreferenceForm = () => {
         control={control}
         name="wcag_version"
         render={({ field }) => (
-          <FormControl>
+          <FormControl disabled={isLoading}>
             <FormLabel>{t('preferences.wcag_version')}</FormLabel>
             <RadioGroup row {...field}>
-              {preferenceSchema.shape.wcag_version.options.map((version) => (
-                <FormControlLabel key={version} value={version} control={<Radio />} label={version} />
+              {preferenceSchema.shape.wcag_version.options.map(version => (
+                <FormControlLabel
+                  key={version}
+                  value={version}
+                  control={<Radio />}
+                  label={version}
+                />
               ))}
             </RadioGroup>
           </FormControl>
@@ -269,10 +331,10 @@ export const PreferenceForm = () => {
         control={control}
         name="wcag_level"
         render={({ field }) => (
-          <FormControl>
+          <FormControl disabled={isLoading}>
             <FormLabel>{t('preferences.wcag_level')}</FormLabel>
             <RadioGroup row {...field}>
-              {preferenceSchema.shape.wcag_level.options.map((level) => (
+              {preferenceSchema.shape.wcag_level.options.map(level => (
                 <FormControlLabel key={level} value={level} control={<Radio />} label={level} />
               ))}
             </RadioGroup>
@@ -284,12 +346,12 @@ export const PreferenceForm = () => {
         control={control}
         name="report_format"
         render={({ field }) => (
-          <FormControl fullWidth>
+          <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.report_format')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.report_format.options.map((format) => (
+              {preferenceSchema.shape.report_format.options.map(format => (
                 <MenuItem key={format} value={format}>
-                  {format}
+                  {format.toUpperCase()}
                 </MenuItem>
               ))}
             </Select>
@@ -301,10 +363,10 @@ export const PreferenceForm = () => {
         control={control}
         name="ai_response_level"
         render={({ field }) => (
-          <FormControl fullWidth>
+          <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.ai_response_level')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.ai_response_level.options.map((level) => (
+              {preferenceSchema.shape.ai_response_level.options.map(level => (
                 <MenuItem key={level} value={level}>
                   {t(`preferences.ai_levels.${level}`)}
                 </MenuItem>
@@ -319,7 +381,9 @@ export const PreferenceForm = () => {
         name="notifications_enabled"
         render={({ field }) => (
           <FormControlLabel
-            control={<Switch checked={field.value} onChange={field.onChange} />}
+            control={
+              <Switch checked={field.value} onChange={field.onChange} disabled={isLoading} />
+            }
             label={t('preferences.notifications_enabled')}
           />
         )}
@@ -331,17 +395,40 @@ export const PreferenceForm = () => {
         render={({ field }) => (
           <Box>
             <FormLabel>{t('preferences.font_size')}</FormLabel>
-            <Slider {...field} valueLabelDisplay="auto" step={1} marks min={10} max={30} sx={{ mt: 1 }} />
+            <Slider
+              {...field}
+              disabled={isLoading}
+              valueLabelDisplay="auto"
+              step={1}
+              marks
+              min={10}
+              max={30}
+              sx={{ mt: 1 }}
+            />
           </Box>
         )}
       />
 
       <Box display="flex" gap={2} justifyContent="flex-end">
-        <Button type="button" variant="outlined" color="secondary" onClick={handleRestore}>
-          {t('preferences.restore')}
+        <Button
+          type="button"
+          variant="outlined"
+          disabled={isLoading || isRestoring}
+          onClick={handleRestore}
+          className="min-w-[120px]"
+          startIcon={isRestoring ? <CircularProgress size={20} /> : <RestoreIcon />}
+        >
+          {isRestoring ? t('preferences.restoring') : t('preferences.restore')}
         </Button>
-        <Button type="submit" variant="contained" color="primary" disabled={isSubmitting}>
-          {isSubmitting ? t('preferences.saving') : t('preferences.save')}
+
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={isLoading || isRestoring}
+          className="min-w-[120px]"
+          startIcon={isLoading ? <CircularProgress size={20} /> : <SaveIcon />}
+        >
+          {isLoading ? t('preferences.saving') : t('preferences.save')}
         </Button>
       </Box>
     </Box>

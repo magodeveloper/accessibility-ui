@@ -1,6 +1,6 @@
-import type { BaseEntity } from "./base.types";
+import type { BaseEntity } from './base.types';
 
-export type Severity = 'ALTA' | 'MEDIA' | 'BAJA';
+export type Severity = 'high' | 'medium' | 'low';
 
 export interface Result extends BaseEntity {
   analysis_id: number;

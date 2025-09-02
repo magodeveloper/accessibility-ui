@@ -1,8 +1,8 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+
 import { analysisService } from '@/api/analysisService';
 import { useAnalysisStore } from '@/store/analysisStore';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-
 import type {
   Analysis,
   CreateAnalysisDTO,
@@ -50,8 +50,10 @@ export function useAnalysis() {
     mutationFn: async (data: CreateAnalysisDTO) => {
       return await analysisService.create(data);
     },
-    onSuccess: (created) => {
-      addAnalysis(created);
+    onSuccess: created => {
+      if (created) {
+        addAnalysis(created as CreateAnalysisDTO);
+      }
       queryClient.invalidateQueries({ queryKey: ['analysis'] });
     },
   });
@@ -60,9 +62,11 @@ export function useAnalysis() {
     mutationFn: async ({ id, data }: { id: number; data: UpdateAnalysisDTO }) => {
       return await analysisService.update(id, data);
     },
-    onSuccess: (updated) => {
-      const cleanData: UpdateAnalysisDTO = mapToUpdateDTO(updated);
-      updateAnalysis(updated.id, cleanData);
+    onSuccess: updated => {
+      if (updated) {
+        const cleanData: UpdateAnalysisDTO = mapToUpdateDTO(updated);
+        updateAnalysis(updated.id, cleanData);
+      }
       queryClient.invalidateQueries({ queryKey: ['analysis'] });
     },
   });
@@ -73,7 +77,7 @@ export function useAnalysis() {
       await analysisService.delete(id);
       return id;
     },
-    onSuccess: (deletedId) => {
+    onSuccess: deletedId => {
       deleteAnalysis(deletedId);
       queryClient.invalidateQueries({ queryKey: ['analysis'] });
     },

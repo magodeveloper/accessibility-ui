@@ -1,70 +1,60 @@
-import type { FC } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Box, Typography } from '@mui/material';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { Box } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
+import { memo, useMemo } from 'react';
 
 interface CodeViewerProps {
   code: string;
-  language?: string; // Soporta cualquier lenguaje válido de Prism
-  title?: string; // Clave de traducción o texto
+  language?: string;
+  maxHeight?: number;
   showLineNumbers?: boolean;
+  sx?: SxProps<Theme>;
 }
 
-export const CodeViewer: FC<CodeViewerProps> = ({
-  code,
-  language = 'html',
-  title = 'codeViewer.default_title',
-  showLineNumbers = true,
-}) => {
-  const { t } = useTranslation();
+export const CodeViewer = memo<CodeViewerProps>(({ code, maxHeight = 400, sx = {} }) => {
+  // Procesar código de manera memoizada
+  const trimmedCode = useMemo(() => {
+    if (!code || typeof code !== 'string') return '';
+    return code.trim();
+  }, [code]);
 
-  const trimmedCode = code.trim();
+  // Estilos del contenedor memoizados
+  const containerSx = useMemo(
+    () => ({
+      border: '1px solid rgba(0, 0, 0, 0.23)',
+      borderRadius: 1,
+      overflow: 'hidden',
+      backgroundColor: '#1e1e1e',
+      maxHeight,
+      fontFamily: 'monospace',
+      '& pre': {
+        margin: '0 !important',
+        padding: '16px !important',
+        maxHeight: maxHeight - 2,
+        overflow: 'auto',
+        color: '#d4d4d4',
+        fontSize: '14px',
+        lineHeight: 1.4,
+      },
+      ...sx,
+    }),
+    [maxHeight, sx],
+  );
+
+  if (!trimmedCode) {
+    return (
+      <Box sx={containerSx}>
+        <Box p={2} color="text.secondary">
+          No code to display
+        </Box>
+      </Box>
+    );
+  }
 
   return (
-    <Box
-      component="section"
-      aria-label={t(title)}
-      sx={{
-        my: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        overflow: 'hidden',
-        backgroundColor: '#1e1e1e',
-      }}
-    >
-      <Typography
-        variant="subtitle2"
-        component="div"
-        sx={{
-          px: 2,
-          py: 1,
-          bgcolor: 'grey.900',
-          color: 'grey.100',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        {t(title)}
-      </Typography>
-
-      {trimmedCode ? (
-        <SyntaxHighlighter
-          language={language}
-          style={vscDarkPlus}
-          customStyle={{ margin: 0, padding: '1rem', fontSize: '0.85rem' }}
-          wrapLongLines
-          showLineNumbers={showLineNumbers}
-          aria-label={`${language} code viewer`}
-        >
-          {trimmedCode}
-        </SyntaxHighlighter>
-      ) : (
-        <Box px={2} py={2} color="text.secondary" fontStyle="italic">
-          {t('codeViewer.empty')}
-        </Box>
-      )}
+    <Box sx={containerSx}>
+      <pre>{trimmedCode}</pre>
     </Box>
   );
-};
+});
+
+CodeViewer.displayName = 'CodeViewer';

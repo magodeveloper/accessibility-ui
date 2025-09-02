@@ -1,7 +1,9 @@
-// src/components/layout/MainLayout.tsx
 import { Box, Container } from '@mui/material';
-import { Header } from '../Header';
+import React from 'react';
+
 import { Footer } from '../Footer';
+import { Header } from '../Header';
+import { AppBreadcrumbs } from '../navigation/Breadcrumbs';
 
 export const MainLayout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -9,19 +11,22 @@ export const MainLayout = ({ children }: { children: React.ReactNode }) => {
       display="flex"
       flexDirection="column"
       minHeight="100vh"
-      width="100vw"
+      maxWidth="100%"
       sx={{
         bgcolor: 'background.default',
         color: 'text.primary',
+        overflow: 'hidden', // Prevenir scroll horizontal
       }}
     >
       {/* Header fijo */}
       <Header />
 
+      {/* Breadcrumbs de navegación */}
+      <AppBreadcrumbs />
+
       {/* Main landmark para accesibilidad */}
       <Box
         component="main"
-        role="main"
         id="main-content"
         flex="1"
         width="100%"

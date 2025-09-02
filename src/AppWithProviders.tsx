@@ -1,23 +1,29 @@
-import i18n from './i18n/config';
-import './styles/accessibility.css';
-import { Toaster, toast } from 'sonner';
-import { useEffect, useMemo } from 'react';
-import { useUsers } from '@/hooks/useUsers';
-import { AppRouter } from './routes/AppRouter';
-import { lightTheme, darkTheme } from './theme';
-import { BrowserRouter } from 'react-router-dom';
-import { useSessionStore } from '@/store/sessionStore';
-import { usePreferences } from '@/hooks/usePreferences';
-import { getScaledTheme } from './theme/getScaledTheme';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import { DefaultSettings } from '@/constants/defaultSettings';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { useEffect, useMemo } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { Toaster, toast } from 'sonner';
+
+import { DefaultSettings } from '@/constants/defaultSettings';
+import { useAuth } from '@/hooks/useAuth';
+import { usePreferences } from '@/hooks/usePreferences';
+// import { useUsers } from '@/hooks/useUsers'; // Temporalmente comentado
+import { NotificationProvider } from '@/providers/NotificationProvider';
+import { useSessionStore } from '@/store/sessionStore';
+
+import i18n from './i18n/config';
+import { AppRouter } from './routes/AppRouter';
+import { darkTheme, lightTheme } from './theme';
+import { getScaledTheme } from './theme/getScaledTheme';
+
+import './styles/accessibility.css';
 
 const queryClient = new QueryClient();
 
-export function AppWithProviders() {
-  const validateSession = useSessionStore((state) => state.validateSession);
+// Componente que maneja la lógica de la aplicación
+function AppLogic() {
+  const validateSession = useSessionStore(state => state.validateSession);
 
   const {
     language = DefaultSettings.language,
@@ -25,7 +31,8 @@ export function AppWithProviders() {
     font_size = DefaultSettings.font_size,
   } = usePreferences();
 
-  const { activeSession, logout } = useUsers();
+  // const { logout } = useUsers();
+  const { session } = useAuth();
 
   // Validación de sesión cada minuto
   useEffect(() => {
@@ -37,12 +44,13 @@ export function AppWithProviders() {
 
   // Detectar expiración de sesión
   useEffect(() => {
-    if (activeSession === null) return; // No autenticado
-    if (!activeSession) {
-      logout();
+    if (session === null) return; // No autenticado
+    if (!session) {
+      // Temporalmente comentamos logout hasta resolver el problema de routing
+      // logout();
       toast(i18n.t('session.expired'));
     }
-  }, [activeSession, logout]);
+  }, [session]);
 
   // Establecer idioma global
   useEffect(() => {
@@ -51,20 +59,28 @@ export function AppWithProviders() {
 
   // Tema MUI dinámico y escalado
   const theme = useMemo(() => {
-    const baseTheme = visual_theme === 'OSCURO' ? darkTheme : lightTheme;
+    const baseTheme = visual_theme === 'dark' ? darkTheme : lightTheme;
     return getScaledTheme(baseTheme, font_size);
   }, [visual_theme, font_size]);
 
   return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <NotificationProvider>
+        <AppRouter />
+      </NotificationProvider>
+      <Toaster position="top-right" richColors closeButton />
+      {import.meta.env.MODE === 'development' && <ReactQueryDevtools initialIsOpen={false} />}
+    </ThemeProvider>
+  );
+}
+
+export function AppWithProviders() {
+  return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <BrowserRouter>
-          <AppRouter />
-        </BrowserRouter>
-        <Toaster position="top-right" richColors closeButton />
-        {import.meta.env.MODE === 'development' && <ReactQueryDevtools initialIsOpen={false} />}
-      </ThemeProvider>
+      <BrowserRouter>
+        <AppLogic />
+      </BrowserRouter>
     </QueryClientProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { AccessibilityNew, FilterAlt } from '@mui/icons-material';
 import {
   Box,
   TextField,
@@ -11,10 +12,10 @@ import {
 import Grid from '@mui/material/Grid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { useWcagCriteria } from '@/hooks/useWcagCriteria';
-import type { WCAGPrinciple  } from '@/types/wcagCriteria.types';
-import { AccessibilityNew, FilterAlt } from '@mui/icons-material';
 import type { WCAGLevel, WCAGVersion } from '@/types/common.types';
+import type { WCAGPrinciple } from '@/types/wcagCriteria.types';
 
 export const WcagCriteriaForm = () => {
   const { t } = useTranslation();
@@ -33,10 +34,10 @@ export const WcagCriteriaForm = () => {
   });
 
   const handleFilterChange = (field: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [field]: value }));
+    setFilters(prev => ({ ...prev, [field]: value }));
   };
 
-  const filteredCriteria = criteria.filter((c) => {
+  const filteredCriteria = criteria.filter(c => {
     const matchesPrinciple = filters.principle ? c.principle === filters.principle : true;
     const matchesVersion = filters.version ? c.version === filters.version : true;
     const matchesLevel = filters.level ? c.level === filters.level : true;
@@ -60,15 +61,23 @@ export const WcagCriteriaForm = () => {
             labelId="select-principle-label"
             id="select-principle"
             value={filters.principle}
-            onChange={(e) => handleFilterChange('principle', e.target.value)}
+            onChange={e => handleFilterChange('principle', e.target.value)}
             label={t('wcag.filters.principle')}
             startAdornment={<FilterAlt />}
           >
             <MenuItem value="">{t('wcag.filters.all')}</MenuItem>
-            <MenuItem value="Perceptible">{t('wcag.principles.Perceptible')}</MenuItem>
-            <MenuItem value="Operable">{t('wcag.principles.Operable')}</MenuItem>
-            <MenuItem value="Comprensible">{t('wcag.principles.Comprensible')}</MenuItem>
-            <MenuItem value="Robusto">{t('wcag.principles.Robusto')}</MenuItem>
+            <MenuItem value={t('wcag.principles.perceivable').toLowerCase()}>
+              {t('wcag.principles.perceivable')}
+            </MenuItem>
+            <MenuItem value={t('wcag.principles.operable').toLowerCase()}>
+              {t('wcag.principles.operable')}
+            </MenuItem>
+            <MenuItem value={t('wcag.principles.understandable').toLowerCase()}>
+              {t('wcag.principles.understandable')}
+            </MenuItem>
+            <MenuItem value={t('wcag.principles.robust').toLowerCase()}>
+              {t('wcag.principles.robust')}
+            </MenuItem>
           </Select>
         </FormControl>
 
@@ -79,7 +88,7 @@ export const WcagCriteriaForm = () => {
             labelId="select-version-label"
             id="select-version"
             value={filters.version}
-            onChange={(e) => handleFilterChange('version', e.target.value)}
+            onChange={e => handleFilterChange('version', e.target.value)}
             label={t('wcag.filters.version')}
             startAdornment={<FilterAlt />}
           >
@@ -97,7 +106,7 @@ export const WcagCriteriaForm = () => {
             labelId="select-level-label"
             id="select-level"
             value={filters.level}
-            onChange={(e) => handleFilterChange('level', e.target.value)}
+            onChange={e => handleFilterChange('level', e.target.value)}
             label={t('wcag.filters.level')}
             startAdornment={<FilterAlt />}
           >
@@ -113,13 +122,13 @@ export const WcagCriteriaForm = () => {
           fullWidth
           label={t('wcag.filters.search')}
           value={filters.search}
-          onChange={(e) => handleFilterChange('search', e.target.value)}
+          onChange={e => handleFilterChange('search', e.target.value)}
           sx={{ mt: 1.5 }}
         />
       </Box>
 
       <Grid container spacing={2}>
-        {filteredCriteria.map((item) => (
+        {filteredCriteria.map(item => (
           <Grid key={item.id} size={{ xs: 12, md: 6 }}>
             <Paper
               elevation={3}

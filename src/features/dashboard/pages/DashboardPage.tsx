@@ -1,7 +1,9 @@
-import { useUsers } from '@/hooks/useUsers';
-import { useTranslation } from 'react-i18next';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { Typography, Button, Container } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageMetaTags } from '@/components/seo/PageMetaTags';
+import { useUsers } from '@/hooks/useUsers';
 
 export const DashboardPage = () => {
   const { t } = useTranslation();
@@ -11,6 +13,18 @@ export const DashboardPage = () => {
 
   return (
     <MainLayout>
+      {/* Meta tags SEO para el dashboard */}
+      <PageMetaTags
+        pageKey="homePage"
+        title={t('dashboard.title')}
+        description={
+          isAuthenticated
+            ? t('dashboard.description_authenticated', { name: currentUser?.name })
+            : t('dashboard.description_guest')
+        }
+        keywords={['dashboard', 'panel control', 'accesibilidad', 'análisis']}
+      />
+
       <Container maxWidth="md" sx={{ py: 6 }}>
         <Typography variant="h4" gutterBottom>
           {t('dashboard.title')}

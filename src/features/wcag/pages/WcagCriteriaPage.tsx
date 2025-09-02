@@ -1,6 +1,8 @@
-import { useTranslation } from 'react-i18next';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { Container, Box, Typography, Paper } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+
 import { WcagCriteriaForm } from '../components/WcagCriteriaForm';
 
 export const WcagCriteriaPage = () => {
@@ -17,13 +19,7 @@ export const WcagCriteriaPage = () => {
           alignItems="center"
         >
           <Paper elevation={3} sx={{ p: { xs: 3, sm: 5 }, borderRadius: 4, width: '100%' }}>
-            <Typography
-              id="wcag-title"
-              variant="h4"
-              component="h1"
-              gutterBottom
-              textAlign="center"
-            >
+            <Typography id="wcag-title" variant="h4" component="h1" gutterBottom textAlign="center">
               {t('wcag.title')}
             </Typography>
 

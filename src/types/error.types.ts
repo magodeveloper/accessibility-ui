@@ -1,4 +1,4 @@
-import type { BaseEntity } from "./base.types";
+import type { BaseEntity } from './base.types';
 
 export interface ErrorEntry extends BaseEntity {
   result_id: number;

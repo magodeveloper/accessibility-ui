@@ -1,21 +1,26 @@
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  TextField,
-  InputAdornment,
-} from '@mui/material';
-import { toast } from 'sonner';
-import { useUsers } from '@/hooks/useUsers';
-import { useParams } from 'react-router-dom';
+import { LockReset, Lock } from '@mui/icons-material';
+import { Box, TextField, InputAdornment } from '@mui/material';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { LockReset } from '@mui/icons-material';
+import { useParams, useNavigate } from 'react-router-dom';
+import { z } from 'zod';
 
-const resetSchema = z.object({
-  new_password: z.string().min(6, { message: 'reset.errors.new_password' }),
-});
+import { useNotify } from '@/hooks/useNotify';
+import { useUsers } from '@/hooks/useUsers';
+
+const resetSchema = z
+  .object({
+    new_password: z.string().min(6, 'reset.errors.new_password'),
+    confirm_password: z.string().min(1, 'reset.errors.confirm_password'),
+  })
+  .refine(data => data.new_password === data.confirm_password, {
+    message: 'reset.errors.confirm_password_mismatch',
+    path: ['confirm_password'],
+  });
 
 type ResetFormData = z.infer<typeof resetSchema>;
 
@@ -23,29 +28,52 @@ export const ResetPasswordForm = () => {
   const { t } = useTranslation();
   const { resetPassword } = useUsers();
   const { token } = useParams<{ token: string }>();
+  const navigate = useNavigate();
+  const notify = useNotify();
+  const [isLoading, setIsLoading] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ResetFormData>({
     resolver: zodResolver(resetSchema),
   });
 
   const onSubmit = async (data: ResetFormData) => {
+    if (!token) {
+      notify.showError(t('reset.error'), t('reset.invalidToken'));
+      return;
+    }
+
+    setIsLoading(true);
+
     try {
-      await resetPassword({ token: token || '', new_password: data.new_password });
-      toast.success(t('reset.success'));
+      await resetPassword({
+        token,
+        new_password: data.new_password,
+      });
+
+      notify.showSuccess(t('reset.success'), t('reset.successMessage'));
+
+      // Redirect to login after successful reset
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
     } catch (error) {
       console.error('Reset password error:', error);
-      toast.error(t('reset.error'));
+      notify.showError(
+        t('reset.error'),
+        error instanceof Error ? error.message : t('reset.serverError'),
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <Box
       component="form"
-      role="form"
       aria-label={t('reset.title')}
       aria-live="polite"
       onSubmit={handleSubmit(onSubmit)}
@@ -59,6 +87,7 @@ export const ResetPasswordForm = () => {
         type="password"
         fullWidth
         variant="outlined"
+        disabled={isLoading}
         {...register('new_password')}
         error={!!errors.new_password}
         helperText={errors.new_password ? t(errors.new_password.message as string) : ''}
@@ -75,15 +104,36 @@ export const ResetPasswordForm = () => {
         }}
       />
 
+      <TextField
+        label={t('reset.confirm_password')}
+        type="password"
+        fullWidth
+        variant="outlined"
+        disabled={isLoading}
+        {...register('confirm_password')}
+        error={!!errors.confirm_password}
+        helperText={errors.confirm_password ? t(errors.confirm_password.message as string) : ''}
+        slotProps={{
+          input: {
+            'aria-label': t('reset.confirm_password'),
+            'aria-invalid': !!errors.confirm_password,
+            startAdornment: (
+              <InputAdornment position="start">
+                <Lock />
+              </InputAdornment>
+            ),
+          },
+        }}
+      />
+
       <Button
         type="submit"
         variant="contained"
-        size="large"
-        fullWidth
-        disabled={isSubmitting}
-        aria-busy={isSubmitting}
+        disabled={isLoading}
+        className="w-full py-3 text-lg font-semibold"
+        startIcon={isLoading ? <CircularProgress size={20} /> : undefined}
       >
-        {isSubmitting ? t('reset.loading') : t('reset.submit')}
+        {isLoading ? t('reset.loading') : t('reset.submit')}
       </Button>
     </Box>
   );

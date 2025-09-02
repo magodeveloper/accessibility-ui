@@ -1,4 +1,4 @@
-import type { BaseEntity } from "./base.types";
+import type { BaseEntity } from './base.types';
 
 export interface History extends BaseEntity {
   user_id: number;

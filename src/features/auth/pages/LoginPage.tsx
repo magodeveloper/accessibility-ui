@@ -1,7 +1,9 @@
 import { Container, Box, Typography, Paper } from '@mui/material';
-import { LoginForm } from '../components/LoginForm';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+
+import LoginForm from '../components/LoginForm';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
@@ -25,10 +27,7 @@ export const LoginPage = () => {
           minHeight="80vh"
           width="100%"
         >
-          <Paper
-            elevation={3}
-            sx={{ p: 4, width: '100%', borderRadius: 4 }}
-          >
+          <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: 4 }}>
             <Typography
               id="login-title"
               variant="h4"
@@ -39,12 +38,7 @@ export const LoginPage = () => {
               {t('login.title')}
             </Typography>
 
-            <Typography
-              variant="body1"
-              textAlign="center"
-              color="text.secondary"
-              mb={3}
-            >
+            <Typography variant="body1" textAlign="center" color="text.secondary" mb={3}>
               {t('login.subtitle')}
             </Typography>
 

@@ -1,108 +1,93 @@
 import { toast } from 'sonner';
+
 import i18n from '@/i18n/config';
-import { fetcher } from './fetcher';
+import type { ApiResponse } from '@/types/common.types';
+import type { Session, CreateSessionDTO, UpdateSessionDTO } from '@/types/session.types';
 
-import type { Session, CreateSessionDTO } from '@/types/session.types';
-
-const SESSIONS_URL = 'mocks/data/sessions.json';
+import { apiClient } from './client';
 
 export const sessionsService = {
+  // === OBTENER TODAS LAS SESIONES ===
   getAll: async (): Promise<Session[]> => {
     try {
-      const sessions = await fetcher<Session[]>(SESSIONS_URL);
-      return sessions;
+      const response = await apiClient.get<ApiResponse<Session[]>>('/sessions');
+      return response.data.data ?? [];
     } catch (error) {
-      toast.error(i18n.t('session.errors.fetchAll'));
-      console.error('Error al obtener sesiones:', error);
+      toast.error(i18n.t('sessionsService.errors.fetchAll'));
+      console.error('getAll sessions error:', error);
       return [];
     }
   },
 
-  getByUserId: async (user_id: number): Promise<Session | undefined> => {
+  // === OBTENER SESIÓN POR ID ===
+  getById: async (id: number): Promise<Session | null> => {
     try {
-      const sessions = await sessionsService.getAll();
-      const session = sessions.find((s) => s.user_id === user_id);
-      if (!session) {
-        toast.warning(i18n.t('sessionsService.session.errors.notFound'));
+      const response = await apiClient.get<ApiResponse<Session>>(`/sessions/${id}`);
+      return response.data.data ?? null;
+    } catch (error) {
+      toast.error(i18n.t('sessionsService.errors.fetchOne'));
+      console.error(`getById session error (ID: ${id}):`, error);
+      return null;
+    }
+  },
+
+  // === OBTENER SESIONES POR USER ID ===
+  getByUserId: async (userId: number): Promise<Session[]> => {
+    try {
+      const response = await apiClient.get<ApiResponse<Session[]>>(`/sessions/by-user/${userId}`);
+      return response.data.data ?? [];
+    } catch (error) {
+      console.error(`getByUserId sessions error (User ID: ${userId}):`, error);
+      return [];
+    }
+  },
+
+  // === CREAR SESIÓN ===
+  create: async (data: CreateSessionDTO): Promise<Session | null> => {
+    try {
+      const response = await apiClient.post<ApiResponse<Session>>('/sessions', data);
+      const session = response.data.data;
+      if (session) {
+        toast.success(i18n.t('sessionsService.success.created'));
+        return session;
       }
-      return session;
+      return null;
     } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.fetchOne'));
-      console.error(`Error al obtener sesión del usuario ${user_id}:`, error);
-      return undefined;
-    }
-  },
-
-  create: async (data: CreateSessionDTO): Promise<Session> => {
-    try {
-      const newSession: Session = {
-        ...data,
-        id: Date.now(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      toast.success(i18n.t('sessionsService.session.success.create'));
-      console.info('Sesión creada (mock):', newSession);
-      return newSession;
-    } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.create'));
-      console.error('Error al crear sesión:', error);
+      toast.error(i18n.t('sessionsService.errors.create'));
+      console.error('create session error:', error);
       throw error;
     }
   },
 
-  delete: async (sessionId: number): Promise<void> => {
+  // === ACTUALIZAR SESIÓN ===
+  update: async (id: number, data: UpdateSessionDTO): Promise<Session | null> => {
     try {
-      toast.success(i18n.t('sessionsService.session.success.delete'));
-      console.info('Sesión eliminada (mock):', sessionId);
+      const response = await apiClient.put<ApiResponse<Session>>(`/sessions/${id}`, data);
+      const session = response.data.data;
+      if (session) {
+        toast.success(i18n.t('sessionsService.success.updated'));
+        return session;
+      }
+      return null;
     } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.delete'));
-      console.error(`Error al eliminar sesión ${sessionId}:`, error);
+      toast.error(i18n.t('sessionsService.errors.update'));
+      console.error(`update session error (ID: ${id}):`, error);
       throw error;
     }
   },
 
-  // Operaciones reales con backend (preparadas, comentadas)
-  /*
-  getAll: async (): Promise<Session[]> => {
+  // === ELIMINAR SESIÓN ===
+  delete: async (id: number): Promise<boolean> => {
     try {
-      const response = await apiClient.get<Session[]>('/sessions');
-      return response.data;
+      await apiClient.delete(`/sessions/${id}`);
+      toast.success(i18n.t('sessionsService.success.deleted'));
+      return true;
     } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.fetchAll'));
-      throw error;
+      toast.error(i18n.t('sessionsService.errors.delete'));
+      console.error(`delete session error (ID: ${id}):`, error);
+      return false;
     }
   },
-
-  getByUserId: async (user_id: number): Promise<Session | undefined> => {
-    try {
-      const response = await apiClient.get<Session>(`/sessions/user/${user_id}`);
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.fetchOne'));
-      throw error;
-    }
-  },
-
-  create: async (data: CreateSessionDTO): Promise<Session> => {
-    try {
-      const response = await apiClient.post<Session>('/sessions', data);
-      toast.success(i18n.t('sessionsService.session.success.create'));
-      return response.data;
-    } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.create'));
-      throw error;
-    }
-  },
-
-  delete: async (sessionId: number): Promise<void> => {
-    try {
-      await apiClient.delete(`/sessions/${sessionId}`);
-      toast.success(i18n.t('sessionsService.session.success.delete'));
-    } catch (error) {
-      toast.error(i18n.t('sessionsService.session.errors.delete'));
-      throw error;
-    }
-  },
-  */
 };
+
+export default sessionsService;

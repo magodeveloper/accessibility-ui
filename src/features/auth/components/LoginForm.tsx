@@ -1,151 +1,134 @@
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { useUsers } from '@/hooks/useUsers';
-import { useTranslation } from 'react-i18next';
-import { usersService } from '@/api/usersService';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Email, Lock, Login as LoginIcon, LockReset } from '@mui/icons-material';
+import { Box, TextField, InputAdornment, Link, Button } from '@mui/material';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { z } from 'zod';
 
-import {
-  Box,
-  Button,
-  TextField,
-  InputAdornment,
-  Link
-} from '@mui/material';
+import { useAuth } from '@/hooks/useAuth';
 
-import {
-  Email,
-  Lock,
-  Login as LoginIcon,
-  PersonAddAlt,
-  LockReset,
-} from '@mui/icons-material';
-
-import { toast } from 'sonner';
-
+// Schema de validación
 const loginSchema = z.object({
-  email: z.string().email({ message: 'login.errors.email' }),
-  password: z.string().min(6, { message: 'login.errors.password' }),
+  email: z.string().email('login.validation.email.invalid'),
+  password: z.string().min(1, 'login.validation.password.required'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-export const LoginForm = () => {
+const LoginForm = () => {
   const { t } = useTranslation();
-  const { login } = useUsers();
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
   const onSubmit = async (formData: LoginFormData) => {
+    setIsLoading(true);
+    setError('');
+
     try {
-      const response = await usersService.getAuthenticated(
-        formData.email,
-        formData.password
-      );
-      if (response) {
-        login(formData.email, formData.password);
-        toast.success(t('login.success'));
-        navigate('/');
+      const result = await login(formData.email, formData.password);
+
+      if (result) {
+        navigate('/dashboard', { replace: true });
       } else {
-        toast.error(t('login.invalidCredentials'));
+        const errorMessage = t('login.error.generic');
+        setError(errorMessage);
       }
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : t('login.error.generic');
       console.error('Login error:', error);
-      toast.error(t('login.serverError'));
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <Box
-      component="form"
-      role="form"
-      aria-label={t('login.title')}
-      aria-live="polite"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      display="flex"
-      flexDirection="column"
-      gap={2}
-    >
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%' }}>
+      {/* Email Field */}
       <TextField
-        label={t('login.email')}
-        autoComplete="email"
-        type="email"
-        fullWidth
-        variant="outlined"
         {...register('email')}
+        fullWidth
+        label={t('login.email')}
+        type="email"
+        variant="outlined"
+        margin="normal"
         error={!!errors.email}
-        helperText={errors.email ? t(errors.email.message as string) : ''}
+        helperText={errors.email?.message && t(errors.email.message)}
         slotProps={{
           input: {
-            'aria-label': t('login.email'),
             startAdornment: (
               <InputAdornment position="start">
-                <Email />
+                <Email color="action" />
               </InputAdornment>
             ),
           },
         }}
       />
 
+      {/* Password Field */}
       <TextField
+        {...register('password')}
+        fullWidth
         label={t('login.password')}
         type="password"
-        fullWidth
         variant="outlined"
-        {...register('password')}
+        margin="normal"
         error={!!errors.password}
-        helperText={errors.password ? t(errors.password.message as string) : ''}
+        helperText={errors.password?.message && t(errors.password.message)}
         slotProps={{
           input: {
             startAdornment: (
               <InputAdornment position="start">
-                <Lock />
+                <Lock color="action" />
               </InputAdornment>
             ),
           },
         }}
       />
 
+      {/* Error Message */}
+      {error && <Box sx={{ color: 'error.main', mt: 1, fontSize: '0.875rem' }}>{error}</Box>}
+
+      {/* Submit Button */}
       <Button
         type="submit"
-        variant="contained"
-        color="primary"
-        size="large"
         fullWidth
+        disabled={isLoading}
+        variant="contained"
+        sx={{ mt: 3, mb: 2 }}
         startIcon={<LoginIcon />}
-        disabled={isSubmitting}
-        aria-busy={isSubmitting}
       >
-        {isSubmitting ? t('login.loading') : t('login.submit')}
+        {isLoading ? t('common.loading') : t('login.submit')}
       </Button>
 
-      <Box display="flex" justifyContent="space-between" mt={2}>
-        <Link
-          component={RouterLink}
-          to="/register"
-          variant="body2"
-          underline="hover"
-          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
-        >
-          <PersonAddAlt fontSize="small" />
-          {t('login.registerLink')}
-        </Link>
-
+      {/* Forgot Password Link */}
+      <Box sx={{ textAlign: 'center', mt: 2 }}>
         <Link
           component={RouterLink}
           to="/forgot-password"
           variant="body2"
-          underline="hover"
-          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            color: 'primary.main',
+            textDecoration: 'none',
+            '&:hover': {
+              textDecoration: 'underline',
+            },
+          }}
         >
           <LockReset fontSize="small" />
           {t('login.forgotLink')}
@@ -154,3 +137,5 @@ export const LoginForm = () => {
     </Box>
   );
 };
+
+export default LoginForm;

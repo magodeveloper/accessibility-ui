@@ -1,5 +1,6 @@
-import { fetcher } from './fetcher';
 import type { ErrorEntry } from '@/types/error.types';
+
+import { fetcher } from './fetcher';
 
 const ERRORS_URL = 'mocks/data/errors.json';
 

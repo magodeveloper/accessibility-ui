@@ -1,14 +1,19 @@
 import { Container, Box, Typography, Paper } from '@mui/material';
-import { ForgotPasswordForm } from '../components/ForgotPasswordForm';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { useTranslation } from 'react-i18next';
+
+import { MainLayout } from '@/components/layout/MainLayout';
+
+import { ForgotPasswordForm } from '../components/ForgotPasswordForm';
 
 export const ForgotPasswordPage = () => {
   const { t } = useTranslation();
 
   return (
     <MainLayout>
-      <Container maxWidth="sm" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Container
+        maxWidth="sm"
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >
         <Box
           role="main"
           aria-labelledby="forgot-title"
@@ -29,12 +34,7 @@ export const ForgotPasswordPage = () => {
               {t('forgot.title')}
             </Typography>
 
-            <Typography
-              variant="body1"
-              textAlign="center"
-              color="text.secondary"
-              mb={3}
-            >
+            <Typography variant="body1" textAlign="center" color="text.secondary" mb={3}>
               {t('forgot.subtitle')}
             </Typography>
 

@@ -1,5 +1,5 @@
-import type { BaseEntity } from "./base.types";
-import type { ReportFormat } from "./common.types";
+import type { BaseEntity } from './base.types';
+import type { ReportFormat } from './common.types';
 
 export interface Report extends BaseEntity {
   analysis_id: number;

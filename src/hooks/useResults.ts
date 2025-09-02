@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { resultsService } from '@/api/resultsService';
 import type { Result } from '@/types/result.types';
 

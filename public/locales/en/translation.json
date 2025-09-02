@@ -109,12 +109,12 @@
     "drawerMenu": "Sidebar navigation menu"
   },
   "languages": {
-    "ES": "Spanish",
-    "EN": "English"
+    "es": "Spanish",
+    "en": "English"
   },
   "themes": {
-    "CLARO": "Light",
-    "OSCURO": "Dark"
+    "light": "Light",
+    "dark": "Dark"
   },
   "menu": {
     "home": "Home",
@@ -226,17 +226,17 @@
     "error": "Failed to update preferences",
 
     "languages": {
-      "ES": "Spanish",
-      "EN": "English"
+      "es": "Spanish",
+      "en": "English"
     },
     "themes": {
-      "CLARO": "Light",
-      "OSCURO": "Dark"
+      "light": "Light",
+      "dark": "Dark"
     },
     "ai_levels": {
-      "BASICO": "Basic",
-      "INTERMEDIO": "Intermediate",
-      "DETALLADO": "Detailed"
+      "basic": "Basic",
+      "intermediate": "Intermediate",
+      "detailed": "Detailed"
     },
 
     "errors": {
@@ -263,10 +263,10 @@
       "level": "Level"
     },
     "principles": {
-      "Perceptible": "Perceivable",
-      "Operable": "Operable",
-      "Comprensible": "Understandable",
-      "Robusto": "Robust"
+      "perceivable": "Perceivable",
+      "operable": "Operable",
+      "understandable": "Understandable",
+      "robust": "Robust" 
     },
     "filters": {
       "search": "Search by name or description...",
@@ -279,32 +279,112 @@
 
  "analysis": {
     "title": "New Accessibility Analysis",
-    "subtitle": "Fill out the form below to start an automated web accessibility analysis.",
+    "subtitle": "Complete the form below to start an automatic web accessibility analysis.",
+    "success_analysis": "✅ Accessibility analysis completed successfully.",
     "form": {
-      "content_type": "Content type",
+      "content_type": "Content Type",
       "url": "URL",
       "html": "HTML",
       "source_url": "Source URL",
-      "content_input": "HTML content",
-      "tool_used": "Analysis tool",
+      "content_input": "HTML Content",
+      "tool_used": "Analysis Tool",
       "both": "Both",
-      "wcag_version": "WCAG version",
-      "wcag_level": "WCAG level",
-      "preview": "Code preview",
-      "submit": "Start analysis"
+      "wcag_version": "WCAG Version",
+      "wcag_level": "WCAG Level",
+      "preview": "Code Preview",
+      "submit": "Start Analysis"
     },
     "errors": {
-      "required_url": "You must enter a valid URL.",
-      "invalid_html": "You must enter valid HTML content with < > tags.",
+      "required_url": "A valid URL must be provided.",
+      "invalid_html": "Valid HTML content with < > tags is required.",
       "unexpected": "An unexpected error occurred while processing the analysis."
     },
-    "temporary_result": "Temporary analysis started without authenticated user."
+    "temporary_result": "Temporary analysis started without an authenticated user.",
+    "results_title": "Accessibility Analysis Results"
+  },
+
+  "breadcrumbs": {
+    "navigation": "Breadcrumb navigation",
+    "home": "Home",
+    "navigateTo": "Navigate to {{page}}"
   },
 
   "codeViewer": {
     "default_title": "Code snippet",
     "empty": "No code to display."
   },
+
+  "export": {
+    "json": "Export as JSON",
+    "excel": "Export as Excel",
+    "pdf": "Export as PDF",
+    "html": "Export as HTML",
+
+    "success": {
+      "json": "JSON export completed",
+      "excel": "Excel export completed",
+      "pdf": "PDF export completed",
+      "html": "HTML export completed"
+    },
+    "error": {
+      "json": "Failed to export JSON",
+      "excel": "Failed to export Excel",
+      "pdf": "Failed to export PDF",
+      "html": "Failed to export HTML"
+    },
+
+    "reportTitle": "Accessibility Report",
+    "generatedAt": "Generated on",
+
+    "footer": {
+      "author": "Author: Fredy Geovanny Camacho León",
+      "license": "License: Educational and academic use only",
+      "copy": "© 2025 All rights reserved"
+    }
+  },
+
+  "WcagResultsTable": {
+    "noResults": "No accessibility results found.",
+    "filters": {
+      "tool": "Tool",
+      "level": "WCAG Level",
+      "criterion": "WCAG Criterion",
+      "all": "All"
+    },
+    "tools": {
+      "axe-core": "Axe Core",
+      "equal-access": "Equal Access"
+    },
+    "table": {
+      "rule": "Rule",
+      "ruleIdTooltip": "Unique identifier of the applied rule",
+      "message": "Message",
+      "snippet": "HTML Snippet",
+      "path": "Element Path",
+      "level": "Level",
+      "criteria": "WCAG Criteria",
+      "versions": "Versions",
+      "tool": "Tool",
+      "resultType": "Result Type"
+    },
+    "resultTypes": {
+      "violation": "Violation",
+      "potentialViolation": "Potential Violation",
+      "recommendation": "Recommendation",
+      "manualCheck": "Manual Check",
+      "pass": "Pass",
+      "inapplicable": "Inapplicable"
+    },
+    "resultDescriptions": {
+      "violation": "Confirmed violation of accessibility criteria",
+      "potentialViolation": "Potential violation that requires review",
+      "recommendation": "Suggestion to improve accessibility",
+      "manualCheck": "Requires manual verification",
+      "pass": "Complies with the evaluated criteria",
+      "inapplicable": "Not applicable to this element or content"
+    }
+  },
+
 
 
 
@@ -314,10 +394,6 @@
     "description": "The all-in-one solution to analyze and improve your web application's accessibility.",
     "cta_login": "Log in",
     "cta_explore": "Explore the system"
-  },
-  "settings": {
-    "title": "Settings",
-    "description": "Manage your user preferences and system options."
   },
   "history": {
     "title": "History",

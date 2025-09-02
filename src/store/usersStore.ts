@@ -1,20 +1,16 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type {
-  User,
-  CreateUserDTO,
-  UpdateUserDTO,
-  AuthenticatedUser,
-} from '@/types/user.types';
+
+import type { User, CreateUserDTO, UpdateUserDTO, AuthenticatedUser } from '@/types/user.types';
 
 interface UsersState {
-  users: User[]; 
-  currentUser: AuthenticatedUser | null;       
-  setUsers: (users: User[]) => void;
-  addUser: (userData: CreateUserDTO) => void;
-  updateUser: (id: number, data: UpdateUserDTO) => void;
-  deleteUser: (id: number) => void;
-  setCurrentUser: (user: AuthenticatedUser) => void;
+  users: User[];
+  currentUser: AuthenticatedUser | null;
+  setUsers: (_users: User[]) => void;
+  addUser: (_userData: CreateUserDTO) => void;
+  updateUser: (_id: number, _data: UpdateUserDTO) => void;
+  deleteUser: (_id: number) => void;
+  setCurrentUser: (_user: AuthenticatedUser) => void;
   logoutUser: () => void;
   getUserProfile: () => AuthenticatedUser | null;
 }
@@ -25,49 +21,51 @@ export const useUsersStore = create<UsersState>()(
       users: [],
       currentUser: null,
 
-      setUsers: (users) => set({ users }),
+      setUsers: _users => set({ users: _users }),
 
-      addUser: (userData) => {
+      addUser: _userData => {
         const newUser: User = {
-          ...userData,
-          id: userData.id ?? Date.now(),
+          ..._userData,
+          id: Date.now(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-          role: userData.role ?? 'USER',
+          role: _userData.role ?? 'user',
+          status: 'active',
+          email_confirmed: false,
+          last_login: null,
+          registration_date: new Date().toISOString(),
         };
-        set((state) => ({ users: [...state.users, newUser] }));
+        set(state => ({ users: [...state.users, newUser] }));
       },
 
-      updateUser: (id, data) => {
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === id
-              ? { ...user, ...data, updated_at: new Date().toISOString() }
-              : user
+      updateUser: (_id, _data) => {
+        set(state => ({
+          users: state.users.map(_user =>
+            _user.id === _id ? { ..._user, ..._data, updated_at: new Date().toISOString() } : _user,
           ),
         }));
       },
 
-      deleteUser: (id) => {
-        set((state) => ({
-          users: state.users.filter((user) => user.id !== id),
+      deleteUser: _id => {
+        set(state => ({
+          users: state.users.filter(_user => _user.id !== _id),
         }));
       },
 
-      setCurrentUser: (user) => set({ currentUser: user }),
+      setCurrentUser: _user => set({ currentUser: _user }),
 
       logoutUser: () => set({ currentUser: null }),
 
       getUserProfile: () => {
-        const user = get().currentUser;
-        return user ? { ...user } : null;
+        const _user = get().currentUser;
+        return _user ? { ..._user } : null;
       },
     }),
     {
       name: 'user-store',
-      partialize: (state) => ({
+      partialize: state => ({
         currentUser: state.currentUser,
       }),
-    }
-  )
+    },
+  ),
 );
