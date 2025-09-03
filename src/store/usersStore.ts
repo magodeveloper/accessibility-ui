@@ -1,71 +1,180 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, devtools } from 'zustand/middleware';
 
-import type { User, CreateUserDTO, UpdateUserDTO, AuthenticatedUser } from '@/types/user.types';
+import type { UserRole, UserStatus } from '@/types/common.types';
+import type {
+  User,
+  CreateUserDTO,
+  UpdateUserDTO,
+  AuthenticatedUser,
+  LoginResponse,
+} from '@/types/user.types';
 
 interface UsersState {
+  // Estado
   users: User[];
   currentUser: AuthenticatedUser | null;
-  setUsers: (_users: User[]) => void;
-  addUser: (_userData: CreateUserDTO) => void;
-  updateUser: (_id: number, _data: UpdateUserDTO) => void;
-  deleteUser: (_id: number) => void;
-  setCurrentUser: (_user: AuthenticatedUser) => void;
-  logoutUser: () => void;
+  isAuthenticated: boolean;
+  token: string | null;
+  tokenExpiresAt: string | null;
+  isLoading: boolean;
+
+  // Acciones de usuarios
+  setUsers: (users: User[]) => void;
+  addUser: (userData: CreateUserDTO) => void;
+  updateUser: (id: number, data: UpdateUserDTO) => void;
+  deleteUser: (id: number) => void;
+
+  // Acciones de autenticación
+  setCurrentUser: (user: AuthenticatedUser) => void;
+  setAuthData: (loginResponse: LoginResponse) => void;
+  logout: () => void;
+  clearSession: () => void;
+
+  // Utilidades
   getUserProfile: () => AuthenticatedUser | null;
+  isTokenExpired: () => boolean;
+
+  // Estado de carga
+  setLoading: (loading: boolean) => void;
 }
 
 export const useUsersStore = create<UsersState>()(
-  persist(
-    (set, get) => ({
-      users: [],
-      currentUser: null,
+  devtools(
+    persist(
+      (set, get) => ({
+        // Estado inicial
+        users: [],
+        currentUser: null,
+        isAuthenticated: false,
+        token: null,
+        tokenExpiresAt: null,
+        isLoading: false,
 
-      setUsers: _users => set({ users: _users }),
+        // Acciones de usuarios
+        setUsers: users => set({ users }),
 
-      addUser: _userData => {
-        const newUser: User = {
-          ..._userData,
-          id: Date.now(),
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          role: _userData.role ?? 'user',
-          status: 'active',
-          email_confirmed: false,
-          last_login: null,
-          registration_date: new Date().toISOString(),
-        };
-        set(state => ({ users: [...state.users, newUser] }));
-      },
+        addUser: userData => {
+          const newUser: User = {
+            ...userData,
+            id: Date.now(), // En producción esto vendrá del backend
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            role: userData.role ?? 'user',
+            status: 'active',
+            emailConfirmed: false,
+            lastLogin: null,
+            registrationDate: new Date().toISOString(),
+          };
+          set(state => ({
+            users: [...state.users, newUser],
+          }));
+        },
 
-      updateUser: (_id, _data) => {
-        set(state => ({
-          users: state.users.map(_user =>
-            _user.id === _id ? { ..._user, ..._data, updated_at: new Date().toISOString() } : _user,
-          ),
-        }));
-      },
+        updateUser: (id, data) => {
+          set(state => ({
+            users: state.users.map(user =>
+              user.id === id ? { ...user, ...data, updatedAt: new Date().toISOString() } : user,
+            ),
+          }));
 
-      deleteUser: _id => {
-        set(state => ({
-          users: state.users.filter(_user => _user.id !== _id),
-        }));
-      },
+          // Actualizar currentUser si es el mismo
+          const currentUser = get().currentUser;
+          if (currentUser && currentUser.id === id) {
+            set({
+              currentUser: {
+                ...currentUser,
+                ...data,
+                updatedAt: new Date().toISOString(),
+              },
+            });
+          }
+        },
 
-      setCurrentUser: _user => set({ currentUser: _user }),
+        deleteUser: id => {
+          set(state => ({
+            users: state.users.filter(user => user.id !== id),
+          }));
 
-      logoutUser: () => set({ currentUser: null }),
+          // Si es el usuario actual, cerrar sesión
+          const currentUser = get().currentUser;
+          if (currentUser && currentUser.id === id) {
+            get().logout();
+          }
+        },
 
-      getUserProfile: () => {
-        const _user = get().currentUser;
-        return _user ? { ..._user } : null;
-      },
-    }),
-    {
-      name: 'user-store',
-      partialize: state => ({
-        currentUser: state.currentUser,
+        // Acciones de autenticación optimizadas
+        setCurrentUser: user =>
+          set({
+            currentUser: user,
+            isAuthenticated: true,
+          }),
+
+        setAuthData: loginResponse => {
+          const { token, expiresAt, user } = loginResponse;
+
+          const authenticatedUser: AuthenticatedUser = {
+            ...user,
+            role: user.role as UserRole, // Type casting del backend
+            status: user.status as UserStatus, // Type casting del backend
+            preference: user.preference,
+          };
+
+          set({
+            currentUser: authenticatedUser,
+            isAuthenticated: true,
+            token,
+            tokenExpiresAt: expiresAt,
+          });
+        },
+
+        logout: () => {
+          set({
+            currentUser: null,
+            isAuthenticated: false,
+            token: null,
+            tokenExpiresAt: null,
+          });
+
+          // Limpiar sessionStorage y localStorage relacionados con auth
+          if (typeof window !== 'undefined') {
+            sessionStorage.removeItem('auth-token');
+            sessionStorage.removeItem('user-session');
+          }
+        },
+
+        clearSession: () => {
+          get().logout();
+        },
+
+        // Utilidades
+        getUserProfile: () => {
+          const user = get().currentUser;
+          return user ? { ...user } : null;
+        },
+
+        isTokenExpired: () => {
+          const { tokenExpiresAt } = get();
+          if (!tokenExpiresAt) return true;
+
+          const now = new Date();
+          const expirationDate = new Date(tokenExpiresAt);
+          return now >= expirationDate;
+        },
+
+        // Estado de carga
+        setLoading: loading => set({ isLoading: loading }),
       }),
-    },
+      {
+        name: 'users-store',
+        partialize: state => ({
+          currentUser: state.currentUser,
+          isAuthenticated: state.isAuthenticated,
+          token: state.token,
+          tokenExpiresAt: state.tokenExpiresAt,
+        }),
+      },
+    ),
+    { name: 'UsersStore' },
   ),
 );

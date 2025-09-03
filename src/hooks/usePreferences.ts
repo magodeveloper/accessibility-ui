@@ -1,106 +1,344 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
-import { preferencesService } from '@/api/preferencesService';
-import { usePreferencesStore } from '@/store/preferencesStore';
-import { useUsersStore } from '@/store/usersStore';
+import { preferencesService } from '../api/preferencesService';
+import { usePreferencesStore } from '../store/preferencesStore';
 import type {
-  UpdatePreferenceDTO,
-  CreatePreferenceDTO,
   Preference,
-} from '@/types/preference.types';
-import type { UpdateUserDTO } from '@/types/user.types';
+  CreatePreferenceRequest,
+  UpdatePreferenceRequest,
+} from '../types/preference.types';
 
-export function usePreferences() {
+interface PreferencesHookOptions {
+  enableAutoRefresh?: boolean;
+  refreshInterval?: number;
+  onPreferencesUpdated?: (preferences: Preference) => void;
+  enableNotifications?: boolean;
+}
+
+const DEFAULT_OPTIONS: Required<PreferencesHookOptions> = {
+  enableAutoRefresh: false,
+  refreshInterval: 30 * 1000, // 30 segundos
+  onPreferencesUpdated: () => {},
+  enableNotifications: true,
+};
+
+export const usePreferences = (options: PreferencesHookOptions = {}) => {
+  const queryClient = useQueryClient();
+  const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
+
   const {
     preferences,
+    isLoaded,
     setPreferences,
-    resetPreferences,
+    clearPreferences,
+    resetToDefaults,
     setLanguage,
-    setTheme,
+    setVisualTheme,
     setFontSize,
     increaseFontSize,
     decreaseFontSize,
-    updatePreferencesAndUser,
-    loadedFromAPI,
+    setWcagVersion,
+    setWcagLevel,
+    setReportFormat,
+    setNotificationsEnabled,
+    setAiResponseLevel,
+    getPreferenceValue,
+    updateMultiplePreferences,
   } = usePreferencesStore();
 
-  const { currentUser, updateUser } = useUsersStore();
-  const { i18n } = useTranslation();
-  const queryClient = useQueryClient();
+  // Query para obtener preferencias por ID
+  const usePreferenceById = (id: number) => {
+    return useQuery({
+      queryKey: ['preferences', id],
+      queryFn: async () => {
+        const response = await preferencesService.getById(id);
+        return response.data;
+      },
+      enabled: !!id,
+      staleTime: 5 * 60 * 1000, // 5 minutos
+    });
+  };
 
-  const user_id = currentUser?.id;
+  // Query para obtener preferencias por usuario
+  const usePreferencesByUserId = (userId: number) => {
+    return useQuery({
+      queryKey: ['preferences', 'user', userId],
+      queryFn: async () => {
+        const response = await preferencesService.getByUserId(userId);
+        return response.data;
+      },
+      enabled: !!userId,
+      staleTime: mergedOptions.refreshInterval,
+      refetchInterval: mergedOptions.enableAutoRefresh ? mergedOptions.refreshInterval : false,
+    });
+  };
 
-  useEffect(() => {
-    i18n.changeLanguage(preferences.language.toLowerCase());
-  }, [preferences.language, i18n]);
-
-  const { data, isLoading, isError, refetch } = useQuery<Preference>({
-    queryKey: ['preferences', user_id],
+  // Query para obtener todas las preferencias (admin)
+  const {
+    data: allPreferences,
+    isLoading: queryIsLoading,
+    error: queryError,
+    refetch: refetchAllPreferences,
+  } = useQuery({
+    queryKey: ['preferences', 'all'],
     queryFn: async () => {
-      const result = await preferencesService.getByUserId(user_id!);
-      if (!result) throw new Error('No preference found');
-      return result;
+      const response = await preferencesService.getAll();
+      return response.data;
     },
-    enabled: !!user_id && !loadedFromAPI,
-    staleTime: 1000 * 60 * 10,
+    enabled: false, // Solo se ejecuta manualmente
+    staleTime: 5 * 60 * 1000,
   });
 
-  useEffect(() => {
-    if (data && user_id && !loadedFromAPI) {
-      setPreferences(data);
-    }
-  }, [data, user_id, loadedFromAPI, setPreferences]);
-
-  const createMutation = useMutation({
-    mutationFn: async (payload: CreatePreferenceDTO) => {
-      const result = await preferencesService.create(payload);
-      if (!result) throw new Error('Failed to create preference');
-      return result;
-    },
-    onSuccess: (data: Preference) => {
-      setPreferences(data);
-      queryClient.invalidateQueries({ queryKey: ['preferences', user_id] });
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: async ({
-      preferences,
-      user,
-    }: {
-      preferences: UpdatePreferenceDTO;
-      user?: UpdateUserDTO;
-    }) => {
-      const updated = await preferencesService.update(user_id!, preferences);
-      if (user) updateUser(user_id!, user);
-      return updated;
-    },
-    onSuccess: data => {
-      if (data) {
-        setPreferences(data);
+  // Mutation para crear preferencias
+  const createPreferenceMutation = useMutation({
+    mutationFn: (data: CreatePreferenceRequest) => preferencesService.create(data),
+    onSuccess: response => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      if (response.data) {
+        setPreferences(response.data);
+        mergedOptions.onPreferencesUpdated?.(response.data);
       }
-      queryClient.invalidateQueries({ queryKey: ['preferences', user_id] });
+    },
+    onError: (error: Error) => {
+      console.error('Error creating preference:', error.message);
     },
   });
+
+  // Mutation para actualizar preferencias
+  const updatePreferenceMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdatePreferenceRequest }) =>
+      preferencesService.update(id, data),
+    onSuccess: response => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      if (response.data) {
+        setPreferences(response.data);
+        mergedOptions.onPreferencesUpdated?.(response.data);
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Error updating preference:', error.message);
+    },
+  });
+
+  // Mutation para eliminar preferencias
+  const deletePreferenceMutation = useMutation({
+    mutationFn: (id: number) => preferencesService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      clearPreferences();
+    },
+    onError: (error: Error) => {
+      console.error('Error deleting preference:', error.message);
+    },
+  });
+
+  // Mutation para crear preferencias por defecto
+  const createDefaultMutation = useMutation({
+    mutationFn: (userId: number) => preferencesService.createDefault(userId),
+    onSuccess: response => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      if (response.data) {
+        setPreferences(response.data);
+        mergedOptions.onPreferencesUpdated?.(response.data);
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Error creating default preferences:', error.message);
+    },
+  });
+
+  // Mutation para exportar preferencias
+  const exportPreferencesMutation = useMutation({
+    mutationFn: (userId: number) => preferencesService.exportPreferences(userId),
+    onError: (error: Error) => {
+      console.error('Error exporting preferences:', error.message);
+    },
+  });
+
+  // Mutation para importar preferencias
+  const importPreferencesMutation = useMutation({
+    mutationFn: ({ userId, file }: { userId: number; file: File }) =>
+      preferencesService.importPreferences(userId, file),
+    onSuccess: response => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      if (response.data) {
+        setPreferences(response.data);
+        mergedOptions.onPreferencesUpdated?.(response.data);
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Error importing preferences:', error.message);
+    },
+  });
+
+  // Mutation para validar preferencias
+  const validatePreferencesMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdatePreferenceRequest }) =>
+      preferencesService.updateWithValidation(id, data),
+    onSuccess: response => {
+      queryClient.invalidateQueries({ queryKey: ['preferences'] });
+      if (response.data) {
+        setPreferences(response.data);
+        mergedOptions.onPreferencesUpdated?.(response.data);
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Error validating preferences:', error.message);
+    },
+  });
+
+  // Funciones de conveniencia para operaciones comunes
+  const createPreference = useCallback(
+    async (data: CreatePreferenceRequest) => {
+      return createPreferenceMutation.mutateAsync(data);
+    },
+    [createPreferenceMutation],
+  );
+
+  const updatePreference = useCallback(
+    async (id: number, data: UpdatePreferenceRequest) => {
+      return updatePreferenceMutation.mutateAsync({ id, data });
+    },
+    [updatePreferenceMutation],
+  );
+
+  const deletePreference = useCallback(
+    async (id: number) => {
+      return deletePreferenceMutation.mutateAsync(id);
+    },
+    [deletePreferenceMutation],
+  );
+
+  const createDefaultPreferences = useCallback(
+    async (userId: number) => {
+      return createDefaultMutation.mutateAsync(userId);
+    },
+    [createDefaultMutation],
+  );
+
+  const exportPreferences = useCallback(
+    async (userId: number) => {
+      return exportPreferencesMutation.mutateAsync(userId);
+    },
+    [exportPreferencesMutation],
+  );
+
+  const importPreferences = useCallback(
+    async (userId: number, file: File) => {
+      return importPreferencesMutation.mutateAsync({ userId, file });
+    },
+    [importPreferencesMutation],
+  );
+
+  const validateAndUpdate = useCallback(
+    async (id: number, data: UpdatePreferenceRequest) => {
+      return validatePreferencesMutation.mutateAsync({ id, data });
+    },
+    [validatePreferencesMutation],
+  );
+
+  // Funciones para refrescar datos
+  const refreshAllPreferences = useCallback(async () => {
+    await refetchAllPreferences();
+  }, [refetchAllPreferences]);
+
+  // Funciones de utilidad para cambios rápidos de preferencias
+  const updateTheme = useCallback(
+    (theme: string) => {
+      setVisualTheme(theme);
+      document.documentElement.setAttribute('data-theme', theme);
+    },
+    [setVisualTheme],
+  );
+
+  const updateLanguage = useCallback(
+    (language: string) => {
+      setLanguage(language);
+      document.documentElement.setAttribute('lang', language);
+    },
+    [setLanguage],
+  );
+
+  const updateFontSizeValue = useCallback(
+    (size: number) => {
+      setFontSize(size);
+      document.documentElement.style.fontSize = `${size}px`;
+    },
+    [setFontSize],
+  );
+
+  // Función para resetear a valores por defecto
+  const resetPreferences = useCallback(() => {
+    resetToDefaults();
+    updateTheme('light');
+    updateLanguage('en');
+    updateFontSizeValue(16);
+  }, [resetToDefaults, updateTheme, updateLanguage, updateFontSizeValue]);
+
+  const isLoading = queryIsLoading;
+  const error = queryError;
 
   return {
+    // Estado
     preferences,
-    language: preferences.language,
-    visual_theme: preferences.visual_theme,
-    font_size: preferences.font_size,
+    allPreferences,
+    isLoaded,
     isLoading,
-    isError,
+    error,
+
+    // Queries especializadas
+    usePreferenceById,
+    usePreferencesByUserId,
+
+    // Mutations - funciones directas
+    createPreference,
+    updatePreference,
+    deletePreference,
+    createDefaultPreferences,
+    exportPreferences,
+    importPreferences,
+    validateAndUpdate,
+
+    // Mutations - objetos para acceso a estado
+    createPreferenceMutation,
+    updatePreferenceMutation,
+    deletePreferenceMutation,
+    createDefaultMutation,
+    exportPreferencesMutation,
+    importPreferencesMutation,
+    validatePreferencesMutation,
+
+    // Funciones de utilidad del store
     setLanguage,
-    setTheme,
+    setVisualTheme,
     setFontSize,
     increaseFontSize,
     decreaseFontSize,
+    setWcagVersion,
+    setWcagLevel,
+    setReportFormat,
+    setNotificationsEnabled,
+    setAiResponseLevel,
+    getPreferenceValue,
+    updateMultiplePreferences,
+    clearPreferences,
+
+    // Funciones de utilidad avanzadas
+    updateTheme,
+    updateLanguage,
+    updateFontSizeValue,
     resetPreferences,
-    createPreferences: createMutation.mutateAsync,
-    updatePreferences: updateMutation.mutateAsync,
-    updatePreferencesAndUser,
-    refetchPreferences: refetch,
+    refreshAllPreferences,
+
+    // Estado de mutaciones
+    isCreating: createPreferenceMutation.isPending,
+    isUpdating: updatePreferenceMutation.isPending,
+    isDeleting: deletePreferenceMutation.isPending,
+    isExporting: exportPreferencesMutation.isPending,
+    isImporting: importPreferencesMutation.isPending,
+    isValidating: validatePreferencesMutation.isPending,
   };
-}
+};
+
+export default usePreferences;

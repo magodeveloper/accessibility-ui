@@ -65,7 +65,10 @@ export const useAuthStore = create<AuthStore>()(
       logout: async (): Promise<void> => {
         try {
           // Hacer logout en el servicio
-          await usersService.logout();
+          const { user } = get();
+          if (user?.email) {
+            await usersService.logout(user.email);
+          }
 
           // Limpiar estado local
           set({
@@ -109,8 +112,10 @@ export const useAuthStore = create<AuthStore>()(
           return false;
         }
 
-        // Verificar si el token sigue siendo válido
-        if (!usersService.isTokenValid()) {
+        // Verificar si el token sigue siendo válido usando la fecha de expiración local
+        const now = new Date();
+        const expires = new Date(session.expiresAt);
+        if (expires <= now) {
           get().clearSession();
           return false;
         }

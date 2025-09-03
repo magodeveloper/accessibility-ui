@@ -1,463 +1,284 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { useCallback } from 'react';
 
-import { usersService } from '@/api/usersService';
-import { useAuthStore } from '@/store/authStore';
-import { useUsersStore } from '@/store/usersStore';
+import { usersService } from '../api/usersService';
+import { useUsersStore } from '../store/usersStore';
+import type { UserRole, UserStatus } from '../types/common.types';
 import type {
-  CreateUserDTO,
-  UpdateUserDTO,
   User,
-  ChangePasswordRequest,
-  ForgotPasswordRequest,
+  AuthenticatedUser,
+  CreateUserDTO,
+  CreateUserWithPreferencesDTO,
+  UpdateUserWithPreferencesDTO,
+  LoginRequest,
+  LoginResponse,
+  LogoutResponse,
   ResetPasswordRequest,
-} from '@/types/user.types';
+} from '../types/user.types';
 
-// Tipos optimizados
 interface UserHookOptions {
-  enableAutoFetch?: boolean;
-  enableNotifications?: boolean;
-  cacheTime?: number;
-  retryAttempts?: number;
-  onUserCreated?: (user: User) => void;
+  enableAutoRefresh?: boolean;
+  refreshInterval?: number;
   onUserUpdated?: (user: User) => void;
-  onUserDeleted?: (userId: number) => void;
+  enableNotifications?: boolean;
 }
 
-interface UserFilters {
-  search?: string;
-  role?: string;
-  isActive?: boolean;
-  limit?: number;
-  offset?: number;
-}
-
-interface UserStats {
-  totalUsers: number;
-  activeUsers: number;
-  inactiveUsers: number;
-  adminUsers: number;
-  regularUsers: number;
-}
-
-interface UserValidation {
-  isValidEmail: (email: string) => boolean;
-  isValidPassword: (password: string) => boolean;
-  isValidUserData: (data: Partial<User>) => { isValid: boolean; errors: string[] };
-}
-
-// Constantes optimizadas
 const DEFAULT_OPTIONS: Required<UserHookOptions> = {
-  enableAutoFetch: false,
-  enableNotifications: true,
-  cacheTime: 5 * 60 * 1000, // 5 minutos
-  retryAttempts: 2,
-  onUserCreated: () => {},
+  enableAutoRefresh: false,
+  refreshInterval: 5 * 60 * 1000, // 5 minutos
   onUserUpdated: () => {},
-  onUserDeleted: () => {},
+  enableNotifications: true,
 };
 
-const QUERY_KEYS = {
-  users: ['users'],
-  user: (id: number) => ['user', id],
-  userProfile: (id: number) => ['user-profile', id],
-  userStats: ['user-stats'],
-  filteredUsers: (filters: UserFilters) => ['users', 'filtered', filters],
-} as const;
-
-const isDev = import.meta.env.DEV;
-
-// Utilidades de validación
-const createUserValidation = (): UserValidation => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-
-  return {
-    isValidEmail: (email: string) => emailRegex.test(email),
-    isValidPassword: (password: string) => passwordRegex.test(password),
-    isValidUserData: (data: Partial<User>) => {
-      const errors: string[] = [];
-
-      if (data.email && !emailRegex.test(data.email)) {
-        errors.push('Email inválido');
-      }
-
-      if (data.name && data.name.length < 2) {
-        errors.push('Nombre debe tener al menos 2 caracteres');
-      }
-
-      if (data.name && data.name.length > 50) {
-        errors.push('Nombre no puede exceder 50 caracteres');
-      }
-
-      return {
-        isValid: errors.length === 0,
-        errors,
-      };
-    },
-  };
-};
-
-// Utilidad para calcular estadísticas
-const calculateUserStats = (users: User[]): UserStats => {
-  const totalUsers = users.length;
-  const activeUsers = users.filter(user => user.status !== 'inactive').length;
-  const inactiveUsers = totalUsers - activeUsers;
-  const adminUsers = users.filter(user => user.role === 'admin').length;
-  const regularUsers = totalUsers - adminUsers;
-
-  return {
-    totalUsers,
-    activeUsers,
-    inactiveUsers,
-    adminUsers,
-    regularUsers,
-  };
-};
-
-// Hook principal optimizado
-export function useUsers(options: UserHookOptions = {}) {
-  const mergedOptions = useMemo(() => ({ ...DEFAULT_OPTIONS, ...options }), [options]);
-  const navigate = useNavigate();
+// Hook principal para gestión de usuarios
+export const useUsers = (options: UserHookOptions = {}) => {
   const queryClient = useQueryClient();
-
-  // Store de autenticación global
   const {
+    currentUser,
+    users,
     isAuthenticated,
-    user: currentUser,
-    preferences,
-    session,
-    login: loginAction,
-    logout: logoutAction,
-    updateUser: updateUserGlobal,
-    isSessionValid,
-  } = useAuthStore();
+    isLoading: storeIsLoading,
+    setCurrentUser,
+    logout,
+  } = useUsersStore();
 
-  // Store local de usuarios
-  const { users, setUsers, updateUser, deleteUser, getUserProfile } = useUsersStore();
+  const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
 
-  // Validaciones y estadísticas
-  const validation = useMemo(() => createUserValidation(), []);
-  const userStats = useMemo(() => calculateUserStats(users), [users]);
+  // ===============================
+  // QUERIES
+  // ===============================
 
-  // Query optimizada para usuarios
+  // Query para obtener todos los usuarios (admin)
   const usersQuery = useQuery({
-    queryKey: QUERY_KEYS.users,
-    queryFn: async () => {
-      try {
-        const data = await usersService.getAll();
-        if (isDev) {
-          console.log('Users fetched:', data?.length);
-        }
-        return data;
-      } catch (error) {
-        if (mergedOptions.enableNotifications) {
-          toast.error('Error al cargar usuarios');
-        }
-        throw error;
-      }
-    },
-    enabled: mergedOptions.enableAutoFetch && isAuthenticated,
-    staleTime: mergedOptions.cacheTime,
-    retry: mergedOptions.retryAttempts,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: true,
+    queryKey: ['users'],
+    queryFn: () => usersService.getAll(),
+    enabled: currentUser?.role === 'admin',
+    select: data => data || [],
+    staleTime: 5 * 60 * 1000, // 5 minutos
+    refetchInterval: mergedOptions.enableAutoRefresh ? mergedOptions.refreshInterval : false,
   });
 
-  // Sincronizar datos con store local
-  useEffect(() => {
-    if (usersQuery.data && Array.isArray(usersQuery.data)) {
-      setUsers(usersQuery.data);
-    }
-  }, [usersQuery.data, setUsers]);
+  // ===============================
+  // MUTATIONS
+  // ===============================
 
-  // === ACCIONES DE AUTENTICACIÓN OPTIMIZADAS ===
-  const login = useCallback(
-    async (email: string, password: string) => {
-      if (!validation.isValidEmail(email)) {
-        toast.error('Email inválido');
-        return false;
-      }
-
-      const success = await loginAction(email, password);
-      if (success) {
-        if (mergedOptions.enableNotifications) {
-          toast.success('Sesión iniciada exitosamente');
-        }
-        navigate('/dashboard');
-      }
-      return success;
-    },
-    [loginAction, navigate, validation, mergedOptions],
-  );
-
-  const logout = useCallback(async () => {
-    await logoutAction();
-    if (mergedOptions.enableNotifications) {
-      toast.success('Sesión cerrada exitosamente');
-    }
-    navigate('/login');
-  }, [logoutAction, navigate, mergedOptions]);
-
-  // === MUTACIONES OPTIMIZADAS ===
+  // Mutation para crear usuario
   const createUserMutation = useMutation({
-    mutationFn: async (data: CreateUserDTO) => {
-      const validationResult = validation.isValidUserData(data);
-      if (!validationResult.isValid) {
-        throw new Error(validationResult.errors.join(', '));
-      }
-      return await usersService.create(data);
-    },
-    onSuccess: newUser => {
-      if (newUser) {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
-        mergedOptions.onUserCreated(newUser);
+    mutationFn: (data: CreateUserDTO) => usersService.create(data),
+    onSuccess: response => {
+      if (response) {
+        queryClient.invalidateQueries({ queryKey: ['users'] });
         if (mergedOptions.enableNotifications) {
-          toast.success('Usuario creado exitosamente');
+          console.log('User created successfully');
         }
       }
     },
     onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error(`Error al crear usuario: ${error.message}`);
-      }
-      console.error('Create user error:', error);
+      console.error('Create user failed:', error);
     },
   });
 
-  const updateUserMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: UpdateUserDTO }) => {
-      const validationResult = validation.isValidUserData(data);
-      if (!validationResult.isValid) {
-        throw new Error(validationResult.errors.join(', '));
-      }
-      return await usersService.update(id, data);
-    },
-    onSuccess: (updatedUser, { id }) => {
-      if (updatedUser) {
-        updateUser(id, updatedUser as UpdateUserDTO);
-
-        // Si es el usuario actual, actualizar el store global
-        if (currentUser && currentUser.id === id) {
-          updateUserGlobal(updatedUser);
+  // Mutation para crear usuario con preferencias
+  const createUserWithPreferencesMutation = useMutation({
+    mutationFn: (data: CreateUserWithPreferencesDTO) => usersService.createWithPreferences(data),
+    onSuccess: response => {
+      if (response) {
+        queryClient.invalidateQueries({ queryKey: ['users'] });
+        if (mergedOptions.enableNotifications) {
+          console.log('User with preferences created successfully');
         }
-
-        mergedOptions.onUserUpdated(updatedUser);
-      }
-
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
-      if (mergedOptions.enableNotifications) {
-        toast.success('Usuario actualizado exitosamente');
       }
     },
     onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error(`Error al actualizar usuario: ${error.message}`);
-      }
-      console.error('Update user error:', error);
+      console.error('Create user with preferences failed:', error);
     },
   });
 
-  const deleteUserMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await usersService.delete(id);
-      return id;
-    },
-    onSuccess: deletedId => {
-      deleteUser(deletedId);
-      mergedOptions.onUserDeleted(deletedId);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
-      if (mergedOptions.enableNotifications) {
-        toast.success('Usuario eliminado exitosamente');
+  // Mutation para actualizar usuario con preferencias
+  const updateUserWithPreferencesMutation = useMutation({
+    mutationFn: ({ email, data }: { email: string; data: UpdateUserWithPreferencesDTO }) =>
+      usersService.updateWithPreferences(email, data),
+    onSuccess: response => {
+      if (response) {
+        queryClient.invalidateQueries({ queryKey: ['users'] });
+        if (mergedOptions.enableNotifications) {
+          console.log('User with preferences updated successfully');
+        }
       }
     },
     onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error('Error al eliminar usuario');
-      }
-      console.error('Delete user error:', error);
+      console.error('Update user with preferences failed:', error);
     },
   });
 
-  // === ACCIONES DE CONTRASEÑA ===
-  const forgotPasswordMutation = useMutation({
-    mutationFn: async (payload: ForgotPasswordRequest) => {
-      if (!validation.isValidEmail(payload.email)) {
-        throw new Error('Email inválido');
-      }
-      await usersService.forgotPassword(payload);
-    },
-    onSuccess: () => {
-      if (mergedOptions.enableNotifications) {
-        toast.success('Se ha enviado un enlace de recuperación a tu email');
+  // Mutation para login
+  const loginMutation = useMutation({
+    mutationFn: (data: LoginRequest) => usersService.login(data),
+    onSuccess: (response: LoginResponse) => {
+      if (response?.user) {
+        const authenticatedUser: AuthenticatedUser = {
+          id: response.user.id,
+          nickname: response.user.nickname,
+          name: response.user.name,
+          lastname: response.user.lastname,
+          email: response.user.email,
+          role: response.user.role as UserRole,
+          status: response.user.status as UserStatus,
+          emailConfirmed: response.user.emailConfirmed,
+          lastLogin: response.user.lastLogin,
+          registrationDate: response.user.registrationDate,
+          createdAt: response.user.createdAt,
+          updatedAt: response.user.updatedAt,
+          preference: response.user.preference || {
+            id: 0,
+            theme: 'light',
+            language: 'en',
+            wcagVersion: '2.1',
+            contrastLevel: 'AA',
+            fontSize: 'medium',
+            keyboardNavigation: true,
+            screenReaderSupport: false,
+            colorBlindSupport: false,
+            animationReduction: false,
+            dataRetention: true,
+            emailNotifications: true,
+            userId: response.user.id,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+        setCurrentUser(authenticatedUser);
+        queryClient.invalidateQueries({ queryKey: ['user', 'current'] });
+        if (mergedOptions.enableNotifications) {
+          console.log('Login successful');
+        }
       }
     },
     onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error(`Error: ${error.message}`);
-      }
+      console.error('Login failed:', error);
     },
   });
 
+  // Mutation para logout
+  const logoutMutation = useMutation({
+    mutationFn: (email: string) => usersService.logout(email),
+    onSuccess: (response: LogoutResponse) => {
+      if (response) {
+        logout();
+        queryClient.clear();
+        if (mergedOptions.enableNotifications) {
+          console.log('Logout successful');
+        }
+      }
+    },
+    onError: error => {
+      console.error('Logout failed:', error);
+    },
+  });
+
+  // Mutation para resetear contraseña
   const resetPasswordMutation = useMutation({
-    mutationFn: async (payload: ResetPasswordRequest) => {
-      if (!validation.isValidPassword(payload.new_password)) {
-        throw new Error(
-          'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial',
-        );
-      }
-      await usersService.resetPassword(payload);
-    },
+    mutationFn: (data: ResetPasswordRequest) => usersService.resetPassword(data),
     onSuccess: () => {
       if (mergedOptions.enableNotifications) {
-        toast.success('Contraseña restablecida exitosamente');
-      }
-      navigate('/login');
-    },
-    onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error(`Error: ${error.message}`);
-      }
-    },
-  });
-
-  const changePasswordMutation = useMutation({
-    mutationFn: async (payload: ChangePasswordRequest) => {
-      if (!validation.isValidPassword(payload.new_password)) {
-        throw new Error('La nueva contraseña no cumple con los requisitos de seguridad');
-      }
-      await usersService.changePassword(payload);
-    },
-    onSuccess: () => {
-      if (mergedOptions.enableNotifications) {
-        toast.success('Contraseña cambiada exitosamente');
+        console.log('Password reset email sent');
       }
     },
     onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error(`Error: ${error.message}`);
-      }
+      console.error('Reset password failed:', error);
     },
   });
 
-  const confirmEmailMutation = useMutation({
-    mutationFn: (token: string) => usersService.confirmEmail(token),
-    onSuccess: () => {
-      if (mergedOptions.enableNotifications) {
-        toast.success('Email confirmado exitosamente');
-      }
-      navigate('/login');
-    },
-    onError: error => {
-      if (mergedOptions.enableNotifications) {
-        toast.error('Error al confirmar email');
-      }
-      console.error('Confirm email error:', error);
-    },
-  });
+  // ===============================
+  // UTILITY FUNCTIONS
+  // ===============================
 
-  // === FUNCIONES UTILITARIAS ===
-  const searchUsers = useCallback(
-    (searchTerm: string) => {
-      if (!searchTerm.trim()) return users;
-
-      return users.filter(
-        user =>
-          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
+  // Verificar si el usuario actual tiene un rol específico
+  const hasRole = useCallback(
+    (role: string) => {
+      return currentUser?.role === role;
     },
-    [users],
+    [currentUser],
   );
 
-  const filterUsers = useCallback(
-    (filters: UserFilters) => {
-      let filtered = users;
+  // Verificar si el usuario actual puede realizar una acción
+  const canPerformAction = useCallback(
+    (action: string) => {
+      if (!currentUser) return false;
 
-      if (filters.search) {
-        filtered = searchUsers(filters.search);
+      switch (action) {
+        case 'create_user':
+        case 'delete_user':
+        case 'view_all_users':
+          return currentUser.role === 'admin';
+        case 'update_user':
+          return ['admin', 'moderator'].includes(currentUser.role);
+        default:
+          return false;
       }
-
-      if (filters.role) {
-        filtered = filtered.filter(user => user.role === filters.role);
-      }
-
-      if (filters.isActive !== undefined) {
-        filtered = filtered.filter(user =>
-          filters.isActive ? user.status === 'active' : user.status === 'inactive',
-        );
-      }
-
-      if (filters.limit) {
-        const offset = filters.offset || 0;
-        filtered = filtered.slice(offset, offset + filters.limit);
-      }
-
-      return filtered;
     },
-    [users, searchUsers],
+    [currentUser],
   );
 
-  const loadUsers = useCallback(async () => {
-    return usersQuery.refetch();
-  }, [usersQuery]);
-
-  const refreshUser = useCallback(
-    async (userId: number) => {
-      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.user(userId) });
-    },
-    [queryClient],
-  );
+  // ===============================
+  // RETURN OBJECT
+  // ===============================
 
   return {
-    // === ESTADO DE AUTENTICACIÓN ===
-    isAuthenticated,
+    // Datos
+    users: usersQuery.data || users || [],
     currentUser,
-    preferences,
-    token: session?.token ?? null,
-    expiresAt: session?.expiresAt ?? null,
-    isSessionValid,
 
-    // === DATOS DE USUARIOS ===
-    users,
-    userStats,
-    isLoadingUsers: usersQuery.isLoading,
-    isErrorUsers: usersQuery.isError,
+    // Estados de loading
+    isLoading: usersQuery.isLoading || storeIsLoading,
+    isUsersLoading: usersQuery.isLoading,
+
+    // Estados de error
+    error: usersQuery.error,
     usersError: usersQuery.error,
 
-    // === ACCIONES DE AUTENTICACIÓN ===
-    login,
-    logout,
+    // Estado de autenticación
+    isAuthenticated,
 
-    // === ACCIONES DE USUARIO ===
-    createUser: createUserMutation.mutateAsync,
-    updateUser: updateUserMutation.mutateAsync,
-    deleteUser: deleteUserMutation.mutateAsync,
+    // Acciones de mutation
+    createUser: createUserMutation.mutate,
+    createUserWithPreferences: createUserWithPreferencesMutation.mutate,
+    updateUserWithPreferences: updateUserWithPreferencesMutation.mutate,
+    login: loginMutation.mutate,
+    logout: logoutMutation.mutate,
+    resetPassword: resetPasswordMutation.mutate,
 
-    // === ACCIONES DE CONTRASEÑA ===
-    forgotPassword: forgotPasswordMutation.mutateAsync,
-    resetPassword: resetPasswordMutation.mutateAsync,
-    changePassword: changePasswordMutation.mutateAsync,
-    confirmEmail: confirmEmailMutation.mutateAsync,
+    // Estados de mutations
+    isCreateLoading: createUserMutation.isPending,
+    isCreateWithPreferencesLoading: createUserWithPreferencesMutation.isPending,
+    isUpdateWithPreferencesLoading: updateUserWithPreferencesMutation.isPending,
+    isLoginLoading: loginMutation.isPending,
+    isLogoutLoading: logoutMutation.isPending,
+    isResetPasswordLoading: resetPasswordMutation.isPending,
 
-    // === ESTADOS DE CARGA ===
-    isCreating: createUserMutation.isPending,
-    isUpdating: updateUserMutation.isPending,
-    isDeleting: deleteUserMutation.isPending,
-    isForgettingPassword: forgotPasswordMutation.isPending,
-    isResettingPassword: resetPasswordMutation.isPending,
-    isChangingPassword: changePasswordMutation.isPending,
-    isConfirmingEmail: confirmEmailMutation.isPending,
+    // Errores de mutations
+    createError: createUserMutation.error,
+    createWithPreferencesError: createUserWithPreferencesMutation.error,
+    updateWithPreferencesError: updateUserWithPreferencesMutation.error,
+    loginError: loginMutation.error,
+    logoutError: logoutMutation.error,
+    resetPasswordError: resetPasswordMutation.error,
 
-    // === UTILIDADES ===
-    validation,
-    searchUsers,
-    filterUsers,
-    getUserProfile,
-    loadUsers,
-    refreshUser,
+    // Utilidades
+    hasRole,
+    canPerformAction,
+
+    // Query utilities
     refetchUsers: usersQuery.refetch,
   };
-}
+};
+
+// Hook específico para obtener usuario por ID
+export const useUser = (id: number) => {
+  return useQuery({
+    queryKey: ['user', id],
+    queryFn: () => usersService.getById(id),
+    enabled: !!id,
+    select: data => data,
+  });
+};

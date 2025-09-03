@@ -1,98 +1,231 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { devtools, persist } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
 
-import type {
-  Analysis,
-  CreateAnalysisDTO,
-  UpdateAnalysisDTO,
-  DeleteAnalysisDTO,
-  AnalysisFilter,
-} from '@/types/analysis.types';
+import type { Analysis, AnalysisFilter, AnalysisMetrics } from '../types/analysis.types';
 
-interface AnalysisState {
+export interface AnalysisState {
   analyses: Analysis[];
-  selectedAnalysis: Analysis | null;
-
-  setAnalyses: (_analyses: Analysis[]) => void;
-  addAnalysis: (_data: CreateAnalysisDTO) => void;
-  updateAnalysis: (_id: number, _data: UpdateAnalysisDTO) => void;
-  deleteAnalysis: (_id: number | DeleteAnalysisDTO) => void;
-
-  setSelectedAnalysis: (_analysis: Analysis | null) => void;
-  clearAnalyses: () => void;
-  filterAnalyses: (_filter: AnalysisFilter) => Analysis[];
+  currentAnalysis: Analysis | null;
+  totalCount: number;
+  metrics: AnalysisMetrics | null;
+  loading: boolean;
+  error: string | null;
+  selectedAnalyses: number[];
+  filter: AnalysisFilter;
+  pageSize: number;
 }
 
-export const useAnalysisStore = create<AnalysisState>()(
-  persist(
-    (set, get) => ({
-      analyses: [],
-      selectedAnalysis: null,
+export interface AnalysisActions {
+  setAnalyses: (analyses: Analysis[]) => void;
+  addAnalysis: (analysis: Analysis) => void;
+  updateAnalysis: (id: number, updates: Partial<Analysis>) => void;
+  removeAnalysis: (id: number) => void;
+  clearAnalyses: () => void;
+  selectAnalysis: (id: number) => void;
+  selectMultiple: (ids: number[]) => void;
+  clearSelection: () => void;
+  toggleSelection: (id: number) => void;
+  selectAll: () => void;
+  setCurrentAnalysis: (analysis: Analysis | null) => void;
+  setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
+  setFilter: (filter: Partial<AnalysisFilter>) => void;
+  resetFilter: () => void;
+  setTotalCount: (count: number) => void;
+  setMetrics: (metrics: AnalysisMetrics | null) => void;
+  setPageSize: (pageSize: number) => void;
+}
 
-      setAnalyses: _analyses => set({ analyses: _analyses }),
+export type AnalysisStore = AnalysisState & AnalysisActions;
 
-      addAnalysis: _data => {
-        const newAnalysis: Analysis = {
-          ..._data,
-          id: Date.now(), // solo mock
-          date_analysis: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          status: 'pending',
-        };
-        set(state => ({ analyses: [...state.analyses, newAnalysis] }));
+const initialState: AnalysisState = {
+  analyses: [],
+  currentAnalysis: null,
+  totalCount: 0,
+  metrics: null,
+  loading: false,
+  error: null,
+  selectedAnalyses: [],
+  filter: {
+    page: 1,
+    limit: 20,
+    sort_by: 'date_analysis',
+    sort_order: 'desc',
+  },
+  pageSize: 20,
+};
+
+export const useAnalysisStore = create<AnalysisStore>()(
+  devtools(
+    persist(
+      immer(set => ({
+        ...initialState,
+
+        setAnalyses: analyses =>
+          set(state => {
+            state.analyses = analyses;
+          }),
+
+        addAnalysis: analysis =>
+          set(state => {
+            state.analyses.push(analysis);
+          }),
+
+        updateAnalysis: (id, updates) =>
+          set(state => {
+            const index = state.analyses.findIndex(a => a.id === id);
+            if (index !== -1) {
+              state.analyses[index] = { ...state.analyses[index], ...updates };
+            }
+          }),
+
+        removeAnalysis: id =>
+          set(state => {
+            state.analyses = state.analyses.filter(a => a.id !== id);
+            state.selectedAnalyses = state.selectedAnalyses.filter(selectedId => selectedId !== id);
+            if (state.currentAnalysis?.id === id) {
+              state.currentAnalysis = null;
+            }
+          }),
+
+        clearAnalyses: () =>
+          set(state => {
+            state.analyses = [];
+            state.selectedAnalyses = [];
+            state.currentAnalysis = null;
+            state.totalCount = 0;
+          }),
+
+        selectAnalysis: id =>
+          set(state => {
+            state.selectedAnalyses = [id];
+            state.currentAnalysis = state.analyses.find(a => a.id === id) || null;
+          }),
+
+        selectMultiple: ids =>
+          set(state => {
+            state.selectedAnalyses = ids;
+            state.currentAnalysis =
+              ids.length === 1 ? state.analyses.find(a => a.id === ids[0]) || null : null;
+          }),
+
+        clearSelection: () =>
+          set(state => {
+            state.selectedAnalyses = [];
+            state.currentAnalysis = null;
+          }),
+
+        toggleSelection: id =>
+          set(state => {
+            const isSelected = state.selectedAnalyses.includes(id);
+            if (isSelected) {
+              state.selectedAnalyses = state.selectedAnalyses.filter(
+                selectedId => selectedId !== id,
+              );
+            } else {
+              state.selectedAnalyses.push(id);
+            }
+
+            const newSelection = state.selectedAnalyses;
+            state.currentAnalysis =
+              newSelection.length === 1
+                ? state.analyses.find(a => a.id === newSelection[0]) || null
+                : null;
+          }),
+
+        selectAll: () =>
+          set(state => {
+            state.selectedAnalyses = state.analyses.map(a => a.id);
+          }),
+
+        setCurrentAnalysis: analysis =>
+          set(state => {
+            state.currentAnalysis = analysis;
+          }),
+
+        setLoading: loading =>
+          set(state => {
+            state.loading = loading;
+          }),
+
+        setError: error =>
+          set(state => {
+            state.error = error;
+          }),
+
+        setFilter: newFilter =>
+          set(state => {
+            state.filter = { ...state.filter, ...newFilter };
+          }),
+
+        resetFilter: () =>
+          set(state => {
+            state.filter = initialState.filter;
+          }),
+
+        setTotalCount: count =>
+          set(state => {
+            state.totalCount = count;
+          }),
+
+        setMetrics: metrics =>
+          set(state => {
+            state.metrics = metrics;
+          }),
+
+        setPageSize: pageSize =>
+          set(state => {
+            state.pageSize = pageSize;
+          }),
+      })),
+      {
+        name: 'analysis-store',
+        partialize: state => ({
+          filter: state.filter,
+          pageSize: state.pageSize,
+        }),
       },
-
-      updateAnalysisById: (_idOrDTO: number | Partial<Analysis>) => {
-        const id = typeof _idOrDTO === 'number' ? _idOrDTO : _idOrDTO.id;
-        const _data = typeof _idOrDTO === 'number' ? {} : _idOrDTO;
-        set(state => ({
-          analyses: state.analyses.map(a =>
-            a.id === id ? { ...a, ..._data, updated_at: new Date().toISOString() } : a,
-          ),
-        }));
-      },
-
-      updateAnalysis: (_id, _data) => {
-        set(state => ({
-          analyses: state.analyses.map(a =>
-            a.id === _id ? { ...a, ..._data, updated_at: new Date().toISOString() } : a,
-          ),
-        }));
-      },
-
-      deleteAnalysis: _idOrDTO => {
-        const id = typeof _idOrDTO === 'number' ? _idOrDTO : _idOrDTO.id;
-        set(state => ({
-          analyses: state.analyses.filter(a => a.id !== id),
-          selectedAnalysis: state.selectedAnalysis?.id === id ? null : state.selectedAnalysis,
-        }));
-      },
-
-      setSelectedAnalysis: _analysis => set({ selectedAnalysis: _analysis }),
-
-      clearAnalyses: () => set({ analyses: [], selectedAnalysis: null }),
-
-      filterAnalyses: _filter => {
-        const { analyses } = get();
-        return analyses.filter(a => {
-          return (
-            (!_filter.user_id || a.user_id === _filter.user_id) &&
-            (!_filter.status || a.status === _filter.status) &&
-            (!_filter.tool_used || a.tool_used === _filter.tool_used) &&
-            (!_filter.wcag_version || a.wcag_version === _filter.wcag_version) &&
-            (!_filter.wcag_level || a.wcag_level === _filter.wcag_level) &&
-            (!_filter.date_from || new Date(a.date_analysis) >= new Date(_filter.date_from)) &&
-            (!_filter.date_to || new Date(a.date_analysis) <= new Date(_filter.date_to))
-          );
-        });
-      },
-    }),
-    {
-      name: 'analysis-storage',
-      partialize: state => ({
-        selectedAnalysis: state.selectedAnalysis,
-      }),
-    },
+    ),
+    { name: 'AnalysisStore' },
   ),
 );
+
+// Selection Hooks
+export const useAnalysisSelection = () =>
+  useAnalysisStore(state => ({
+    selectedAnalyses: state.selectedAnalyses,
+    selectAnalysis: state.selectAnalysis,
+    selectMultiple: state.selectMultiple,
+    clearSelection: state.clearSelection,
+    toggleSelection: state.toggleSelection,
+    selectAll: state.selectAll,
+  }));
+
+export const useAnalysisActions = () =>
+  useAnalysisStore(state => ({
+    setAnalyses: state.setAnalyses,
+    addAnalysis: state.addAnalysis,
+    updateAnalysis: state.updateAnalysis,
+    removeAnalysis: state.removeAnalysis,
+    clearAnalyses: state.clearAnalyses,
+    setLoading: state.setLoading,
+    setError: state.setError,
+    setFilter: state.setFilter,
+    resetFilter: state.resetFilter,
+    setTotalCount: state.setTotalCount,
+    setMetrics: state.setMetrics,
+    setPageSize: state.setPageSize,
+  }));
+
+export const useAnalysisData = () =>
+  useAnalysisStore(state => ({
+    analyses: state.analyses,
+    currentAnalysis: state.currentAnalysis,
+    totalCount: state.totalCount,
+    metrics: state.metrics,
+    loading: state.loading,
+    error: state.error,
+  }));
+
+export default useAnalysisStore;

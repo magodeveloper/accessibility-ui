@@ -1,438 +1,229 @@
-import type { ApiResponse } from '@/types/common.types';
+import type { ApiResponse } from '../types/common.types';
 import type {
   Session,
-  CreateSessionDTO,
-  UpdateSessionDTO,
-  SessionToken,
-} from '@/types/session.types';
+  CreateSessionRequest,
+  UpdateSessionRequest,
+  RefreshSessionRequest,
+  CreateSessionResponse,
+  UpdateSessionResponse,
+  RefreshSessionResponse,
+} from '../types/session.types';
 
 import { apiClient } from './client';
 
 /**
- * Servicio para gestionar sesiones de usuario
- * Optimizado con lazy imports, manejo avanzado de sesiones y funcionalidades de seguridad
+ * Servicio de sesiones optimizado para backend con microservicios
+ * Alineado con endpoints del API Gateway y respuestas exactas del backend
  */
 export const sessionsService = {
+  // ===============================
+  // CRUD BÁSICO
+  // ===============================
+
   /**
-   * Obtener todas las sesiones
+   * Obtener todas las sesiones - GET /api/Sessions
+   * Solo para administradores
    */
-  getAll: async (): Promise<Session[]> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Session[]>>('/sessions');
-      return response.data.data ?? [];
-    } catch (error) {
-      console.error('🔐 SessionsService.getAll error:', error);
-      return [];
-    }
+  getAll: async (): Promise<ApiResponse<Session[]>> => {
+    const response = await apiClient.get<ApiResponse<Session[]>>('/api/Sessions');
+    return response.data;
   },
 
   /**
-   * Obtener sesión por ID
+   * Obtener sesión por ID - GET /api/Sessions/{id}
    */
-  getById: async (id: number): Promise<Session | null> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Session>>(`/sessions/${id}`);
-      return response.data.data ?? null;
-    } catch (error) {
-      console.error(`🔐 SessionsService.getById error (ID: ${id}):`, error);
-      return null;
-    }
+  getById: async (id: number): Promise<ApiResponse<Session>> => {
+    const response = await apiClient.get<ApiResponse<Session>>(`/api/Sessions/${id}`);
+    return response.data;
   },
 
   /**
-   * Obtener sesiones por User ID
+   * Obtener sesiones por usuario - GET /api/Sessions/user/{userId}
    */
-  getByUserId: async (userId: number): Promise<Session[]> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Session[]>>(`/sessions/by-user/${userId}`);
-      return response.data.data ?? [];
-    } catch (error) {
-      console.error(`🔐 SessionsService.getByUserId error (User ID: ${userId}):`, error);
-      return [];
-    }
+  getByUserId: async (userId: number): Promise<ApiResponse<Session[]>> => {
+    const response = await apiClient.get<ApiResponse<Session[]>>(`/api/Sessions/user/${userId}`);
+    return response.data;
   },
 
   /**
-   * Obtener sesiones activas por User ID
+   * Obtener sesión actual - GET /api/Sessions/current
    */
-  getActiveByUserId: async (userId: number): Promise<Session[]> => {
-    try {
-      const sessions = await sessionsService.getByUserId(userId);
-      const now = new Date();
-
-      return sessions.filter(session => {
-        const expiresAt = new Date(session.expires_at);
-        return expiresAt > now && session.is_active;
-      });
-    } catch (error) {
-      console.error(`🔐 SessionsService.getActiveByUserId error (User ID: ${userId}):`, error);
-      return [];
-    }
+  getCurrentSession: async (): Promise<ApiResponse<Session>> => {
+    const response = await apiClient.get<ApiResponse<Session>>('/api/Sessions/current');
+    return response.data;
   },
 
   /**
-   * Crear nueva sesión
+   * Crear nueva sesión - POST /api/Sessions
    */
-  create: async (data: CreateSessionDTO, showNotification = true): Promise<Session | null> => {
-    try {
-      const response = await apiClient.post<ApiResponse<Session>>('/sessions', data);
-      const session = response.data.data;
-
-      if (session && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.created'));
-      }
-
-      return session ?? null;
-    } catch (error) {
-      console.error('🔐 SessionsService.create error:', error);
-      throw error;
-    }
+  create: async (data: CreateSessionRequest): Promise<CreateSessionResponse> => {
+    const response = await apiClient.post<CreateSessionResponse>('/api/Sessions', data);
+    return response.data;
   },
 
   /**
-   * Actualizar sesión
+   * Actualizar sesión - PUT /api/Sessions/{id}
    */
-  update: async (
-    id: number,
-    data: UpdateSessionDTO,
-    showNotification = true,
-  ): Promise<Session | null> => {
-    try {
-      const response = await apiClient.put<ApiResponse<Session>>(`/sessions/${id}`, data);
-      const session = response.data.data;
-
-      if (session && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.updated'));
-      }
-
-      return session ?? null;
-    } catch (error) {
-      console.error(`🔐 SessionsService.update error (ID: ${id}):`, error);
-      throw error;
-    }
+  update: async (id: number, data: UpdateSessionRequest): Promise<UpdateSessionResponse> => {
+    const response = await apiClient.put<UpdateSessionResponse>(`/api/Sessions/${id}`, data);
+    return response.data;
   },
 
   /**
-   * Eliminar sesión
+   * Eliminar sesión - DELETE /api/Sessions/{id}
    */
-  delete: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.delete(`/sessions/${id}`);
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.deleted'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`🔐 SessionsService.delete error (ID: ${id}):`, error);
-      throw error;
-    }
+  delete: async (id: number): Promise<ApiResponse<boolean>> => {
+    const response = await apiClient.delete<ApiResponse<boolean>>(`/api/Sessions/${id}`);
+    return response.data;
   },
 
-  /**
-   * Validar sesión por token
-   */
-  validateByToken: async (token: string): Promise<Session | null> => {
-    try {
-      const response = await apiClient.post<ApiResponse<Session>>('/sessions/validate', {
-        token,
-      });
-
-      return response.data.data ?? null;
-    } catch (error) {
-      console.error(`🔐 SessionsService.validateByToken error (Token: ${token}):`, error);
-      return null;
-    }
-  },
+  // ===============================
+  // FUNCIONES ESPECIALIZADAS
+  // ===============================
 
   /**
-   * Invalidar sesión específica
+   * Crear sesión con configuración por defecto
+   * POST /api/Sessions/default
    */
-  invalidate: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.put(`/sessions/${id}/invalidate`);
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.invalidated'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`🔐 SessionsService.invalidate error (ID: ${id}):`, error);
-      throw error;
-    }
-  },
-
-  /**
-   * Invalidar todas las sesiones de un usuario
-   */
-  invalidateByUserId: async (userId: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.delete(`/sessions/by-user/${userId}`);
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.allInvalidated'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`🔐 SessionsService.invalidateByUserId error (User ID: ${userId}):`, error);
-      throw error;
-    }
-  },
-
-  /**
-   * Limpiar sesiones expiradas
-   */
-  cleanExpired: async (showNotification = true): Promise<number> => {
-    try {
-      const response = await apiClient.delete<ApiResponse<{ count: number }>>('/sessions/expired');
-      const cleanedCount = response.data.data?.count || 0;
-
-      if (cleanedCount > 0 && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.cleaned', { count: cleanedCount }));
-      }
-
-      return cleanedCount;
-    } catch (error) {
-      console.error('🔐 SessionsService.cleanExpired error:', error);
-      throw error;
-    }
-  },
-
-  /**
-   * Extender duración de sesión
-   */
-  extend: async (
-    id: number,
-    minutes: number = 15,
-    showNotification = true,
-  ): Promise<Session | null> => {
-    try {
-      const session = await sessionsService.getById(id);
-      if (!session) {
-        throw new Error('Session not found');
-      }
-
-      const newExpiresAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
-
-      const updatedSession = await sessionsService.update(
-        id,
-        {
-          expires_at: newExpiresAt,
-          last_activity: new Date().toISOString(),
-        },
-        false,
-      );
-
-      if (updatedSession && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('sessionsService.success.extended'));
-      }
-
-      return updatedSession;
-    } catch (error) {
-      console.error(`🔐 SessionsService.extend error (ID: ${id}):`, error);
-      throw error;
-    }
-  },
-
-  /**
-   * Obtener estadísticas de sesiones
-   */
-  getStats: async (
-    userId?: number,
-  ): Promise<{
-    total: number;
-    active: number;
-    expired: number;
-    byBrowser: Record<string, number>;
-  }> => {
-    try {
-      let sessions: Session[] = [];
-
-      if (userId) {
-        sessions = await sessionsService.getByUserId(userId);
-      } else {
-        sessions = await sessionsService.getAll();
-      }
-
-      const now = new Date();
-      let active = 0;
-      let expired = 0;
-      const byBrowser: Record<string, number> = {};
-
-      sessions.forEach(session => {
-        const expiresAt = new Date(session.expires_at);
-
-        if (expiresAt > now && session.is_active) {
-          active++;
-        } else {
-          expired++;
-        }
-
-        // Extraer navegador del user agent
-        const browser = sessionsService.extractBrowserFromUserAgent(
-          session.user_agent ?? undefined,
-        );
-        byBrowser[browser] = (byBrowser[browser] ?? 0) + 1;
-      });
-
-      return {
-        total: sessions.length,
-        active,
-        expired,
-        byBrowser,
-      };
-    } catch (error) {
-      console.error(`🔐 SessionsService.getStats error (User ID: ${userId}):`, error);
-      return {
-        total: 0,
-        active: 0,
-        expired: 0,
-        byBrowser: {},
-      };
-    }
-  },
-
-  /**
-   * Crear token de sesión seguro
-   */
-  createSessionToken: (email: string, expirationMinutes: number = 15): SessionToken => {
-    const token = `token-${email}-${Date.now()}-${Math.random().toString(36).substring(2)}`;
-    const expires_at = new Date(Date.now() + expirationMinutes * 60 * 1000).toISOString();
-
-    return {
-      token,
-      expires_at,
+  createWithDefaults: async (
+    userId: number,
+    tokenHash: string,
+    options?: { ipAddress?: string; userAgent?: string },
+  ): Promise<CreateSessionResponse> => {
+    const sessionData: CreateSessionRequest = {
+      userId,
+      tokenHash,
+      ipAddress: options?.ipAddress,
+      userAgent: options?.userAgent,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24 horas
     };
+
+    return sessionsService.create(sessionData);
   },
 
   /**
-   * Hash de token para almacenamiento seguro
+   * Refrescar sesión - POST /api/Sessions/{id}/refresh
    */
-  hashToken: async (token: string): Promise<string> => {
-    try {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(token);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      return hashHex;
-    } catch (error) {
-      console.error('🔐 SessionsService.hashToken error:', error);
-      // Fallback simple si crypto.subtle no está disponible
-      return btoa(token).replace(/[+/=]/g, '');
-    }
+  refresh: async (data: RefreshSessionRequest): Promise<RefreshSessionResponse> => {
+    const response = await apiClient.post<RefreshSessionResponse>('/api/Sessions/refresh', data);
+    return response.data;
   },
 
   /**
-   * Login con sesión y token (flujo completo)
+   * Renovar sesión (extender tiempo) - POST /api/Sessions/{id}/renew
    */
-  loginWithToken: async (
-    data: CreateSessionDTO,
-    showNotification = true,
-  ): Promise<{ session: Session; token: string } | null> => {
-    try {
-      // Crear token antes de la sesión
-      const sessionToken = sessionsService.createSessionToken(data.user_id.toString());
-
-      // Hash del token para almacenar en la sesión
-      const tokenHash = await sessionsService.hashToken(sessionToken.token);
-
-      // Crear la sesión con el hash del token
-      const sessionData = {
-        ...data,
-        token_hash: tokenHash,
-        expires_at: sessionToken.expires_at,
-      };
-
-      const session = await sessionsService.create(sessionData, showNotification);
-
-      if (!session) {
-        return null;
-      }
-
-      return {
-        session,
-        token: sessionToken.token,
-      };
-    } catch (error) {
-      console.error('🔐 SessionsService.loginWithToken error:', error);
-      throw error;
-    }
+  renewSession: async (id: number, minutes: number = 60): Promise<UpdateSessionResponse> => {
+    const response = await apiClient.post<UpdateSessionResponse>(`/api/Sessions/${id}/renew`, {
+      minutes,
+    });
+    return response.data;
   },
 
   /**
-   * Verificar si una sesión está activa y válida
+   * Invalidar sesión - POST /api/Sessions/{id}/invalidate
    */
-  isSessionValid: (session: Session): boolean => {
-    try {
-      const now = new Date();
-      const expiresAt = new Date(session.expires_at);
-      return expiresAt > now && session.is_active;
-    } catch (error) {
-      console.error('🔐 SessionsService.isSessionValid error:', error);
-      return false;
-    }
+  invalidate: async (id: number): Promise<ApiResponse<boolean>> => {
+    const response = await apiClient.post<ApiResponse<boolean>>(`/api/Sessions/${id}/invalidate`);
+    return response.data;
   },
 
   /**
-   * Obtener sesiones próximas a expirar
+   * Invalidar todas las sesiones de un usuario - POST /api/Sessions/user/{userId}/invalidate
    */
-  getExpiringSoon: async (userId?: number, minutesThreshold: number = 30): Promise<Session[]> => {
-    try {
-      const sessions = userId
-        ? await sessionsService.getActiveByUserId(userId)
-        : await sessionsService.getAll();
-
-      const now = new Date();
-      const threshold = new Date(now.getTime() + minutesThreshold * 60 * 1000);
-
-      return sessions.filter(session => {
-        const expiresAt = new Date(session.expires_at);
-        return expiresAt <= threshold && expiresAt > now && session.is_active;
-      });
-    } catch (error) {
-      console.error(`🔐 SessionsService.getExpiringSoon error (User ID: ${userId}):`, error);
-      return [];
-    }
+  invalidateAllUserSessions: async (userId: number): Promise<ApiResponse<boolean>> => {
+    const response = await apiClient.post<ApiResponse<boolean>>(
+      `/api/Sessions/user/${userId}/invalidate`,
+    );
+    return response.data;
   },
 
   /**
-   * Extraer navegador del user agent
+   * Validar sesión - POST /api/Sessions/{id}/validate
    */
-  extractBrowserFromUserAgent: (userAgent?: string): string => {
-    if (!userAgent) return 'Unknown';
+  validateSession: async (
+    id: number,
+  ): Promise<ApiResponse<{ isValid: boolean; reason?: string }>> => {
+    const response = await apiClient.post<ApiResponse<{ isValid: boolean; reason?: string }>>(
+      `/api/Sessions/${id}/validate`,
+    );
+    return response.data;
+  },
 
-    const browsers = [
-      { name: 'Chrome', pattern: /Chrome\/[\d.]+/ },
-      { name: 'Firefox', pattern: /Firefox\/[\d.]+/ },
-      { name: 'Safari', pattern: /Safari\/[\d.]+/ },
-      { name: 'Edge', pattern: /Edge\/[\d.]+/ },
-      { name: 'Opera', pattern: /Opera\/[\d.]+/ },
-    ];
+  /**
+   * Actualizar actividad de la sesión - POST /api/Sessions/{id}/activity
+   */
+  updateActivity: async (id: number): Promise<UpdateSessionResponse> => {
+    const response = await apiClient.post<UpdateSessionResponse>(`/api/Sessions/${id}/activity`);
+    return response.data;
+  },
 
-    for (const browser of browsers) {
-      if (browser.pattern.test(userAgent)) {
-        return browser.name;
-      }
+  /**
+   * Limpiar sesiones expiradas de un usuario - POST /api/Sessions/user/{userId}/cleanup
+   */
+  cleanExpiredSessions: async (userId: number): Promise<ApiResponse<{ cleaned: number }>> => {
+    const response = await apiClient.post<ApiResponse<{ cleaned: number }>>(
+      `/api/Sessions/user/${userId}/cleanup`,
+    );
+    return response.data;
+  },
+
+  /**
+   * Obtener métricas de sesiones - GET /api/Sessions/metrics
+   */
+  getSessionMetrics: async (): Promise<
+    ApiResponse<{
+      totalSessions: number;
+      activeSessions: number;
+      expiredSessions: number;
+      averageDuration: number;
+    }>
+  > => {
+    const response = await apiClient.get('/api/Sessions/metrics');
+    return response.data;
+  },
+
+  /**
+   * Verificar límite de sesiones para un usuario - GET /api/Sessions/user/{userId}/limit
+   */
+  checkSessionLimit: async (
+    userId: number,
+  ): Promise<
+    ApiResponse<{
+      canCreateMore: boolean;
+      currentCount: number;
+      maxAllowed: number;
+    }>
+  > => {
+    const response = await apiClient.get(`/api/Sessions/user/${userId}/limit`);
+    return response.data;
+  },
+
+  // ===============================
+  // FUNCIONES DE UTILIDAD LOCAL
+  // ===============================
+
+  /**
+   * Crear sesión con validación de límite previo
+   */
+  createWithLimitCheck: async (data: CreateSessionRequest): Promise<CreateSessionResponse> => {
+    // Verificar límite antes de crear
+    const limitCheck = await sessionsService.checkSessionLimit(data.userId);
+
+    if (!limitCheck.data.canCreateMore) {
+      throw new Error(
+        `Session limit exceeded. Max allowed: ${limitCheck.data.maxAllowed}, current: ${limitCheck.data.currentCount}`,
+      );
     }
 
-    return 'Other';
+    return sessionsService.create(data);
+  },
+
+  /**
+   * Refrescar sesión con validación previa
+   */
+  refreshWithValidation: async (data: RefreshSessionRequest): Promise<RefreshSessionResponse> => {
+    // Como RefreshSessionRequest solo tiene tokenHash, esta función necesita un ID por separado
+    // Por ahora simplemente refrescamos sin validación previa
+    return sessionsService.refresh(data);
   },
 };

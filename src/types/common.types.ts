@@ -11,8 +11,8 @@ export type ReportFormat = 'pdf' | 'html' | 'json' | 'excel';
 export type AIResponseLevel = 'basic' | 'intermediate' | 'detailed';
 
 // === TIPOS DE ANÁLISIS ===
-export type AnalysisStatus = 'pending' | 'in_progress' | 'completed' | 'failed';
-export type AnalysisTool = 'accessibility-mw'; // Análisis manejado completamente por la API
+export type AnalysisStatus = 'pending' | 'success' | 'error';
+export type AnalysisTool = 'axe-core' | 'equal-access' | 'both';
 export type SeverityLevel = 'low' | 'medium' | 'high' | 'critical';
 export type ImpactLevel = 'minor' | 'moderate' | 'serious' | 'critical';
 

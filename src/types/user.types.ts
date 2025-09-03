@@ -1,9 +1,8 @@
 import type { BaseEntity } from './base.types';
 import type { UserRole, UserStatus } from './common.types';
 import type { UserPreferences } from './preference.types';
-import type { SessionToken } from './session.types';
 
-// === ENTIDAD USER ALINEADA CON BACKEND ===
+// === ENTIDAD USER ALINEADA CON BACKEND REAL ===
 export interface User extends BaseEntity {
   nickname: string;
   name: string;
@@ -11,13 +10,25 @@ export interface User extends BaseEntity {
   email: string;
   password?: string; // Solo disponible en contextos específicos (creación)
   role: UserRole;
-  status: UserStatus; // ¡NUEVO! Ahora incluimos status del backend
-  email_confirmed: boolean; // ¡NUEVO! Del backend
-  last_login: string | null; // ¡NUEVO! Del backend (ISO string o null)
-  registration_date: string; // ¡NUEVO! Del backend (ISO string)
+  status: UserStatus;
+  emailConfirmed: boolean; // camelCase como en backend
+  lastLogin: string | null; // camelCase como en backend
+  registrationDate: string; // camelCase como en backend
+  preference?: UserPreferences; // Incluida en login response
 }
 
-// === DTOs ALINEADOS ===
+// === DTOs EXACTOS SEGÚN BACKEND ===
+
+// Para POST /api/users-with-preferences (registro completo)
+export interface CreateUserWithPreferencesDTO {
+  nickname: string;
+  name: string;
+  lastname: string;
+  email: string;
+  password: string;
+}
+
+// Para POST /api/users (usuario simple)
 export interface CreateUserDTO {
   nickname: string;
   name: string;
@@ -25,6 +36,25 @@ export interface CreateUserDTO {
   email: string;
   password: string;
   role?: UserRole; // Opcional, defaulta a 'user'
+}
+
+// Para PATCH /api/users-with-preferences/by-email/{email}
+export interface UpdateUserWithPreferencesDTO {
+  // User fields
+  nickname?: string;
+  name?: string;
+  lastname?: string;
+  email?: string;
+  password?: string;
+  // Preference fields
+  wcagVersion?: string;
+  wcagLevel?: string;
+  language?: string;
+  visualTheme?: string;
+  reportFormat?: string;
+  notificationsEnabled?: boolean;
+  aiResponseLevel?: string;
+  fontSize?: number;
 }
 
 export interface UpdateUserDTO {
@@ -35,23 +65,121 @@ export interface UpdateUserDTO {
   password?: string;
   role?: UserRole;
   status?: UserStatus;
-  email_confirmed?: boolean;
+  emailConfirmed?: boolean;
 }
 
-// === TIPOS DE AUTENTICACIÓN ===
+// === TIPOS DE AUTENTICACIÓN EXACTOS SEGÚN BACKEND ===
+
+// Request para POST /api/Auth/login
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
+// Response para POST /api/Auth/login (estructura exacta del backend)
 export interface LoginResponse {
-  success: boolean;
-  data: {
-    user: PublicUser;
-    token?: string; // JWT token si lo manejamos en frontend
-    expires_at?: string;
+  token: string;
+  expiresAt: string; // ISO string
+  user: {
+    id: number;
+    nickname: string;
+    name: string;
+    lastname: string;
+    email: string;
+    role: string;
+    status: string;
+    emailConfirmed: boolean;
+    lastLogin: string; // ISO string
+    registrationDate: string; // ISO string
+    createdAt: string; // ISO string
+    updatedAt: string; // ISO string
+    preference: {
+      id: number;
+      userId: number;
+      wcagVersion: string;
+      wcagLevel: string;
+      language: string;
+      visualTheme: string;
+      reportFormat: string;
+      notificationsEnabled: boolean;
+      aiResponseLevel: string;
+      fontSize: number;
+      createdAt: string;
+      updatedAt: string;
+    };
   };
-  message?: string;
+}
+
+// Request para POST /api/Auth/logout
+export interface LogoutRequest {
+  email: string;
+}
+
+// Response para POST /api/Auth/logout
+export interface LogoutResponse {
+  message: string;
+}
+
+// Request para POST /api/Auth/reset-password
+export interface ResetPasswordRequest {
+  email: string;
+  newPassword: string;
+}
+
+// Response para POST /api/Auth/reset-password
+export interface ResetPasswordResponse {
+  message: string;
+}
+
+// Response para POST /api/Auth/confirm-email/{userId}
+export interface ConfirmEmailResponse {
+  message: string;
+}
+
+// Response para POST /api/users-with-preferences
+export interface CreateUserWithPreferencesResponse {
+  user: {
+    id: number;
+    nickname: string;
+    name: string;
+    lastname: string;
+    email: string;
+  };
+  preferences: {
+    id: number;
+    wcagVersion: string;
+    wcagLevel: string;
+    language: string;
+    visualTheme: string;
+    reportFormat: string;
+    notificationsEnabled: boolean;
+    aiResponseLevel: string;
+    fontSize: number;
+  };
+  message: string;
+}
+
+// Response para PATCH /api/users-with-preferences/by-email/{email}
+export interface UpdateUserWithPreferencesResponse {
+  user: {
+    id: number;
+    nickname: string;
+    name: string;
+    lastname: string;
+    email: string;
+  };
+  preferences: {
+    id: number;
+    wcagVersion: string;
+    wcagLevel: string;
+    language: string;
+    visualTheme: string;
+    reportFormat: string;
+    notificationsEnabled: boolean;
+    aiResponseLevel: string;
+    fontSize: number;
+  };
+  message: string;
 }
 
 // === USUARIO PÚBLICO (SIN DATOS SENSIBLES) ===
@@ -63,42 +191,28 @@ export interface PublicUser {
   email: string;
   role: UserRole;
   status: UserStatus;
-  email_confirmed: boolean;
-  last_login: string | null;
-  registration_date: string;
-  created_at: string;
-  updated_at: string;
+  emailConfirmed: boolean;
+  lastLogin: string | null;
+  registrationDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // === USUARIO AUTENTICADO CON PREFERENCIAS ===
 export interface AuthenticatedUser extends PublicUser {
-  preferences: UserPreferences;
-  sessions: SessionToken[];
+  preference: UserPreferences;
 }
 
-// === OPERACIONES DE CONTRASEÑA ===
+// === TIPOS ADICIONALES Y VALIDACIONES ===
+
+// Para operaciones que requieren confirmación por email
 export interface ForgotPasswordRequest {
   email: string;
 }
 
-export interface ResetPasswordRequest {
-  token: string;
-  new_password: string;
-}
-
 export interface ChangePasswordRequest {
-  current_password: string;
-  new_password: string;
-}
-
-// === RESPUESTAS ESPECÍFICAS DE AUTENTICACIÓN ===
-export interface AuthResponse {
-  success: boolean;
-  message: string;
-  data?: {
-    user?: PublicUser;
-    token?: string;
-  };
+  currentPassword: string;
+  newPassword: string;
 }
 
 // === UTILIDADES PARA VALIDACIÓN ===

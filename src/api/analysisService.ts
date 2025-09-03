@@ -1,289 +1,197 @@
-import type { Analysis, CreateAnalysisDTO, UpdateAnalysisDTO } from '@/types/analysis.types';
-import type { ApiResponse } from '@/types/common.types';
+import type {
+  Analysis,
+  CreateAnalysisRequest,
+  UpdateAnalysisRequest,
+  AnalysisResponse,
+  AnalysisFilter,
+  AnalysisMetrics,
+} from '../types/analysis.types';
 
 import { apiClient } from './client';
 
-// Configuración del servicio
-const ANALYSIS_ENDPOINTS = {
-  base: '/analysis',
-  byUser: (userId: number) => `/analysis/by-user/${userId}`,
-  byId: (id: number) => `/analysis/${id}`,
-  start: (id: number) => `/analysis/${id}/start`,
-  cancel: (id: number) => `/analysis/${id}/cancel`,
-  pause: (id: number) => `/analysis/${id}/pause`,
-  resume: (id: number) => `/analysis/${id}/resume`,
-} as const;
-
-/**
- * Servicio para gestionar análisis de accesibilidad
- * Optimizado con manejo de errores mejorado, tipos consistentes y configuración flexible
- */
 export const analysisService = {
-  /**
-   * Obtener todos los análisis del usuario actual
-   */
-  getAll: async (): Promise<Analysis[]> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Analysis[]>>(ANALYSIS_ENDPOINTS.base);
-      return response.data.data ?? [];
-    } catch (error) {
-      console.error('📊 AnalysisService.getAll error:', error);
-      return [];
-    }
+  // CRUD básico
+  async getAll(): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.get<Analysis[]>('/api/Analysis');
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Obtener un análisis específico por ID
-   */
-  getById: async (id: number): Promise<Analysis | null> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Analysis>>(ANALYSIS_ENDPOINTS.byId(id));
-      return response.data.data ?? null;
-    } catch (error) {
-      console.error(`📊 AnalysisService.getById error (ID: ${id}):`, error);
-      return null;
-    }
+  async getById(id: number): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.get<Analysis>(`/api/Analysis/${id}`);
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Obtener análisis de un usuario específico
-   */
-  getByUserId: async (userId: number): Promise<Analysis[]> => {
-    try {
-      const response = await apiClient.get<ApiResponse<Analysis[]>>(
-        ANALYSIS_ENDPOINTS.byUser(userId),
-      );
-      return response.data.data ?? [];
-    } catch (error) {
-      console.error(`📊 AnalysisService.getByUserId error (User ID: ${userId}):`, error);
-      return [];
-    }
+  async create(data: CreateAnalysisRequest): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>('/api/Analysis', data);
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Crear un nuevo análisis
-   */
-  create: async (data: CreateAnalysisDTO, showNotification = true): Promise<Analysis | null> => {
-    try {
-      const response = await apiClient.post<ApiResponse<Analysis>>(ANALYSIS_ENDPOINTS.base, data);
-      const newAnalysis = response.data.data;
-
-      if (newAnalysis && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.created'));
-      }
-
-      return newAnalysis ?? null;
-    } catch (error) {
-      console.error('📊 AnalysisService.create error:', error);
-      throw error;
-    }
+  async update(id: number, data: UpdateAnalysisRequest): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.put<Analysis>(`/api/Analysis/${id}`, data);
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Actualizar un análisis existente
-   */
-  update: async (
+  async delete(id: number): Promise<void> {
+    await apiClient.delete(`/api/Analysis/${id}`);
+  },
+
+  // Operaciones por usuario
+  async getByUserId(userId: number): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.get<Analysis[]>(`/api/Analysis/user/${userId}`);
+    return { success: true, data: response.data };
+  },
+
+  // Operaciones con filtros
+  async getWithFilters(filter: AnalysisFilter): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.post<Analysis[]>('/api/Analysis/filter', filter);
+    return { success: true, data: response.data };
+  },
+
+  // Operaciones especializadas
+  async startAnalysis(id: number): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>(`/api/Analysis/${id}/start`);
+    return { success: true, data: response.data };
+  },
+
+  async cancelAnalysis(id: number): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>(`/api/Analysis/${id}/cancel`);
+    return { success: true, data: response.data };
+  },
+
+  async duplicate(id: number): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>(`/api/Analysis/${id}/duplicate`);
+    return { success: true, data: response.data };
+  },
+
+  async exportAnalysis(
     id: number,
-    data: UpdateAnalysisDTO,
-    showNotification = true,
-  ): Promise<Analysis | null> => {
-    try {
-      const response = await apiClient.patch<ApiResponse<Analysis>>(
-        ANALYSIS_ENDPOINTS.byId(id),
-        data,
-      );
-      const updatedAnalysis = response.data.data;
-
-      if (updatedAnalysis && showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.updated'));
-      }
-
-      return updatedAnalysis ?? null;
-    } catch (error) {
-      console.error(`📊 AnalysisService.update error (ID: ${id}):`, error);
-      throw error;
-    }
+    format: 'json' | 'pdf' | 'html' = 'json',
+  ): Promise<AnalysisResponse<Blob>> {
+    const response = await apiClient.get<Blob>(`/api/Analysis/${id}/export`, {
+      params: { format },
+      responseType: 'blob',
+    });
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Eliminar un análisis
-   */
-  delete: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.delete(ANALYSIS_ENDPOINTS.byId(id));
+  // Análisis recientes
+  async getRecent(limit = 10, userId?: number): Promise<AnalysisResponse<Analysis[]>> {
+    const params: any = { limit };
+    if (userId) params.userId = userId;
 
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.deleted'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`📊 AnalysisService.delete error (ID: ${id}):`, error);
-      throw error;
-    }
+    const response = await apiClient.get<Analysis[]>('/api/Analysis/recent', { params });
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Iniciar un análisis
-   */
-  startAnalysis: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.post(ANALYSIS_ENDPOINTS.start(id));
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.started'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`📊 AnalysisService.startAnalysis error (ID: ${id}):`, error);
-      throw error;
-    }
+  // Progreso de análisis
+  async getProgress(id: number): Promise<AnalysisResponse<{ progress: number; status: string }>> {
+    const response = await apiClient.get<{ progress: number; status: string }>(
+      `/api/Analysis/${id}/progress`,
+    );
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Cancelar un análisis en progreso
-   */
-  cancelAnalysis: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.post(ANALYSIS_ENDPOINTS.cancel(id));
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.cancelled'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`📊 AnalysisService.cancelAnalysis error (ID: ${id}):`, error);
-      throw error;
-    }
+  // Métricas y estadísticas
+  async getMetrics(userId?: number): Promise<AnalysisResponse<AnalysisMetrics>> {
+    const params = userId ? { userId } : {};
+    const response = await apiClient.get<AnalysisMetrics>('/api/Analysis/metrics', { params });
+    return { success: true, data: response.data };
   },
 
-  /**
-   * Pausar un análisis en progreso
-   */
-  pauseAnalysis: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.post(ANALYSIS_ENDPOINTS.pause(id));
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.paused', 'Análisis pausado exitosamente'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`📊 AnalysisService.pauseAnalysis error (ID: ${id}):`, error);
-      throw error;
-    }
-  },
-
-  /**
-   * Reanudar un análisis pausado
-   */
-  resumeAnalysis: async (id: number, showNotification = true): Promise<boolean> => {
-    try {
-      await apiClient.post(ANALYSIS_ENDPOINTS.resume(id));
-
-      if (showNotification) {
-        const { toast } = await import('sonner');
-        const { default: i18n } = await import('@/i18n/config');
-        toast.success(i18n.t('analysisService.success.resumed', 'Análisis reanudado exitosamente'));
-      }
-
-      return true;
-    } catch (error) {
-      console.error(`📊 AnalysisService.resumeAnalysis error (ID: ${id}):`, error);
-      throw error;
-    }
-  },
-
-  /**
-   * Obtener el progreso de un análisis en tiempo real
-   */
-  getProgress: async (
-    id: number,
-  ): Promise<{
-    progress: number;
-    status: string;
-    message?: string;
-  } | null> => {
-    try {
-      const response = await apiClient.get<
-        ApiResponse<{ progress: number; status: string; message?: string }>
-      >(`${ANALYSIS_ENDPOINTS.byId(id)}/progress`);
-      return response.data.data ?? null;
-    } catch (error) {
-      console.error(`📊 AnalysisService.getProgress error (ID: ${id}):`, error);
-      return null;
-    }
-  },
-
-  /**
-   * Exportar análisis en diferentes formatos
-   */
-  exportAnalysis: async (
-    id: number,
-    format: 'pdf' | 'json' | 'csv' | 'html' = 'json',
-  ): Promise<Blob | null> => {
-    try {
-      const response = await apiClient.get(`${ANALYSIS_ENDPOINTS.byId(id)}/export`, {
-        params: { format },
-        responseType: 'blob',
-      });
-      return response.data;
-    } catch (error) {
-      console.error(
-        `📊 AnalysisService.exportAnalysis error (ID: ${id}, format: ${format}):`,
-        error,
-      );
-      return null;
-    }
-  },
-
-  /**
-   * Obtener estadísticas de análisis del usuario
-   */
-  getStats: async (
+  async getStatistics(
+    dateFrom?: string,
+    dateTo?: string,
     userId?: number,
-  ): Promise<{
-    total: number;
-    completed: number;
-    pending: number;
-    failed: number;
-    avgCompletionTime?: number;
-  } | null> => {
-    try {
-      const endpoint = userId
-        ? `${ANALYSIS_ENDPOINTS.base}/stats/${userId}`
-        : `${ANALYSIS_ENDPOINTS.base}/stats`;
-      const response = await apiClient.get<
-        ApiResponse<{
-          total: number;
-          completed: number;
-          pending: number;
-          failed: number;
-          avgCompletionTime?: number;
-        }>
-      >(endpoint);
+  ): Promise<AnalysisResponse<any>> {
+    const params: any = {};
+    if (dateFrom) params.dateFrom = dateFrom;
+    if (dateTo) params.dateTo = dateTo;
+    if (userId) params.userId = userId;
 
-      return response.data.data ?? null;
-    } catch (error) {
-      console.error(`📊 AnalysisService.getStats error (User ID: ${userId}):`, error);
-      return null;
-    }
+    const response = await apiClient.get<any>('/api/Analysis/statistics', { params });
+    return { success: true, data: response.data };
+  },
+
+  // Validación
+  async validateUrl(url: string): Promise<AnalysisResponse<{ valid: boolean; message?: string }>> {
+    const response = await apiClient.post<{ valid: boolean; message?: string }>(
+      '/api/Analysis/validate-url',
+      { url },
+    );
+    return { success: true, data: response.data };
+  },
+
+  // Operaciones batch
+  async createBatch(analyses: CreateAnalysisRequest[]): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.post<Analysis[]>('/api/Analysis/batch', { analyses });
+    return { success: true, data: response.data };
+  },
+
+  async deleteBatch(ids: number[]): Promise<void> {
+    await apiClient.delete('/api/Analysis/batch', { data: { ids } });
+  },
+
+  async updateBatch(
+    updates: Array<{ id: number; data: UpdateAnalysisRequest }>,
+  ): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.put<Analysis[]>('/api/Analysis/batch', { updates });
+    return { success: true, data: response.data };
+  },
+
+  // Búsqueda avanzada
+  async search(query: string, filters?: AnalysisFilter): Promise<AnalysisResponse<Analysis[]>> {
+    const response = await apiClient.post<Analysis[]>('/api/Analysis/search', {
+      query,
+      filters,
+    });
+    return { success: true, data: response.data };
+  },
+
+  // Comparar análisis
+  async compare(ids: number[]): Promise<AnalysisResponse<any>> {
+    const response = await apiClient.post<any>('/api/Analysis/compare', { ids });
+    return { success: true, data: response.data };
+  },
+
+  // Programar análisis
+  async schedule(
+    analysisData: CreateAnalysisRequest,
+    scheduleTime: string,
+  ): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>('/api/Analysis/schedule', {
+      ...analysisData,
+      scheduleTime,
+    });
+    return { success: true, data: response.data };
+  },
+
+  // Obtener análisis programados
+  async getScheduled(userId?: number): Promise<AnalysisResponse<Analysis[]>> {
+    const params = userId ? { userId } : {};
+    const response = await apiClient.get<Analysis[]>('/api/Analysis/scheduled', { params });
+    return { success: true, data: response.data };
+  },
+
+  // Reporte de análisis
+  async generateReport(
+    filters: AnalysisFilter,
+    format: 'pdf' | 'excel' = 'pdf',
+  ): Promise<AnalysisResponse<Blob>> {
+    const response = await apiClient.post<Blob>('/api/Analysis/report', filters, {
+      params: { format },
+      responseType: 'blob',
+    });
+    return { success: true, data: response.data };
+  },
+
+  // Configuración de herramientas
+  async getToolsConfig(): Promise<AnalysisResponse<any>> {
+    const response = await apiClient.get<any>('/api/Analysis/tools-config');
+    return { success: true, data: response.data };
+  },
+
+  async updateToolsConfig(config: any): Promise<AnalysisResponse<any>> {
+    const response = await apiClient.put<any>('/api/Analysis/tools-config', config);
+    return { success: true, data: response.data };
   },
 };
-
-export default analysisService;

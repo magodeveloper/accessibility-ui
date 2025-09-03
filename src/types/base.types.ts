@@ -1,9 +1,9 @@
-// Tipos base alineados con las entidades del backend
+// Tipos base alineados con las entidades del backend REAL
 
 export interface BaseEntity {
   id: number;
-  created_at: string; // ISO string
-  updated_at: string; // ISO string
+  createdAt: string; // ISO string - camelCase como backend
+  updatedAt: string; // ISO string - camelCase como backend
 }
 
 // Tipo para entidades que pueden tener fechas de creación automática
