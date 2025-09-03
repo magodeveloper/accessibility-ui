@@ -50,7 +50,7 @@ export interface UpdateResultRequest {
 // RESPONSE INTERFACES
 // ===============================
 
-export interface ResultResponse<T = any> {
+export interface ResultResponse<T = unknown> {
   data: T;
   success?: boolean;
   message?: string;

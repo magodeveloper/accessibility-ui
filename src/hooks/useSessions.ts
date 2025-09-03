@@ -55,7 +55,7 @@ export const useSessions = (options: SessionHookOptions = {}) => {
     hasValidSession,
   } = useSessionStore();
 
-  const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
+  const mergedOptions = useMemo(() => ({ ...DEFAULT_OPTIONS, ...options }), [options]);
   const userId = currentUser?.id;
   const isAuthenticated = sessionInfo.isAuthenticated;
 

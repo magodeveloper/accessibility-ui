@@ -76,7 +76,7 @@ export const analysisService = {
 
   // Análisis recientes
   async getRecent(limit = 10, userId?: number): Promise<AnalysisResponse<Analysis[]>> {
-    const params: any = { limit };
+    const params: Record<string, number> = { limit };
     if (userId) params.userId = userId;
 
     const response = await apiClient.get<Analysis[]>('/api/Analysis/recent', { params });
@@ -102,13 +102,25 @@ export const analysisService = {
     dateFrom?: string,
     dateTo?: string,
     userId?: number,
-  ): Promise<AnalysisResponse<any>> {
-    const params: any = {};
+  ): Promise<
+    AnalysisResponse<{
+      totalAnalyses: number;
+      completedAnalyses: number;
+      averageScore: number;
+      topIssues: Array<{ issue: string; count: number }>;
+    }>
+  > {
+    const params: Record<string, string | number> = {};
     if (dateFrom) params.dateFrom = dateFrom;
     if (dateTo) params.dateTo = dateTo;
     if (userId) params.userId = userId;
 
-    const response = await apiClient.get<any>('/api/Analysis/statistics', { params });
+    const response = await apiClient.get<{
+      totalAnalyses: number;
+      completedAnalyses: number;
+      averageScore: number;
+      topIssues: Array<{ issue: string; count: number }>;
+    }>('/api/Analysis/statistics', { params });
     return { success: true, data: response.data };
   },
 
@@ -148,8 +160,38 @@ export const analysisService = {
   },
 
   // Comparar análisis
-  async compare(ids: number[]): Promise<AnalysisResponse<any>> {
-    const response = await apiClient.post<any>('/api/Analysis/compare', { ids });
+  async compare(ids: number[]): Promise<
+    AnalysisResponse<{
+      comparisons: Array<{
+        id: number;
+        title: string;
+        score: number;
+        issues: number;
+        differences: Record<string, number>;
+      }>;
+      summary: {
+        bestScore: number;
+        worstScore: number;
+        averageScore: number;
+        commonIssues: string[];
+      };
+    }>
+  > {
+    const response = await apiClient.post<{
+      comparisons: Array<{
+        id: number;
+        title: string;
+        score: number;
+        issues: number;
+        differences: Record<string, number>;
+      }>;
+      summary: {
+        bestScore: number;
+        worstScore: number;
+        averageScore: number;
+        commonIssues: string[];
+      };
+    }>('/api/Analysis/compare', { ids });
     return { success: true, data: response.data };
   },
 
@@ -185,13 +227,87 @@ export const analysisService = {
   },
 
   // Configuración de herramientas
-  async getToolsConfig(): Promise<AnalysisResponse<any>> {
-    const response = await apiClient.get<any>('/api/Analysis/tools-config');
+  async getToolsConfig(): Promise<
+    AnalysisResponse<{
+      axe: {
+        enabled: boolean;
+        rules: Record<string, boolean>;
+        tags: string[];
+      };
+      lighthouse: {
+        enabled: boolean;
+        categories: string[];
+      };
+      wcag: {
+        level: string;
+        version: string;
+      };
+    }>
+  > {
+    const response = await apiClient.get<{
+      axe: {
+        enabled: boolean;
+        rules: Record<string, boolean>;
+        tags: string[];
+      };
+      lighthouse: {
+        enabled: boolean;
+        categories: string[];
+      };
+      wcag: {
+        level: string;
+        version: string;
+      };
+    }>('/api/Analysis/tools-config');
     return { success: true, data: response.data };
   },
 
-  async updateToolsConfig(config: any): Promise<AnalysisResponse<any>> {
-    const response = await apiClient.put<any>('/api/Analysis/tools-config', config);
+  async updateToolsConfig(config: {
+    axe?: {
+      enabled?: boolean;
+      rules?: Record<string, boolean>;
+      tags?: string[];
+    };
+    lighthouse?: {
+      enabled?: boolean;
+      categories?: string[];
+    };
+    wcag?: {
+      level?: string;
+      version?: string;
+    };
+  }): Promise<
+    AnalysisResponse<{
+      axe: {
+        enabled: boolean;
+        rules: Record<string, boolean>;
+        tags: string[];
+      };
+      lighthouse: {
+        enabled: boolean;
+        categories: string[];
+      };
+      wcag: {
+        level: string;
+        version: string;
+      };
+    }>
+  > {
+    const response = await apiClient.put<{
+      axe: {
+        enabled: boolean;
+        rules: Record<string, boolean>;
+        tags: string[];
+      };
+      lighthouse: {
+        enabled: boolean;
+        categories: string[];
+      };
+      wcag: {
+        level: string;
+        version: string;
+      };
+    }>('/api/Analysis/tools-config', config);
     return { success: true, data: response.data };
   },
 };
