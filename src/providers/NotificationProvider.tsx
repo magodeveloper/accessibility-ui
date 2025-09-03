@@ -1,48 +1,24 @@
 import { useMemo, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import { NotificationContext, type NotificationContextType } from '@/contexts/NotificationContext';
+import {
+  NotificationContext,
+  type NotificationContextType,
+  type NotificationType,
+  type NotificationConfig,
+} from '@/contexts/NotificationContext';
 
 interface NotificationProviderProps {
   children: ReactNode;
 }
 
 export function NotificationProvider({ children }: Readonly<NotificationProviderProps>) {
-  // Delegamos el manejo de notificaciones a Sonner para evitar duplicación
-  const location = useLocation();
-
-  // Función helper para determinar si mostrar notificación según contexto
-  const shouldShowNotification = useCallback(
-    (_type: string, title: string) => {
-      // Filtros para evitar notificaciones irrelevantes
-      const currentPath = location.pathname;
-
-      // No mostrar notificaciones de login/auth si ya está en página protegida
-      if (
-        (title.toLowerCase().includes('login') || title.toLowerCase().includes('auth')) &&
-        !['/login', '/register', '/forgot-password'].some(path => currentPath.startsWith(path))
-      ) {
-        return false;
-      }
-
-      // No mostrar notificaciones de análisis si no está en páginas relacionadas
-      if (
-        title.toLowerCase().includes('análisis') &&
-        !['/analytics', '/dashboard', '/history'].some(path => currentPath.startsWith(path))
-      ) {
-        return false;
-      }
-
-      return true;
-    },
-    [location.pathname],
-  );
-
+  // Funciones simplificadas para manejar notificaciones con Sonner
   const addNotification = useCallback(
     (notification: Parameters<NotificationContextType['addNotification']>[0]) => {
       const { type, title, message } = notification;
+
       // Mapear directamente a Sonner según el tipo
       switch (type) {
         case 'success':
@@ -66,7 +42,7 @@ export function NotificationProvider({ children }: Readonly<NotificationProvider
 
   const removeNotification = useCallback((_id: string) => {
     // Sonner maneja automáticamente la eliminación de notificaciones
-    // No es necesario hacer nada aquí
+    toast.dismiss(_id);
   }, []);
 
   const clearNotifications = useCallback(() => {
@@ -74,32 +50,66 @@ export function NotificationProvider({ children }: Readonly<NotificationProvider
     toast.dismiss();
   }, []);
 
-  const contextValue = useMemo((): NotificationContextType => {
-    const showSuccess = (_title: string, _message?: string) => {
-      if (shouldShowNotification('success', _title)) {
-        toast.success(_title, { description: _message });
-      }
+  // Funciones helper específicas para cada tipo de notificación
+  const showSuccess = useCallback((title: string, message?: string) => {
+    toast.success(title, { description: message });
+  }, []);
+
+  const showError = useCallback((title: string, message?: string) => {
+    toast.error(title, { description: message });
+  }, []);
+
+  const showWarning = useCallback((title: string, message?: string) => {
+    toast.warning(title, { description: message });
+  }, []);
+
+  const showInfo = useCallback((title: string, message?: string) => {
+    toast.info(title, { description: message });
+  }, []);
+
+  const showNotification = useCallback((type: NotificationType, config: NotificationConfig) => {
+    const options = {
+      description: config.message,
+      duration: config.duration,
+      action: config.action
+        ? {
+            label: config.action.label,
+            onClick: config.action.onClick,
+          }
+        : undefined,
     };
 
-    const showError = (_title: string, _message?: string) => {
-      if (shouldShowNotification('error', _title)) {
-        toast.error(_title, { description: _message });
-      }
-    };
+    switch (type) {
+      case 'success':
+        toast.success(config.title, options);
+        break;
+      case 'error':
+        toast.error(config.title, options);
+        break;
+      case 'warning':
+        toast.warning(config.title, options);
+        break;
+      case 'info':
+        toast.info(config.title, options);
+        break;
+    }
+  }, []);
 
-    const showWarning = (_title: string, _message?: string) => {
-      if (shouldShowNotification('warning', _title)) {
-        toast.warning(_title, { description: _message });
-      }
-    };
+  const hasActiveNotifications = useCallback((): boolean => {
+    // Como usamos Sonner, no tenemos acceso directo a las notificaciones activas
+    // Retornamos false por simplicidad, pero podría implementarse si es necesario
+    return false;
+  }, []);
 
-    const showInfo = (_title: string, _message?: string) => {
-      if (shouldShowNotification('info', _title)) {
-        toast.info(_title, { description: _message });
-      }
-    };
+  const getNotificationCount = useCallback((_type?: NotificationType): number => {
+    // Como usamos Sonner, no podemos contar las notificaciones activas
+    // Retornamos 0 por simplicidad, pero podría implementarse si es necesario
+    return 0;
+  }, []);
 
-    return {
+  // Valor del contexto con funciones memoizadas
+  const contextValue = useMemo(
+    (): NotificationContextType => ({
       notifications: [], // Array vacío ya que Sonner gestiona las notificaciones
       addNotification,
       removeNotification,
@@ -108,8 +118,23 @@ export function NotificationProvider({ children }: Readonly<NotificationProvider
       showError,
       showWarning,
       showInfo,
-    };
-  }, [addNotification, removeNotification, clearNotifications, shouldShowNotification]);
+      showNotification,
+      hasActiveNotifications,
+      getNotificationCount,
+    }),
+    [
+      addNotification,
+      removeNotification,
+      clearNotifications,
+      showSuccess,
+      showError,
+      showWarning,
+      showInfo,
+      showNotification,
+      hasActiveNotifications,
+      getNotificationCount,
+    ],
+  );
 
   return (
     <NotificationContext.Provider value={contextValue}>{children}</NotificationContext.Provider>

@@ -6,4 +6,5 @@ export default {
   trailingComma: 'all', // Facilita el git diff y reordenamientos
   bracketSpacing: true, // Espacios legibles en objetos: { foo: bar }
   arrowParens: 'avoid', // Más conciso en funciones de un solo parámetro
+  endOfLine: 'lf', // Forzar terminaciones de línea Unix
 };

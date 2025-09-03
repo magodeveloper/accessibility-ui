@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import usersService from '@/api/usersService';
+import { usersService } from '@/api/usersService';
 import type { AuthState, LoginResponse } from '@/types/auth.types';
 
 interface AuthStore extends AuthState {

@@ -1,9 +1,9 @@
 import { Navigate, Outlet } from 'react-router-dom';
 
-import { useUsers } from '@/hooks/useUsers';
+import { useAuthStore } from '@/store/authStore';
 
 export const ProtectedRoute = () => {
-  const { isAuthenticated } = useUsers();
+  const { isAuthenticated } = useAuthStore();
 
   return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
 };

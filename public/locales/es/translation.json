@@ -417,5 +417,16 @@
     "description": "Información sobre esta aplicación y su propósito.",
     "details": "Versión: {{version}} - Equipo de desarrollo: {{team}}"
   },
+  "pages": {
+    "notFound": {
+      "title": "Página no encontrada",
+      "description": "La página que buscas no existe o ha sido movida.",
+      "suggestion": "Verifica la URL o navega a una de nuestras páginas principales.",
+      "buttons": {
+        "goHome": "Ir a Inicio",
+        "goBack": "Volver Atrás"
+      }
+    }
+  },
   "appVersion": "1.0.0"
 }

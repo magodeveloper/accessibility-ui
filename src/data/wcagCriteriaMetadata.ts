@@ -1,19 +1,80 @@
 import type { WCAGLevel, WCAGVersion } from '@/types/common.types';
 
+/**
+ * Información detallada de un criterio WCAG
+ */
 export interface WcagCriterionMetadata {
-  id: string; // Ej: '1.1.1'
+  /** Identificador único del criterio (ej: '1.1.1') */
+  id: string;
+  /** Descripción corta del criterio */
   description: string;
-  level: WCAGLevel; // 'A' | 'AA' | 'AAA'
-  versions: WCAGVersion[]; // ['2.0', '2.1', '2.2']
+  /** Nivel de conformidad WCAG */
+  level: WCAGLevel;
+  /** Versiones de WCAG donde aplica el criterio */
+  versions: WCAGVersion[];
+  /** Principio WCAG al que pertenece (1-4) */
+  principle?: 1 | 2 | 3 | 4;
+  /** Pauta dentro del principio */
+  guideline?: string;
+  /** Técnicas de implementación recomendadas */
+  techniques?: string[];
+  /** Casos de fallo comunes */
+  failures?: string[];
+  /** Enlace a documentación oficial */
+  documentationUrl?: string;
+  /** Prioridad de implementación (1-5, siendo 1 la más alta) */
+  implementationPriority?: 1 | 2 | 3 | 4 | 5;
 }
 
+/**
+ * Categorías de criterios WCAG por principio
+ */
+export const WCAG_PRINCIPLES = {
+  1: 'Perceptible',
+  2: 'Operable',
+  3: 'Comprensible',
+  4: 'Robusto',
+} as const;
+
+/**
+ * Metadatos de niveles WCAG con información adicional
+ */
+export const WCAG_LEVELS_INFO = {
+  A: {
+    name: 'Nivel A',
+    description: 'Nivel mínimo de conformidad',
+    priority: 1,
+    color: '#28a745',
+  },
+  AA: {
+    name: 'Nivel AA',
+    description: 'Nivel estándar de conformidad',
+    priority: 2,
+    color: '#ffc107',
+  },
+  AAA: {
+    name: 'Nivel AAA',
+    description: 'Nivel máximo de conformidad',
+    priority: 3,
+    color: '#dc3545',
+  },
+} as const;
+
+/**
+ * Criterios WCAG organizados con metadatos completos
+ * Incluye información para análisis, validación y documentación
+ */
 export const wcagCriteriaMetadata: WcagCriterionMetadata[] = [
-  // Principio 1: Perceptible
+  // Principio 1: Perceptible - La información debe ser presentada de maneras que los usuarios puedan percibir
   {
     id: '1.1.1',
     description: 'Texto alternativo para imágenes',
     level: 'A',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.1 Alternativas de texto',
+    implementationPriority: 1,
+    documentationUrl: 'https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html',
   },
 
   {
@@ -21,30 +82,45 @@ export const wcagCriteriaMetadata: WcagCriterionMetadata[] = [
     description: 'Solo audio y solo video (pregrabado)',
     level: 'A',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.2 Medios tempodependientes',
+    implementationPriority: 2,
   },
   {
     id: '1.2.2',
     description: 'Subtítulos (pregrabados)',
     level: 'A',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.2 Medios tempodependientes',
+    implementationPriority: 1,
   },
   {
     id: '1.2.3',
     description: 'Descripción de audio o alternativa multimedia (pregrabado)',
     level: 'A',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.2 Medios tempodependientes',
+    implementationPriority: 2,
   },
   {
     id: '1.2.4',
     description: 'Subtítulos (en vivo)',
     level: 'AA',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.2 Medios tempodependientes',
+    implementationPriority: 2,
   },
   {
     id: '1.2.5',
     description: 'Descripción de audio (pregrabado)',
     level: 'AA',
     versions: ['2.0', '2.1', '2.2'],
+    principle: 1,
+    guideline: '1.2 Medios tempodependientes',
+    implementationPriority: 3,
   },
   {
     id: '1.2.6',
@@ -294,6 +370,178 @@ export const wcagCriteriaMetadata: WcagCriterionMetadata[] = [
     level: 'A',
     versions: ['2.0', '2.1', '2.2'],
   },
-  { id: '4.1.2', description: 'Nombre, rol, valor', level: 'A', versions: ['2.0', '2.1', '2.2'] },
-  { id: '4.1.3', description: 'Mensajes de estado', level: 'AA', versions: ['2.1', '2.2'] },
+  {
+    id: '4.1.2',
+    description: 'Nombre, rol, valor',
+    level: 'A',
+    versions: ['2.0', '2.1', '2.2'],
+    principle: 4,
+    guideline: '4.1 Compatible',
+    implementationPriority: 1,
+  },
+  {
+    id: '4.1.3',
+    description: 'Mensajes de estado',
+    level: 'AA',
+    versions: ['2.1', '2.2'],
+    principle: 4,
+    guideline: '4.1 Compatible',
+    implementationPriority: 2,
+  },
 ];
+
+/**
+ * Funciones utilitarias para trabajar con criterios WCAG
+ */
+export class WCAGCriteriaUtils {
+  /**
+   * Obtener criterio por ID
+   */
+  static getCriterionById(id: string): WcagCriterionMetadata | undefined {
+    return wcagCriteriaMetadata.find(criterion => criterion.id === id);
+  }
+
+  /**
+   * Filtrar criterios por nivel
+   */
+  static getCriteriaByLevel(level: WCAGLevel): WcagCriterionMetadata[] {
+    return wcagCriteriaMetadata.filter(criterion => criterion.level === level);
+  }
+
+  /**
+   * Filtrar criterios por principio
+   */
+  static getCriteriaByPrinciple(principle: 1 | 2 | 3 | 4): WcagCriterionMetadata[] {
+    return wcagCriteriaMetadata.filter(criterion => criterion.principle === principle);
+  }
+
+  /**
+   * Filtrar criterios por versión WCAG
+   */
+  static getCriteriaByVersion(version: WCAGVersion): WcagCriterionMetadata[] {
+    return wcagCriteriaMetadata.filter(criterion => criterion.versions.includes(version));
+  }
+
+  /**
+   * Obtener criterios por prioridad de implementación
+   */
+  static getCriteriaByPriority(priority: 1 | 2 | 3 | 4 | 5): WcagCriterionMetadata[] {
+    return wcagCriteriaMetadata.filter(criterion => criterion.implementationPriority === priority);
+  }
+
+  /**
+   * Ordenar criterios por prioridad de implementación
+   */
+  static sortByImplementationPriority(criteria: WcagCriterionMetadata[]): WcagCriterionMetadata[] {
+    return [...criteria].sort((a, b) => {
+      const priorityA = a.implementationPriority ?? 5;
+      const priorityB = b.implementationPriority ?? 5;
+      return priorityA - priorityB;
+    });
+  }
+
+  /**
+   * Agrupar criterios por principio
+   */
+  static groupByPrinciple(): Record<number, WcagCriterionMetadata[]> {
+    return wcagCriteriaMetadata.reduce(
+      (groups, criterion) => {
+        const principle = criterion.principle ?? 0;
+        if (!groups[principle]) {
+          groups[principle] = [];
+        }
+        groups[principle].push(criterion);
+        return groups;
+      },
+      {} as Record<number, WcagCriterionMetadata[]>,
+    );
+  }
+
+  /**
+   * Obtener estadísticas de criterios
+   */
+  static getStatistics() {
+    const total = wcagCriteriaMetadata.length;
+    const byLevel = {
+      A: this.getCriteriaByLevel('A').length,
+      AA: this.getCriteriaByLevel('AA').length,
+      AAA: this.getCriteriaByLevel('AAA').length,
+    };
+    const byPrinciple = {
+      1: this.getCriteriaByPrinciple(1).length,
+      2: this.getCriteriaByPrinciple(2).length,
+      3: this.getCriteriaByPrinciple(3).length,
+      4: this.getCriteriaByPrinciple(4).length,
+    };
+    const byVersion = {
+      '2.0': this.getCriteriaByVersion('2.0').length,
+      '2.1': this.getCriteriaByVersion('2.1').length,
+      '2.2': this.getCriteriaByVersion('2.2').length,
+    };
+
+    return {
+      total,
+      byLevel,
+      byPrinciple,
+      byVersion,
+    };
+  }
+
+  /**
+   * Buscar criterios por texto en descripción
+   */
+  static searchCriteria(searchText: string): WcagCriterionMetadata[] {
+    const lowerSearchText = searchText.toLowerCase();
+    return wcagCriteriaMetadata.filter(
+      criterion =>
+        criterion.description.toLowerCase().includes(lowerSearchText) ||
+        criterion.id.includes(searchText) ||
+        criterion.guideline?.toLowerCase().includes(lowerSearchText),
+    );
+  }
+
+  /**
+   * Validar ID de criterio
+   */
+  static isValidCriterionId(id: string): boolean {
+    return /^\d+\.\d+\.\d+$/.test(id) && wcagCriteriaMetadata.some(c => c.id === id);
+  }
+
+  /**
+   * Obtener criterios críticos (nivel A y prioridad alta)
+   */
+  static getCriticalCriteria(): WcagCriterionMetadata[] {
+    return wcagCriteriaMetadata.filter(
+      criterion => criterion.level === 'A' && (criterion.implementationPriority ?? 5) <= 2,
+    );
+  }
+}
+
+/**
+ * Mapa de acceso rápido por ID para mejor rendimiento
+ */
+export const WCAG_CRITERIA_BY_ID = wcagCriteriaMetadata.reduce(
+  (map, criterion) => {
+    map[criterion.id] = criterion;
+    return map;
+  },
+  {} as Record<string, WcagCriterionMetadata>,
+);
+
+/**
+ * Array de IDs ordenados para validaciones rápidas
+ */
+export const WCAG_CRITERIA_IDS = wcagCriteriaMetadata
+  .map(c => c.id)
+  .sort((a, b) => a.localeCompare(b));
+
+/**
+ * Exportación de constantes comunes
+ */
+export const WCAG_CONSTANTS = {
+  TOTAL_CRITERIA: wcagCriteriaMetadata.length,
+  LEVELS: ['A', 'AA', 'AAA'] as const,
+  VERSIONS: ['2.0', '2.1', '2.2'] as const,
+  PRINCIPLES: [1, 2, 3, 4] as const,
+  PRIORITIES: [1, 2, 3, 4, 5] as const,
+} as const;

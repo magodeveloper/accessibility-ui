@@ -414,5 +414,16 @@
     "description": "Information about this application and its purpose.",
     "details": "Version: {{version}} - Development Team: {{team}}"
   },
+  "pages": {
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The page you're looking for doesn't exist or has been moved.",
+      "suggestion": "Check the URL or navigate to one of our main pages.",
+      "buttons": {
+        "goHome": "Go Home",
+        "goBack": "Go Back"
+      }
+    }
+  },
   "appVersion": "1.0.0"
 }

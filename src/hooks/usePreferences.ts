@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import preferencesService from '@/api/preferencesService';
+import { preferencesService } from '@/api/preferencesService';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useUsersStore } from '@/store/usersStore';
 import type {

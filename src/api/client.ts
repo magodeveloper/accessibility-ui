@@ -1,5 +1,4 @@
-import axios, { type AxiosError } from 'axios';
-import type { InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { type AxiosError, type InternalAxiosRequestConfig, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 
 import type { ApiError, ApiResponse } from '@/types/common.types';
@@ -7,6 +6,19 @@ import { SecureStorage } from '@/utils/secureStorage';
 import { InputSanitizer, SecurityValidators } from '@/utils/security';
 
 import API_CONFIG from './config';
+
+// Configuración de retry
+const RETRY_CONFIG = {
+  maxRetries: 3,
+  retryableStatuses: [408, 429, 500, 502, 503, 504],
+  retryDelay: (retryCount: number) => Math.min(1000 * Math.pow(2, retryCount), 10000),
+};
+
+// Interface extendida para incluir retryCount y metadata
+interface RetryableAxiosConfig extends InternalAxiosRequestConfig {
+  retryCount?: number;
+  metadata?: { startTime: number };
+}
 
 // === CONFIGURACIÓN DEL CLIENTE AXIOS ===
 export const apiClient = axios.create({
@@ -28,12 +40,14 @@ apiClient.interceptors.request.use(
       return Promise.reject(new Error('Rate limit exceeded'));
     }
 
-    // Agregar timestamp para debugging
-    console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`, {
-      data: config.data,
-      params: config.params,
-      timestamp: new Date().toISOString(),
-    });
+    // Agregar timestamp para debugging (solo en desarrollo)
+    if (import.meta.env.DEV) {
+      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`, {
+        data: config.data,
+        params: config.params,
+        timestamp: new Date().toISOString(),
+      });
+    }
 
     // Obtener token de almacenamiento seguro
     const token = SecureStorage.getToken();
@@ -53,6 +67,13 @@ apiClient.interceptors.request.use(
     // Agregar header de versión de la aplicación
     config.headers['X-App-Version'] = import.meta.env.VITE_APP_VERSION ?? '1.0.0';
 
+    // Headers adicionales de seguridad
+    config.headers['X-Requested-With'] = 'XMLHttpRequest';
+    config.headers['X-Client-Type'] = 'web-app';
+
+    // Métricas de performance - timestamp de inicio
+    (config as RetryableAxiosConfig).metadata = { startTime: Date.now() };
+
     // Timeout específico para operaciones sensibles
     if (config.url?.includes('/auth/')) {
       config.timeout = 10000; // 10 segundos para auth
@@ -69,15 +90,22 @@ apiClient.interceptors.request.use(
 // === INTERCEPTOR DE RESPONSE ===
 apiClient.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
-    // Log de respuestas exitosas
-    console.log(
-      `✅ API Response: ${response.config.method?.toUpperCase()} ${response.config.url}`,
-      {
-        status: response.status,
-        data: response.data,
-        timestamp: new Date().toISOString(),
-      },
-    );
+    // Calcular tiempo de respuesta para métricas
+    const startTime = (response.config as RetryableAxiosConfig)?.metadata?.startTime;
+    const responseTime = startTime ? Date.now() - startTime : 0;
+
+    // Log de respuestas exitosas (solo en desarrollo)
+    if (import.meta.env.DEV) {
+      console.log(
+        `✅ API Response: ${response.config.method?.toUpperCase()} ${response.config.url} (${responseTime}ms)`,
+        {
+          status: response.status,
+          data: response.data,
+          responseTime,
+          timestamp: new Date().toISOString(),
+        },
+      );
+    }
 
     // Verificar si la respuesta tiene el formato esperado
     if (response.data && typeof response.data === 'object') {
@@ -103,62 +131,92 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error: AxiosError<ApiError>) => {
-    // Log de errores
-    console.error(`❌ API Error: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
-      status: error.response?.status,
-      data: error.response?.data,
-      message: error.message,
-      timestamp: new Date().toISOString(),
-    });
+    // Log de errores (solo en desarrollo para detalles completos)
+    if (import.meta.env.DEV) {
+      console.error(`❌ API Error: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // Determinar si mostrar notificación automática
+    const shouldShowNotification = (status: number, url?: string): boolean => {
+      // Configuración de rutas silenciosas para carga automática
+      const silentRoutes = [
+        { path: '/users', statuses: [404, 403] },
+        { path: '/auth/me', statuses: [401, 403] },
+        { path: '/analysis', statuses: [404] },
+        { path: '/preferences', statuses: [404] },
+        { path: '/sessions', statuses: [404] },
+      ];
+
+      // Verificar si la ruta debe ser silenciosa
+      for (const route of silentRoutes) {
+        if (url?.includes(route.path) && route.statuses.includes(status)) {
+          return false;
+        }
+      }
+
+      return true;
+    };
 
     // Manejar diferentes tipos de errores
     if (error.response) {
       // El servidor respondió con un status de error
       const { status, data } = error.response;
+      const url = error.config?.url;
 
-      switch (status) {
-        case 400:
-          toast.error(data?.message ?? 'Datos inválidos en la petición');
-          break;
-        case 401:
-          toast.error('No autorizado - Por favor inicia sesión nuevamente');
-          // Limpiar almacenamiento seguro
-          SecureStorage.clearToken();
-          // Disparar evento para que el app maneje el logout
-          window.dispatchEvent(new CustomEvent('auth_expired'));
-          break;
-        case 403:
-          toast.error('No tienes permisos para realizar esta acción');
-          break;
-        case 404:
-          toast.error('Recurso no encontrado');
-          break;
-        case 422:
-          // Errores de validación
-          if (data?.details) {
-            Object.values(data.details).forEach(msg => {
-              if (typeof msg === 'string') toast.error(msg);
-            });
-          } else {
-            toast.error(data?.message ?? 'Error de validación');
-          }
-          break;
-        case 429:
-          toast.error('Demasiadas peticiones - Intenta más tarde');
-          break;
-        case 500:
-          toast.error('Error interno del servidor');
-          break;
-        case 502:
-        case 503:
-        case 504:
-          toast.error('Servicio temporalmente no disponible');
-          break;
-        default:
-          toast.error(data?.message || `Error HTTP ${status}`);
+      if (shouldShowNotification(status, url)) {
+        switch (status) {
+          case 400:
+            toast.error(data?.message ?? 'Datos inválidos en la petición');
+            break;
+          case 401:
+            toast.error('No autorizado - Por favor inicia sesión nuevamente');
+            // Limpiar almacenamiento seguro
+            SecureStorage.clearToken();
+            // Disparar evento para que el app maneje el logout
+            window.dispatchEvent(new CustomEvent('auth_expired'));
+            break;
+          case 403:
+            toast.error('No tienes permisos para realizar esta acción');
+            break;
+          case 404:
+            toast.error('Recurso no encontrado');
+            break;
+          case 422:
+            // Errores de validación
+            if (data?.details) {
+              Object.values(data.details).forEach(msg => {
+                if (typeof msg === 'string') toast.error(msg);
+              });
+            } else {
+              toast.error(data?.message ?? 'Error de validación');
+            }
+            break;
+          case 429:
+            toast.error('Demasiadas peticiones - Intenta más tarde');
+            break;
+          case 500:
+            toast.error('Error interno del servidor');
+            break;
+          case 502:
+          case 503:
+          case 504:
+            toast.error('Servicio temporalmente no disponible');
+            break;
+          default:
+            toast.error(data?.message || `Error HTTP ${status}`);
+        }
       }
     } else if (error.request) {
       // La petición fue hecha pero no hubo respuesta
+      // Intentar retry para errores de red
+      if (shouldRetry(error)) {
+        return retryRequest(error);
+      }
       toast.error('No hay respuesta del servidor - Verifica tu conexión');
     } else {
       // Error en la configuración de la petición
@@ -168,6 +226,43 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+// Función helper para determinar si se debe reintentar
+const shouldRetry = (error: AxiosError): boolean => {
+  const status = error.response?.status;
+  const retryCount = (error.config as RetryableAxiosConfig)?.retryCount || 0;
+
+  if (retryCount >= RETRY_CONFIG.maxRetries) {
+    return false;
+  }
+
+  // Retry para timeouts
+  if (!status && error.code === 'ECONNABORTED') {
+    return true;
+  }
+
+  // Retry para status codes específicos
+  return Boolean(status && RETRY_CONFIG.retryableStatuses.includes(status));
+};
+
+// Función helper para reintentar la petición
+const retryRequest = async (error: AxiosError): Promise<AxiosResponse> => {
+  const config = error.config as RetryableAxiosConfig;
+  const retryCount = config?.retryCount || 0;
+
+  config.retryCount = retryCount + 1;
+
+  const delay = RETRY_CONFIG.retryDelay(retryCount);
+
+  if (import.meta.env.DEV) {
+    console.log(
+      `🔄 Retrying request ${config.method?.toUpperCase()} ${config.url} (attempt ${config.retryCount})`,
+    );
+  }
+
+  await new Promise(resolve => setTimeout(resolve, delay));
+  return apiClient(config);
+};
 
 // === UTILIDADES ADICIONALES CON SEGURIDAD MEJORADA ===
 

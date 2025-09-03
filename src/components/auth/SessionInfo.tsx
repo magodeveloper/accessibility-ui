@@ -121,7 +121,7 @@ export function SessionInfo() {
           Renovar Sesión
         </button>
         <button
-          onClick={logout}
+          onClick={() => logout()}
           className="px-4 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors flex items-center gap-2"
         >
           🚪 Cerrar

@@ -1,10 +1,12 @@
 import { Home, Search } from '@mui/icons-material';
 import { Box, Typography, Button, Container } from '@mui/material';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 const NotFoundPage = React.memo(() => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleGoHome = () => {
     navigate('/');
@@ -40,24 +42,24 @@ const NotFoundPage = React.memo(() => {
         />
 
         <Typography id="not-found-title" variant="h3" component="h1" gutterBottom color="primary">
-          Página no encontrada
+          {t('pages.notFound.title')}
         </Typography>
 
         <Typography variant="h6" color="text.secondary" sx={{ mb: 1, maxWidth: 600 }}>
-          La página que buscas no existe o ha sido movida.
+          {t('pages.notFound.description')}
         </Typography>
 
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 600 }}>
-          Verifica la URL o navega a una de nuestras páginas principales.
+          {t('pages.notFound.suggestion')}
         </Typography>
 
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           <Button variant="contained" onClick={handleGoHome} startIcon={<Home />} size="large">
-            Ir a Inicio
+            {t('pages.notFound.buttons.goHome')}
           </Button>
 
           <Button variant="outlined" onClick={handleGoBack} size="large">
-            Volver Atrás
+            {t('pages.notFound.buttons.goBack')}
           </Button>
         </Box>
       </Box>

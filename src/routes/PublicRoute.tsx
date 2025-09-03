@@ -1,10 +1,10 @@
 // src/routes/PublicRoute.tsx
 import { Navigate, Outlet } from 'react-router-dom';
 
-import { useUsers } from '@/hooks/useUsers';
+import { useAuthStore } from '@/store/authStore';
 
 export const PublicRoute = () => {
-  const { isAuthenticated } = useUsers();
+  const { isAuthenticated } = useAuthStore();
 
   // Si ya está autenticado, redirigir al Dashboard
   if (isAuthenticated) {

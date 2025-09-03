@@ -79,13 +79,7 @@ export const preloadRoute = async (routePath: string) => {
 export const analyzeImports = () => {
   if (!import.meta.env.DEV) return;
 
-  const dynamicImports = [
-    'Dashboard',
-    'Analysis',
-    'Settings',
-    'PerformanceMonitor',
-    'RenderOptimizationDisplay',
-  ];
+  const dynamicImports = ['Dashboard', 'Analysis', 'Settings', 'PerformanceMonitor'];
 
   console.group('Dynamic Imports Analysis');
   dynamicImports.forEach(component => {
