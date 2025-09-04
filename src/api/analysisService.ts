@@ -10,7 +10,7 @@ import type {
 import { apiClient } from './client';
 
 export const analysisService = {
-  // CRUD básico
+  // CRUD básico para consultas (llama directamente al microservicio)
   async getAll(): Promise<AnalysisResponse<Analysis[]>> {
     const response = await apiClient.get<Analysis[]>('/api/Analysis');
     return { success: true, data: response.data };
@@ -21,6 +21,58 @@ export const analysisService = {
     return { success: true, data: response.data };
   },
 
+  // Método para crear análisis (llama al middleware que internamente guarda en microservicio)
+  async createAnalysis(data: {
+    inputType: 'html' | 'url';
+    value: string;
+    tool: 'axe-core' | 'equal-access' | 'both';
+    wcagVersion: string;
+    wcagLevel: string;
+    userId: number;
+  }): Promise<AnalysisResponse<Analysis>> {
+    const response = await apiClient.post<Analysis>('/api/analyze', data);
+    return { success: true, data: response.data };
+  },
+
+  // Método directo para análisis rápido sin guardar (solo middleware)
+  async analyzeContent(data: {
+    inputType: 'html' | 'url';
+    value: string;
+    tool: 'axe-core' | 'equal-access' | 'both';
+    wcagVersion: string;
+    wcagLevel: string;
+    userId: number;
+  }): Promise<AnalysisResponse<{ results: unknown; summary: unknown }>> {
+    const response = await apiClient.post<{ results: unknown; summary: unknown }>(
+      '/api/analyze',
+      data,
+    );
+    return { success: true, data: response.data };
+  },
+
+  // 🚨 NUEVO: Método para análisis anónimo sin persistencia
+  async analyzeAnonymous(data: {
+    inputType: 'html' | 'url';
+    value: string;
+    tool: 'axe-core' | 'equal-access' | 'both';
+    wcagVersion: string;
+    wcagLevel: string;
+  }): Promise<
+    AnalysisResponse<{
+      results: unknown;
+      summary: unknown;
+      isAnonymous: true;
+    }>
+  > {
+    const response = await apiClient.post<{
+      results: unknown;
+      summary: unknown;
+      isAnonymous: true;
+    }>('/api/analyze/anonymous', data);
+    return { success: true, data: response.data };
+  },
+
+  // Mantener método create para compatibilidad con formato interno
   async create(data: CreateAnalysisRequest): Promise<AnalysisResponse<Analysis>> {
     const response = await apiClient.post<Analysis>('/api/Analysis', data);
     return { success: true, data: response.data };
@@ -37,7 +89,9 @@ export const analysisService = {
 
   // Operaciones por usuario
   async getByUserId(userId: number): Promise<AnalysisResponse<Analysis[]>> {
-    const response = await apiClient.get<Analysis[]>(`/api/Analysis/user/${userId}`);
+    const response = await apiClient.get<Analysis[]>(`/api/Analysis/by-user`, {
+      params: { userId },
+    });
     return { success: true, data: response.data };
   },
 

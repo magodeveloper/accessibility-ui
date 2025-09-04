@@ -1,8 +1,26 @@
 import type { BaseEntity } from './base.types';
 
 export interface History extends BaseEntity {
-  user_id: number;
-  analysis_id: number;
+  userId: number; // Alineado con backend: UserId
+  analysisId: number; // Alineado con backend: AnalysisId
 }
 
-export interface CreateHistoryDTO extends Omit<History, 'id' | 'created_at' | 'updated_at'> {}
+export interface CreateHistoryRequest {
+  userId: number;
+  analysisId: number;
+}
+
+export interface UpdateHistoryRequest extends Partial<CreateHistoryRequest> {}
+
+export interface HistoryResponse<T = History> {
+  success: boolean;
+  data?: T;
+  message?: string;
+}
+
+export interface HistoryFilter {
+  userId?: number;
+  analysisId?: number;
+  dateFrom?: string;
+  dateTo?: string;
+}
