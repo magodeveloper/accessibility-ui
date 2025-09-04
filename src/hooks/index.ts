@@ -7,3 +7,4 @@ export * from './useErrors';
 export * from './useReports';
 export * from './useHistory';
 export * from './useWcagCriteria';
+export * from './useRouteTranslations';

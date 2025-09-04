@@ -138,9 +138,7 @@ export const validateSessionData = (session: Partial<Session>): string[] => {
 
   if (
     session.ipAddress &&
-    !/^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$|^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$/.test(
-      session.ipAddress,
-    )
+    !/^(?:\d{1,3}\.){3}\d{1,3}$|^([\da-fA-F]{1,4}:){7}[\da-fA-F]{1,4}$/.test(session.ipAddress)
   ) {
     errors.push('Invalid IP address format');
   }

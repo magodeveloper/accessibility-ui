@@ -76,7 +76,14 @@
     "redirectingToDashboard": "Redirigiendo al dashboard",
     "sessionExpired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente.",
     "accessDenied": "Acceso denegado",
-    "authenticationRequired": "Autenticación requerida"
+    "authenticationRequired": "Autenticación requerida",
+    "routes": {
+      "loginRequired": "Debes iniciar sesión para acceder a esta página",
+      "alreadyAuthenticated": "Ya tienes una sesión iniciada",
+      "welcomeBack": "Bienvenido de vuelta, {{name}}",
+      "welcomeBackDefault": "Bienvenido de vuelta, Usuario",
+      "redirectingFrom": "Redirigiendo desde {{path}}"
+    }
   },
 
   "sessionInfo": {

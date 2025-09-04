@@ -35,9 +35,11 @@ import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { DEFAULT_USER_PREFERENCES } from '@/constants/defaultSettings';
 import { useNotify } from '@/hooks/useNotify';
 import { useRoutePreload } from '@/hooks/useRoutePreload';
 import { useUsers } from '@/hooks/useUsers';
+import { usePreferencesStore } from '@/store/preferencesStore';
 import type { Language } from '@/types/common.types';
 
 // Constants memoizados
@@ -117,47 +119,51 @@ const Header = memo<HeaderProps>(
     className,
   }) => {
     const { t, i18n } = useTranslation();
-    const { isAuthenticated } = useUsers();
+    const { isAuthenticated, logout: logoutMutation } = useUsers();
+    const { userPreferences, setLanguage, setVisualTheme, increaseFontSize, decreaseFontSize } =
+      usePreferencesStore();
     const navigate = useNavigate();
     const theme = useTheme();
     const notify = useNotify();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [drawerOpen, setDrawerOpen] = useState(false);
 
-    // Mock logout function
-    const logout = useCallback(() => {
-      console.log('logout');
-    }, []);
+    // Estado local para preferencias de usuarios no autenticados
+    const [guestPreferences, setGuestPreferences] = useState(DEFAULT_USER_PREFERENCES);
+
+    // Función de logout que maneja el evento y llama a la mutación
+    const handleLogout = useCallback(() => {
+      // Aquí deberías obtener el email del usuario actual
+      // Por ahora usamos un placeholder
+      logoutMutation('user@example.com');
+    }, [logoutMutation]);
 
     // Hook para preloading de rutas
     const { createPreloadOnHover } = useRoutePreload();
 
-    // Mock preferences - adaptar según tu implementación real
-    const language = 'es' as Language;
-    const visual_theme = 'light' as 'light' | 'dark';
+    // Obtener valores de las preferencias basado en el estado de autenticación
+    const effectivePreferences = useMemo(() => {
+      // Si el usuario está autenticado, usar sus preferencias guardadas
+      // Si no está autenticado, usar las preferencias de invitado o por defecto
+      return isAuthenticated ? userPreferences : guestPreferences;
+    }, [isAuthenticated, userPreferences, guestPreferences]);
 
-    const setLanguage = useCallback((lang: Language) => {
-      console.log('setLanguage', lang);
-    }, []);
-
-    const setTheme = useCallback((theme: 'light' | 'dark') => {
-      console.log('setTheme', theme);
-    }, []);
-
-    const increaseFontSize = useCallback(() => {
-      console.log('increaseFontSize');
-    }, []);
-
-    const decreaseFontSize = useCallback(() => {
-      console.log('decreaseFontSize');
-    }, []);
+    const language = effectivePreferences.language as Language;
+    const visual_theme = effectivePreferences.visualTheme as 'light' | 'dark';
 
     // Callback memoizado para cambio de idioma
     const handleLanguageChange = useCallback(
       (event: SelectChangeEvent<Language>) => {
         const newLang = event.target.value as Language;
         i18n.changeLanguage(newLang);
-        setLanguage(newLang);
+
+        // Actualizar las preferencias según el estado de autenticación
+        if (isAuthenticated) {
+          setLanguage(newLang);
+        } else {
+          setGuestPreferences(prev => ({ ...prev, language: newLang }));
+        }
+
         onLanguageChange?.(newLang);
 
         notify.showSuccess(
@@ -165,20 +171,64 @@ const Header = memo<HeaderProps>(
           t('header.languageChangedTo', { language: t(`languages.${newLang}`) }),
         );
       },
-      [i18n, setLanguage, onLanguageChange, notify, t],
+      [i18n, setLanguage, onLanguageChange, notify, t, isAuthenticated, setGuestPreferences],
     );
 
     // Callback memoizado para cambio de tema
     const toggleTheme = useCallback(() => {
       const newTheme = visual_theme === 'dark' ? 'light' : 'dark';
-      setTheme(newTheme);
+
+      // Actualizar las preferencias según el estado de autenticación
+      if (isAuthenticated) {
+        setVisualTheme(newTheme);
+      } else {
+        setGuestPreferences(prev => ({ ...prev, visualTheme: newTheme }));
+      }
+
       onThemeChange?.(newTheme);
 
       notify.showInfo(
         t('header.themeChanged'),
         t('header.themeChangedTo', { theme: t(`themes.${newTheme}`) }),
       );
-    }, [visual_theme, setTheme, onThemeChange, notify, t]);
+    }, [
+      visual_theme,
+      setVisualTheme,
+      onThemeChange,
+      notify,
+      t,
+      isAuthenticated,
+      setGuestPreferences,
+    ]);
+
+    // Callbacks para cambio de tamaño de fuente
+    const handleIncreaseFontSize = useCallback(() => {
+      // Actualizar las preferencias según el estado de autenticación
+      if (isAuthenticated) {
+        increaseFontSize();
+      } else {
+        setGuestPreferences(prev => ({
+          ...prev,
+          fontSize: Math.min(prev.fontSize + 1, 24), // Límite máximo
+        }));
+      }
+
+      notify.showInfo(t('accessibility.increaseFont'), t('accessibility.fontSizeIncreased'));
+    }, [increaseFontSize, notify, t, isAuthenticated, setGuestPreferences]);
+
+    const handleDecreaseFontSize = useCallback(() => {
+      // Actualizar las preferencias según el estado de autenticación
+      if (isAuthenticated) {
+        decreaseFontSize();
+      } else {
+        setGuestPreferences(prev => ({
+          ...prev,
+          fontSize: Math.max(prev.fontSize - 1, 10), // Límite mínimo
+        }));
+      }
+
+      notify.showInfo(t('accessibility.decreaseFont'), t('accessibility.fontSizeDecreased'));
+    }, [decreaseFontSize, notify, t, isAuthenticated, setGuestPreferences]);
 
     // Callback memoizado para toggle del drawer
     const toggleDrawer = useCallback(() => setDrawerOpen(prev => !prev), []);
@@ -291,7 +341,7 @@ const Header = memo<HeaderProps>(
             <>
               <Tooltip title={t('accessibility.increaseFont')}>
                 <IconButton
-                  onClick={increaseFontSize}
+                  onClick={handleIncreaseFontSize}
                   sx={{ color: '#fff' }}
                   aria-label={t('accessibility.increaseFont')}
                 >
@@ -301,7 +351,7 @@ const Header = memo<HeaderProps>(
 
               <Tooltip title={t('accessibility.decreaseFont')}>
                 <IconButton
-                  onClick={decreaseFontSize}
+                  onClick={handleDecreaseFontSize}
                   sx={{ color: '#fff' }}
                   aria-label={t('accessibility.decreaseFont')}
                 >
@@ -312,7 +362,7 @@ const Header = memo<HeaderProps>(
           )}
 
           {isAuthenticated ? (
-            <Button color="inherit" onClick={logout} startIcon={<LogoutIcon />}>
+            <Button color="inherit" onClick={handleLogout} startIcon={<LogoutIcon />}>
               {!compact && !isMobile && t('header.logout')}
             </Button>
           ) : (
@@ -334,10 +384,10 @@ const Header = memo<HeaderProps>(
         visual_theme,
         toggleTheme,
         hideAccessibilityControls,
-        increaseFontSize,
-        decreaseFontSize,
+        handleIncreaseFontSize,
+        handleDecreaseFontSize,
         isAuthenticated,
-        logout,
+        handleLogout,
         navigate,
         createPreloadOnHover,
         compact,

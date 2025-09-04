@@ -174,6 +174,24 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
   const structuredDataRef = useRef<HTMLScriptElement[]>([]);
   const preloadLinksRef = useRef<HTMLLinkElement[]>([]);
 
+  // Memoizar opciones para evitar recreaciones innecesarias
+  const stableOptions = useMemo(
+    () => ({
+      enableCache: options.enableCache ?? true,
+      enableAnalytics: options.enableAnalytics ?? false,
+      enableValidation: options.enableValidation ?? true,
+      onError: options.onError,
+      onUpdate: options.onUpdate,
+    }),
+    [
+      options.enableCache,
+      options.enableAnalytics,
+      options.enableValidation,
+      options.onError,
+      options.onUpdate,
+    ],
+  );
+
   // Configuración combinada memoizada
   const mergedConfig = useMemo(() => {
     const base = { ...DEFAULT_SEO, ...config };
@@ -234,12 +252,12 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
         setState(prev => ({ ...prev, isLoading: true, error: null }));
 
         // Validar configuración si está habilitado
-        if (options.enableValidation) {
+        if (stableOptions.enableValidation) {
           const validationErrors = validateConfig(cfg);
           if (validationErrors.length > 0) {
             const errorMessage = `Errores de validación: ${validationErrors.join(', ')}`;
             setState(prev => ({ ...prev, error: errorMessage, isLoading: false }));
-            options.onError?.(new Error(errorMessage));
+            stableOptions.onError?.(new Error(errorMessage));
             return;
           }
         }
@@ -410,12 +428,12 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
         }
 
         // Cache si está habilitado
-        if (options.enableCache && cfg.cache) {
+        if (stableOptions.enableCache && cfg.cache) {
           metaTagsCache.set(location.pathname, cfg);
         }
 
         // Analytics si está habilitado
-        if (options.enableAnalytics && typeof window !== 'undefined') {
+        if (stableOptions.enableAnalytics && typeof window !== 'undefined') {
           // Simular envío de eventos de analytics
           console.log('Meta tags applied:', {
             path: location.pathname,
@@ -431,15 +449,15 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
           lastUpdate: Date.now(),
         }));
 
-        options.onUpdate?.(cfg);
+        stableOptions.onUpdate?.(cfg);
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Error aplicando meta tags';
         setState(prev => ({ ...prev, error: errorMessage, isLoading: false }));
-        options.onError?.(error instanceof Error ? error : new Error(errorMessage));
+        stableOptions.onError?.(error instanceof Error ? error : new Error(errorMessage));
         toast.error(`Error en meta tags: ${errorMessage}`);
       }
     },
-    [location.pathname, options, validateConfig, getTagIdentifier],
+    [location.pathname, stableOptions, validateConfig, getTagIdentifier],
   );
 
   // Limpiar meta tags
@@ -498,14 +516,14 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
       }));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Error limpiando meta tags';
-      options.onError?.(error instanceof Error ? error : new Error(errorMessage));
+      stableOptions.onError?.(error instanceof Error ? error : new Error(errorMessage));
     }
-  }, [options]);
+  }, [stableOptions]);
 
   // Efecto principal
   useEffect(() => {
     // Verificar cache si está habilitado
-    if (options.enableCache && metaTagsCache.has(location.pathname)) {
+    if (stableOptions.enableCache && metaTagsCache.has(location.pathname)) {
       const cachedConfig = metaTagsCache.get(location.pathname);
       if (cachedConfig && JSON.stringify(cachedConfig) === JSON.stringify(mergedConfig)) {
         return; // Usar configuración cacheada
@@ -520,7 +538,7 @@ export function useMetaTags(config: SEOConfig, options: MetaTagsOptions = {}) {
         clearMetaTags();
       }
     };
-  }, [mergedConfig, location.pathname, applyMetaTags, clearMetaTags, options.enableCache]);
+  }, [mergedConfig, location.pathname, applyMetaTags, clearMetaTags, stableOptions.enableCache]);
 
   // Cleanup al desmontar
   useEffect(() => {
