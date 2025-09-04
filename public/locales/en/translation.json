@@ -2,8 +2,117 @@
   "appName": "AccessibilityApp",
   "devTeam": "AccessibilityApp Team",
 
+  "common": {
+    "loading": "Loading...",
+    "loadingWithDots": "Loading data...",
+    "processing": "Processing...",
+    "analyzing": "Analyzing...",
+    "generating": "Generating...",
+    "saving": "Saving...",
+    "uploading": "Uploading...",
+    "downloading": "Downloading...",
+    "validating": "Validating...",
+    "connecting": "Connecting...",
+    "wait": "Please wait...",
+    "almostReady": "Almost ready...",
+    "finalizing": "Finalizing...",
+    "close": "Close",
+    "timeRemaining": "Time remaining"
+  },
+
+  "error": {
+    "componentError": "Error loading component",
+    "unexpectedError": "An unexpected error has occurred. We recommend returning to the main page.",
+    "somethingWrong": "Oops! Something went wrong",
+    "goHome": "Go to Home",
+    "retry": "Retry"
+  },
+
+  "errorBoundary": {
+    "title": "Oops! Something went wrong",
+    "message": "An unexpected error has occurred. You can try reloading the page or try again.",
+    "errorLabel": "Error",
+    "retry": "Retry",
+    "retryLabel": "Retry the operation",
+    "reload": "Reload Page",
+    "reloadLabel": "Reload the entire page",
+    "debugInfo": "Debug Information",
+    "stackTrace": "Error stack trace"
+  },
+
+  "lazyWrapper": {
+    "defaultLoading": "Loading page...",
+    "loadingComponent": "Loading component...",
+    "loadingModule": "Loading module...",
+    "loadingFeature": "Loading feature..."
+  },
+
+  "test": {
+    "authStoreTitle": "Auth Store Test",
+    "status": "Status",
+    "authenticated": "Authenticated",
+    "notAuthenticated": "Not Authenticated",
+    "userInfo": "User Information",
+    "userDataLabel": "User data in JSON format",
+    "testLogin": "Test Login",
+    "testLoginLabel": "Perform test login",
+    "testLogout": "Test Logout",
+    "testLogoutLabel": "Perform test logout",
+    "devInfo": "Development component - Only visible in DEV"
+  },
+
+  "layout": {
+    "mainContent": "Main content",
+    "skipToContent": "Skip to main content",
+    "navigation": "Main navigation"
+  },
+
   "session": {
     "expired": "Your session has expired. Please log in again."
+  },
+
+  "auth": {
+    "redirectingToLogin": "Redirecting to login",
+    "redirectingToDashboard": "Redirecting to dashboard",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "accessDenied": "Access denied",
+    "authenticationRequired": "Authentication required"
+  },
+
+  "sessionInfo": {
+    "title": "Session Information",
+    "user": "User",
+    "email": "Email",
+    "role": "Role",
+    "timeLeft": "Time left",
+    "expiringSoon": "Your session will expire soon",
+    "preferences": "Preferences",
+    "wcag": "WCAG",
+    "language": "Language",
+    "theme": "Theme",
+    "format": "Format",
+    "refresh": "Refresh Session",
+    "refreshing": "Refreshing...",
+    "close": "Close",
+    "logout": "Log out"
+  },
+
+  "errorTest": {
+    "title": "Error Boundary Tests",
+    "description": "These buttons are for testing the error handling system. The Error Boundary should catch errors and display a fallback UI.",
+    "warning": "Use only in development environment. Errors are intentional for testing.",
+    "syncError": "Error Boundary test error - This is intentional to demonstrate error handling",
+    "asyncError": "Asynchronous test error",
+    "networkError": "Simulated network error - Connection timeout",
+    "syncButton": "Component Error",
+    "asyncButton": "Async Error",
+    "networkButton": "Network Error",
+    "processing": "Processing...",
+    "syncButtonLabel": "Throw component error for testing",
+    "asyncButtonLabel": "Throw async error for testing",
+    "networkButtonLabel": "Simulate network error for testing",
+    "instructions": "The first button will throw an error that will be caught by the Error Boundary. The others simulate errors that will appear in the console.",
+    "version": "Development version - For testing only"
   },
 
   "sessionsService": {
@@ -93,11 +202,13 @@
   },
 
   "footer": {
-    "github": "GitHub Repository",
-    "linkedin": "LinkedIn Profile",
-    "githubAria": "Open GitHub repository (opens in new tab)",
-    "linkedinAria": "Open LinkedIn profile (opens in new tab)",
-    "opensNewTab": "(opens in new tab)"
+    "github": "View on GitHub",
+    "linkedin": "View on LinkedIn",
+    "githubAria": "Visit GitHub repository",
+    "linkedinAria": "Visit LinkedIn profile",
+    "opensNewTab": "opens in new tab",
+    "copyrightLabel": "Copyright information",
+    "socialLinks": "Social media links"
   },
 
  "header": {
@@ -311,7 +422,40 @@
 
   "codeViewer": {
     "default_title": "Code snippet",
-    "empty": "No code to display."
+    "empty": "No code to display.",
+    "copy": "Copy code",
+    "copied": "Code copied!",
+    "expand": "Expand to full screen",
+    "collapse": "Exit full screen",
+    "selectLanguage": "Select language",
+    "autoDetected": "Auto-detected",
+    "showLines": "Show line numbers",
+    "hideLines": "Hide line numbers",
+    "language": {
+      "javascript": "JavaScript",
+      "typescript": "TypeScript", 
+      "python": "Python",
+      "java": "Java",
+      "csharp": "C#",
+      "cpp": "C++",
+      "c": "C",
+      "php": "PHP",
+      "ruby": "Ruby",
+      "go": "Go",
+      "rust": "Rust",
+      "swift": "Swift",
+      "kotlin": "Kotlin",
+      "html": "HTML",
+      "css": "CSS",
+      "scss": "SCSS",
+      "json": "JSON",
+      "xml": "XML",
+      "yaml": "YAML",
+      "markdown": "Markdown",
+      "sql": "SQL",
+      "bash": "Bash",
+      "powershell": "PowerShell"
+    }
   },
 
   "export": {

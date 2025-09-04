@@ -1,51 +1,77 @@
-import { useEffect } from 'react';
+import { useEffect, memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
 import { StructuredDataUtils } from './structuredDataUtils';
 
 /**
- * Componente global que gestiona structured data y meta tags base de la aplicación
+ * Componente global optimizado que gestiona structured data y meta tags base de la aplicación
  */
-export function GlobalSEOProvider() {
+const GlobalSEOProvider = memo(() => {
   const location = useLocation();
   const { t } = useTranslation();
 
-  useEffect(() => {
-    // Structured data de la organización (siempre presente)
-    const organizationData = StructuredDataUtils.organization(
-      t('appName'),
-      window.location.origin,
-      '/images/logo.png',
-    );
+  // Función memoizada para crear/actualizar structured data
+  const updateStructuredData = useCallback((id: string, data: object) => {
+    // Remover elemento existente si existe
+    const existing = document.getElementById(id);
+    if (existing) {
+      existing.remove();
+    }
 
-    // Structured data de la aplicación web
-    const webAppData = StructuredDataUtils.webApplication(
-      t('appName'),
-      t('app.description'),
-      window.location.origin,
-      'Web',
-    );
+    // Crear nuevo elemento
+    const script = document.createElement('script');
+    script.id = id;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(data);
+    document.head.appendChild(script);
+  }, []);
 
-    // Breadcrumbs automáticos basados en la ruta
-    const generateBreadcrumbs = () => {
-      const pathSegments = location.pathname.split('/').filter(Boolean);
-      const breadcrumbs = [{ name: t('home.title'), url: window.location.origin }];
+  // Función memoizada para generar breadcrumbs
+  const generateBreadcrumbs = useCallback(() => {
+    const pathSegments = location.pathname.split('/').filter(Boolean);
+    const breadcrumbs = [{ name: t('home.title', 'Inicio'), url: window.location.origin }];
 
-      let currentPath = '';
-      pathSegments.forEach(segment => {
-        currentPath += `/${segment}`;
-        breadcrumbs.push({
-          name: t(`${segment}.title`, { defaultValue: segment }),
-          url: `${window.location.origin}${currentPath}`,
-        });
+    let currentPath = '';
+    pathSegments.forEach(segment => {
+      currentPath += `/${segment}`;
+      breadcrumbs.push({
+        name: t(`${segment}.title`, { defaultValue: segment }),
+        url: `${window.location.origin}${currentPath}`,
       });
+    });
 
-      return breadcrumbs;
-    };
+    return breadcrumbs;
+  }, [location.pathname, t]);
 
-    const breadcrumbsData = StructuredDataUtils.breadcrumbs(generateBreadcrumbs());
+  // Structured data memoizados
+  const organizationData = useMemo(
+    () =>
+      StructuredDataUtils.organization(
+        t('appName', 'Accessibility App'),
+        window.location.origin,
+        '/images/logo.png',
+      ),
+    [t],
+  );
 
+  const webAppData = useMemo(
+    () =>
+      StructuredDataUtils.webApplication(
+        t('appName', 'Accessibility App'),
+        t('app.description', 'Aplicación de análisis de accesibilidad web'),
+        window.location.origin,
+        'Web',
+      ),
+    [t],
+  );
+
+  const breadcrumbsData = useMemo(
+    () => StructuredDataUtils.breadcrumbs(generateBreadcrumbs()),
+    [generateBreadcrumbs],
+  );
+
+  useEffect(() => {
     // Aplicar structured data
     const structuredDataElements = [
       { id: 'organization-ld', data: organizationData },
@@ -54,18 +80,7 @@ export function GlobalSEOProvider() {
     ];
 
     structuredDataElements.forEach(({ id, data }) => {
-      // Remover elemento existente si existe
-      const existing = document.getElementById(id);
-      if (existing) {
-        existing.remove();
-      }
-
-      // Crear nuevo elemento
-      const script = document.createElement('script');
-      script.id = id;
-      script.type = 'application/ld+json';
-      script.textContent = JSON.stringify(data);
-      document.head.appendChild(script);
+      updateStructuredData(id, data);
     });
 
     // Cleanup function
@@ -77,7 +92,11 @@ export function GlobalSEOProvider() {
         }
       });
     };
-  }, [location.pathname, t]);
+  }, [organizationData, webAppData, breadcrumbsData, updateStructuredData]);
 
   return null;
-}
+});
+
+GlobalSEOProvider.displayName = 'GlobalSEOProvider';
+
+export { GlobalSEOProvider };

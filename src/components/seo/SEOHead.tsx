@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, memo, useCallback } from 'react';
 import type { ReactNode } from 'react';
 
 import type { SEOConfig } from '@/hooks/useMetaTags';
@@ -9,10 +9,42 @@ interface SEOHeadProps {
 }
 
 /**
- * Componente para gestionar meta tags de forma declarativa
- * Alternativa al hook useMetaTags para uso en JSX
+ * Componente optimizado para gestionar meta tags de forma declarativa
+ * Alternativa memoizada al hook useMetaTags para uso en JSX
  */
-export function SEOHead({ config, children }: Readonly<SEOHeadProps>) {
+const SEOHead = memo<SEOHeadProps>(({ config, children }) => {
+  // Función memoizada para crear/actualizar meta tags
+  const updateMetaTag = useCallback(
+    (selector: string, attributes: Record<string, string>, content: string) => {
+      let metaElement = document.querySelector(selector) as HTMLMetaElement;
+      if (!metaElement) {
+        metaElement = document.createElement('meta');
+        Object.entries(attributes).forEach(([key, value]) => {
+          metaElement.setAttribute(key, value);
+        });
+        document.head.appendChild(metaElement);
+      }
+      metaElement.content = content;
+    },
+    [],
+  );
+
+  // Función memoizada para crear/actualizar link tags
+  const updateLinkTag = useCallback(
+    (selector: string, attributes: Record<string, string>, href: string) => {
+      let linkElement = document.querySelector(selector) as HTMLLinkElement;
+      if (!linkElement) {
+        linkElement = document.createElement('link');
+        Object.entries(attributes).forEach(([key, value]) => {
+          linkElement.setAttribute(key, value);
+        });
+        document.head.appendChild(linkElement);
+      }
+      linkElement.href = href;
+    },
+    [],
+  );
+
   useEffect(() => {
     // Establecer título
     if (config.title) {
@@ -21,24 +53,12 @@ export function SEOHead({ config, children }: Readonly<SEOHeadProps>) {
 
     // Establecer meta description
     if (config.description) {
-      let metaDesc = document.querySelector('meta[name="description"]') as HTMLMetaElement;
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.name = 'description';
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.content = config.description;
+      updateMetaTag('meta[name="description"]', { name: 'description' }, config.description);
     }
 
     // Establecer keywords
     if (config.keywords && config.keywords.length > 0) {
-      let metaKeywords = document.querySelector('meta[name="keywords"]') as HTMLMetaElement;
-      if (!metaKeywords) {
-        metaKeywords = document.createElement('meta');
-        metaKeywords.name = 'keywords';
-        document.head.appendChild(metaKeywords);
-      }
-      metaKeywords.content = config.keywords.join(', ');
+      updateMetaTag('meta[name="keywords"]', { name: 'keywords' }, config.keywords.join(', '));
     }
 
     // Establecer Open Graph tags
@@ -48,17 +68,12 @@ export function SEOHead({ config, children }: Readonly<SEOHeadProps>) {
       { property: 'og:image', content: config.ogImage },
       { property: 'og:url', content: config.ogUrl },
       { property: 'og:type', content: config.ogType ?? 'website' },
+      { property: 'og:locale', content: config.ogLocale ?? 'es_ES' },
     ];
 
     ogTags.forEach(({ property, content }) => {
       if (content) {
-        let ogMeta = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement;
-        if (!ogMeta) {
-          ogMeta = document.createElement('meta');
-          ogMeta.setAttribute('property', property);
-          document.head.appendChild(ogMeta);
-        }
-        ogMeta.content = content;
+        updateMetaTag(`meta[property="${property}"]`, { property }, content);
       }
     });
 
@@ -68,43 +83,44 @@ export function SEOHead({ config, children }: Readonly<SEOHeadProps>) {
       { name: 'twitter:title', content: config.twitterTitle ?? config.title },
       { name: 'twitter:description', content: config.twitterDescription ?? config.description },
       { name: 'twitter:image', content: config.twitterImage },
+      { name: 'twitter:creator', content: config.twitterCreator },
+      { name: 'twitter:site', content: config.twitterSite },
     ];
 
     twitterTags.forEach(({ name, content }) => {
       if (content) {
-        let twitterMeta = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement;
-        if (!twitterMeta) {
-          twitterMeta = document.createElement('meta');
-          twitterMeta.name = name;
-          document.head.appendChild(twitterMeta);
-        }
-        twitterMeta.content = content;
+        updateMetaTag(`meta[name="${name}"]`, { name }, content);
       }
     });
 
     // Establecer canonical URL
     if (config.canonical) {
-      let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
-      if (!canonical) {
-        canonical = document.createElement('link');
-        canonical.rel = 'canonical';
-        document.head.appendChild(canonical);
-      }
-      canonical.href = config.canonical;
+      updateLinkTag('link[rel="canonical"]', { rel: 'canonical' }, config.canonical);
     }
-  }, [config]);
+
+    // Establecer meta tags adicionales para SEO
+    if (config.robots) {
+      updateMetaTag('meta[name="robots"]', { name: 'robots' }, config.robots);
+    }
+
+    if (config.viewport) {
+      updateMetaTag('meta[name="viewport"]', { name: 'viewport' }, config.viewport);
+    }
+  }, [config, updateMetaTag, updateLinkTag]);
 
   return <>{children}</>;
-}
+});
+
+SEOHead.displayName = 'SEOHead';
 
 /**
- * Componente para meta tags específicos de JSON-LD (structured data)
+ * Componente optimizado para meta tags específicos de JSON-LD (structured data)
  */
 interface StructuredDataProps {
   data: Record<string, unknown>;
 }
 
-export function StructuredData({ data }: Readonly<StructuredDataProps>) {
+const StructuredData = memo<StructuredDataProps>(({ data }) => {
   useEffect(() => {
     const script = document.createElement('script');
     script.type = 'application/ld+json';
@@ -112,9 +128,15 @@ export function StructuredData({ data }: Readonly<StructuredDataProps>) {
     document.head.appendChild(script);
 
     return () => {
-      document.head.removeChild(script);
+      if (document.head.contains(script)) {
+        document.head.removeChild(script);
+      }
     };
   }, [data]);
 
   return null;
-}
+});
+
+StructuredData.displayName = 'StructuredData';
+
+export { SEOHead, StructuredData };

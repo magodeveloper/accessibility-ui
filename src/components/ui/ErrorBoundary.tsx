@@ -1,12 +1,23 @@
 import { ErrorOutline, Refresh } from '@mui/icons-material';
 import { Box, Typography, Button, Paper, Alert } from '@mui/material';
 import React, { Component, type ReactNode } from 'react';
+import { withTranslation } from 'react-i18next';
+import type { WithTranslation } from 'react-i18next';
 
-interface Props {
+interface Props extends WithTranslation {
   children: ReactNode;
   fallback?: ReactNode;
-
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  /** Mostrar información de debug incluso en producción */
+  showDebugInfo?: boolean;
+  /** Título personalizado para el error */
+  errorTitle?: string;
+  /** Mensaje personalizado para el error */
+  errorMessage?: string;
+  /** Clave de traducción para el título */
+  titleKey?: string;
+  /** Clave de traducción para el mensaje */
+  messageKey?: string;
 }
 
 interface State {
@@ -57,14 +68,61 @@ class ErrorBoundary extends Component<Props, State> {
     });
   };
 
+  /**
+   * Resuelve el título del error con traducción
+   */
+  private readonly getErrorTitle = (): string => {
+    const { t, titleKey, errorTitle } = this.props;
+
+    if (titleKey) {
+      return t(titleKey);
+    }
+
+    if (errorTitle) {
+      return errorTitle;
+    }
+
+    return t('errorBoundary.title', '¡Ups! Algo salió mal');
+  };
+
+  /**
+   * Resuelve el mensaje del error con traducción
+   */
+  private readonly getErrorMessage = (): string => {
+    const { t, messageKey, errorMessage } = this.props;
+
+    if (messageKey) {
+      return t(messageKey);
+    }
+
+    if (errorMessage) {
+      return errorMessage;
+    }
+
+    return t(
+      'errorBoundary.message',
+      'Ha ocurrido un error inesperado. Puedes intentar recargar la página o volver a intentarlo.',
+    );
+  };
+
+  /**
+   * Determina si mostrar información de debug
+   */
+  private readonly shouldShowDebugInfo = (): boolean => {
+    const { showDebugInfo } = this.props;
+    return import.meta.env.DEV || showDebugInfo === true;
+  };
+
   render() {
+    const { t } = this.props;
+
     if (this.state.hasError) {
       // Si hay un fallback personalizado, usarlo
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
-      // UI de error por defecto
+      // UI de error por defecto optimizada
       return (
         <Box
           sx={{
@@ -97,17 +155,17 @@ class ErrorBoundary extends Component<Props, State> {
             />
 
             <Typography variant="h5" component="h2" gutterBottom>
-              ¡Ups! Algo salió mal
+              {this.getErrorTitle()}
             </Typography>
 
             <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-              Ha ocurrido un error inesperado. Puedes intentar recargar la página o volver a
-              intentarlo.
+              {this.getErrorMessage()}
             </Typography>
 
             <Alert severity="error" sx={{ mb: 3, textAlign: 'left' }}>
               <Typography variant="body2">
-                <strong>Error:</strong> {this.state.error?.message}
+                <strong>{t('errorBoundary.errorLabel', 'Error')}:</strong>{' '}
+                {this.state.error?.message}
               </Typography>
             </Alert>
 
@@ -118,20 +176,26 @@ class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleRetry}
                 startIcon={<Refresh />}
                 sx={{ minWidth: 120 }}
+                aria-label={t('errorBoundary.retryLabel', 'Reintentar la operación')}
               >
-                Reintentar
+                {t('errorBoundary.retry', 'Reintentar')}
               </Button>
 
-              <Button variant="outlined" onClick={this.handleReload} sx={{ minWidth: 120 }}>
-                Recargar Página
+              <Button
+                variant="outlined"
+                onClick={this.handleReload}
+                sx={{ minWidth: 120 }}
+                aria-label={t('errorBoundary.reloadLabel', 'Recargar la página completa')}
+              >
+                {t('errorBoundary.reload', 'Recargar Página')}
               </Button>
             </Box>
 
-            {/* Información de debug en desarrollo */}
-            {import.meta.env.DEV && this.state.errorInfo && (
+            {/* Información de debug optimizada */}
+            {this.shouldShowDebugInfo() && this.state.errorInfo && (
               <Box sx={{ mt: 3, textAlign: 'left' }}>
                 <Typography variant="h6" gutterBottom>
-                  Información de Debug:
+                  {t('errorBoundary.debugInfo', 'Información de Debug')}:
                 </Typography>
                 <Paper
                   variant="outlined"
@@ -151,6 +215,7 @@ class ErrorBoundary extends Component<Props, State> {
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
                     }}
+                    aria-label={t('errorBoundary.stackTrace', 'Traza del error')}
                   >
                     {this.state.error?.stack}
                     {'\n\n'}
@@ -168,4 +233,11 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default ErrorBoundary;
+// Componente envuelto con traducción
+const ErrorBoundaryWithTranslation = withTranslation()(ErrorBoundary);
+
+// Exportar por defecto el componente con traducción
+export default ErrorBoundaryWithTranslation;
+
+// También exportar la clase base para casos especiales
+export { ErrorBoundary as ErrorBoundaryBase };

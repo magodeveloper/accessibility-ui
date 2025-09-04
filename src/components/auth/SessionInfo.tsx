@@ -1,132 +1,279 @@
-import { useEffect, useState } from 'react';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import WarningIcon from '@mui/icons-material/Warning';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import CardContent from '@mui/material/CardContent';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
+import Typography from '@mui/material/Typography';
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/hooks/useAuth';
 
-export function SessionInfo() {
-  const {
-    isAuthenticated,
-    user,
-    preferences,
-    isSessionExpiringSoon,
-    getTimeUntilExpirationFormatted,
-    refreshSession,
-    logout,
-  } = useAuth();
-
-  const [timeLeft, setTimeLeft] = useState<string>('');
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const updateTimeLeft = () => {
-      setTimeLeft(getTimeUntilExpirationFormatted());
-    };
-
-    // Actualizar inmediatamente
-    updateTimeLeft();
-
-    // Actualizar cada minuto
-    const interval = setInterval(updateTimeLeft, 60000);
-
-    return () => clearInterval(interval);
-  }, [isAuthenticated, getTimeUntilExpirationFormatted]);
-
-  if (!isAuthenticated || !user) {
-    return null;
-  }
-
-  const handleRefreshSession = async () => {
-    try {
-      await refreshSession();
-    } catch (error) {
-      console.error('Error refreshing session:', error);
-    }
-  };
-
-  return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 max-w-md w-full">
-      {/* Header */}
-      <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-        👤 Información de Sesión
-      </h3>
-
-      {/* Información del usuario */}
-      <div className="space-y-2 mb-4">
-        <p className="text-sm">
-          <span className="font-medium">Usuario:</span> {user.name} {user.lastname}
-        </p>
-        <p className="text-sm">
-          <span className="font-medium">Email:</span> {user.email}
-        </p>
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Rol:</span>
-          <span
-            className={`px-2 py-1 text-xs rounded-full ${
-              user.role === 'admin' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
-            }`}
-          >
-            {user.role}
-          </span>
-        </div>
-      </div>
-
-      {/* Información de la sesión */}
-      <div className="space-y-2 border-t pt-4 mb-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">⏰ Tiempo restante:</span>
-          <span
-            className={`px-2 py-1 text-xs rounded font-mono ${
-              isSessionExpiringSoon() ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-            }`}
-          >
-            {timeLeft}
-          </span>
-        </div>
-
-        {isSessionExpiringSoon() && (
-          <div className="flex items-center gap-2 p-2 bg-yellow-50 border border-yellow-200 rounded-md">
-            <span className="text-sm text-yellow-800">⚠️ Tu sesión expirará pronto</span>
-          </div>
-        )}
-      </div>
-
-      {/* Preferencias del usuario */}
-      {preferences && (
-        <div className="space-y-2 border-t pt-4 mb-4">
-          <p className="text-sm font-medium">Preferencias:</p>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <span className="font-medium">WCAG:</span> {preferences.wcagVersion}{' '}
-              {preferences.wcagLevel}
-            </div>
-            <div>
-              <span className="font-medium">Idioma:</span> {preferences.language.toUpperCase()}
-            </div>
-            <div>
-              <span className="font-medium">Tema:</span> {preferences.visualTheme}
-            </div>
-            <div>
-              <span className="font-medium">Formato:</span> {preferences.reportFormat}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Acciones */}
-      <div className="flex gap-2 pt-4">
-        <button
-          onClick={handleRefreshSession}
-          className="flex-1 px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-        >
-          Renovar Sesión
-        </button>
-        <button
-          onClick={() => logout()}
-          className="px-4 py-2 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors flex items-center gap-2"
-        >
-          🚪 Cerrar
-        </button>
-      </div>
-    </div>
-  );
+interface SessionInfoProps {
+  /**
+   * Mostrar en modo compacto
+   * @default false
+   */
+  compact?: boolean;
+  /**
+   * Ocultar acciones (renovar/logout)
+   * @default false
+   */
+  hideActions?: boolean;
+  /**
+   * Ocultar información de preferencias
+   * @default false
+   */
+  hidePreferences?: boolean;
+  /**
+   * Callback ejecutado al renovar sesión exitosamente
+   */
+  onSessionRefreshed?: () => void;
+  /**
+   * Callback ejecutado al cerrar sesión
+   */
+  onLogout?: () => void;
+  /**
+   * Intervalo de actualización en milisegundos
+   * @default 60000 (1 minuto)
+   */
+  updateInterval?: number;
+  /**
+   * Clase CSS personalizada
+   */
+  className?: string;
+  /**
+   * Contenido adicional a mostrar
+   */
+  children?: ReactNode;
 }
+
+/**
+ * Componente optimizado para mostrar información detallada de la sesión del usuario
+ * Incluye datos del usuario, estado de sesión, preferencias y acciones disponibles
+ */
+const SessionInfo = memo<SessionInfoProps>(
+  ({
+    compact = false,
+    hideActions = false,
+    hidePreferences = false,
+    onSessionRefreshed,
+    onLogout,
+    updateInterval = 60000,
+    className,
+    children,
+  }) => {
+    const {
+      isAuthenticated,
+      user,
+      preferences,
+      isSessionExpiringSoon,
+      getTimeUntilExpirationFormatted,
+      refreshSession,
+      logout,
+    } = useAuth();
+
+    const { t } = useTranslation();
+    const [timeLeft, setTimeLeft] = useState<string>('');
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    // Callback memoizado para actualizar tiempo restante
+    const updateTimeLeft = useCallback(() => {
+      if (isAuthenticated && getTimeUntilExpirationFormatted) {
+        setTimeLeft(getTimeUntilExpirationFormatted());
+      }
+    }, [isAuthenticated, getTimeUntilExpirationFormatted]);
+
+    // Effect para actualizar tiempo restante
+    useEffect(() => {
+      if (!isAuthenticated) {
+        setTimeLeft('');
+        return;
+      }
+
+      // Actualizar inmediatamente
+      updateTimeLeft();
+
+      // Configurar intervalo de actualización
+      const interval = setInterval(updateTimeLeft, updateInterval);
+
+      return () => clearInterval(interval);
+    }, [isAuthenticated, updateTimeLeft, updateInterval]);
+
+    // Callback memoizado para renovar sesión
+    const handleRefreshSession = useCallback(async () => {
+      if (isRefreshing) return;
+
+      setIsRefreshing(true);
+      try {
+        await refreshSession();
+        onSessionRefreshed?.();
+      } catch (error) {
+        console.error('Error refreshing session:', error);
+      } finally {
+        setIsRefreshing(false);
+      }
+    }, [isRefreshing, refreshSession, onSessionRefreshed]);
+
+    // Callback memoizado para logout
+    const handleLogout = useCallback(() => {
+      logout();
+      onLogout?.();
+    }, [logout, onLogout]);
+
+    // Estado memoizado de expiración de sesión
+    const isExpiringSoon = useMemo(() => {
+      return isAuthenticated && isSessionExpiringSoon?.();
+    }, [isAuthenticated, isSessionExpiringSoon]);
+
+    // Estilo memoizado del chip de rol
+    const roleChipColor = useMemo(() => {
+      if (!user?.role) return 'default';
+      return user.role === 'admin' ? 'primary' : 'default';
+    }, [user?.role]);
+
+    // Estilo memoizado del chip de tiempo
+    const timeChipColor = useMemo(() => {
+      return isExpiringSoon ? 'error' : 'success';
+    }, [isExpiringSoon]);
+
+    // Si no está autenticado o no hay usuario, no renderizar
+    if (!isAuthenticated || !user) {
+      return null;
+    }
+
+    return (
+      <Card className={className} sx={{ maxWidth: compact ? 300 : 400, width: '100%' }}>
+        <CardContent>
+          {/* Header */}
+          <Box display="flex" alignItems="center" gap={1} mb={2}>
+            <AccountCircleIcon color="primary" />
+            <Typography variant={compact ? 'subtitle1' : 'h6'} component="h3">
+              {t('sessionInfo.title', 'Información de Sesión')}
+            </Typography>
+          </Box>
+
+          {/* Información del usuario */}
+          <Box mb={2}>
+            <Typography variant="body2" color="textSecondary" gutterBottom>
+              <strong>{t('sessionInfo.user', 'Usuario')}:</strong> {user.name} {user.lastname}
+            </Typography>
+            <Typography variant="body2" color="textSecondary" gutterBottom>
+              <strong>{t('sessionInfo.email', 'Email')}:</strong> {user.email}
+            </Typography>
+            <Box display="flex" alignItems="center" gap={1} mt={1}>
+              <Typography variant="body2" color="textSecondary">
+                <strong>{t('sessionInfo.role', 'Rol')}:</strong>
+              </Typography>
+              <Chip label={user.role} color={roleChipColor} size="small" variant="outlined" />
+            </Box>
+          </Box>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* Información de la sesión */}
+          <Box mb={2}>
+            <Box display="flex" alignItems="center" gap={1} mb={1}>
+              <Typography variant="body2" color="textSecondary">
+                <strong>{t('sessionInfo.timeLeft', 'Tiempo restante')}:</strong>
+              </Typography>
+              <Chip
+                label={timeLeft}
+                color={timeChipColor}
+                size="small"
+                sx={{ fontFamily: 'monospace' }}
+              />
+            </Box>
+
+            {/* Alerta de expiración */}
+            {isExpiringSoon && (
+              <Alert severity="warning" icon={<WarningIcon />} sx={{ mt: 1, fontSize: '0.875rem' }}>
+                {t('sessionInfo.expiringSoon', 'Tu sesión expirará pronto')}
+              </Alert>
+            )}
+          </Box>
+
+          {/* Preferencias del usuario */}
+          {!hidePreferences && preferences && (
+            <>
+              <Divider sx={{ my: 2 }} />
+              <Box mb={2}>
+                <Typography variant="body2" color="textSecondary" gutterBottom>
+                  <strong>{t('sessionInfo.preferences', 'Preferencias')}:</strong>
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 1,
+                    mt: 0.5,
+                  }}
+                >
+                  <Typography variant="caption" color="textSecondary">
+                    <strong>{t('sessionInfo.wcag', 'WCAG')}:</strong> {preferences.wcagVersion}{' '}
+                    {preferences.wcagLevel}
+                  </Typography>
+                  <Typography variant="caption" color="textSecondary">
+                    <strong>{t('sessionInfo.language', 'Idioma')}:</strong>{' '}
+                    {preferences.language.toUpperCase()}
+                  </Typography>
+                  <Typography variant="caption" color="textSecondary">
+                    <strong>{t('sessionInfo.theme', 'Tema')}:</strong> {preferences.visualTheme}
+                  </Typography>
+                  <Typography variant="caption" color="textSecondary">
+                    <strong>{t('sessionInfo.format', 'Formato')}:</strong>{' '}
+                    {preferences.reportFormat}
+                  </Typography>
+                </Box>
+              </Box>
+            </>
+          )}
+
+          {/* Contenido adicional */}
+          {children}
+        </CardContent>
+
+        {/* Acciones */}
+        {!hideActions && (
+          <CardActions sx={{ px: 2, pb: 2 }}>
+            <Button
+              variant="contained"
+              color="primary"
+              size={compact ? 'small' : 'medium'}
+              startIcon={<RefreshIcon />}
+              onClick={handleRefreshSession}
+              disabled={isRefreshing}
+              fullWidth
+              sx={{ mr: 1 }}
+            >
+              {isRefreshing
+                ? t('sessionInfo.refreshing', 'Renovando...')
+                : t('sessionInfo.refresh', 'Renovar Sesión')}
+            </Button>
+            <Button
+              variant="outlined"
+              color="secondary"
+              size={compact ? 'small' : 'medium'}
+              startIcon={<ExitToAppIcon />}
+              onClick={handleLogout}
+              aria-label={t('sessionInfo.logout', 'Cerrar sesión')}
+            >
+              {t('sessionInfo.close', 'Cerrar')}
+            </Button>
+          </CardActions>
+        )}
+      </Card>
+    );
+  },
+);
+
+SessionInfo.displayName = 'SessionInfo';
+
+export { SessionInfo };

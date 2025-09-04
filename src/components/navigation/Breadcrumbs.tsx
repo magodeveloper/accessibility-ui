@@ -1,4 +1,3 @@
-// Tree-shaking optimized imports
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import ChecklistIcon from '@mui/icons-material/Checklist';
@@ -16,13 +15,11 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo, useCallback, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 
 import type { BreadcrumbItem } from '@/hooks/useBreadcrumbs';
-
-// Icon tree-shaking optimized imports
 
 interface BreadcrumbsProps {
   /**
@@ -44,33 +41,69 @@ interface BreadcrumbsProps {
    * @default 4
    */
   maxItems?: number;
+  /**
+   * Callback ejecutado cuando se navega a un breadcrumb
+   */
+  onNavigate?: (path: string) => void;
+  /**
+   * Clase CSS personalizada para el contenedor
+   */
+  className?: string;
+  /**
+   * Mostrar separador personalizado
+   */
+  separator?: ReactNode;
 }
 
-// Mapeo de rutas a configuración de breadcrumbs
-const routeConfig: Record<string, { label: string; icon: React.ReactElement }> = {
-  '/': { label: 'dashboard.title', icon: <DashboardIcon /> },
-  '/home': { label: 'home.title', icon: <HomeIcon /> },
-  '/dashboard': { label: 'dashboard.title', icon: <DashboardIcon /> },
-  '/settings': { label: 'settings.title', icon: <SettingsIcon /> },
-  '/history': { label: 'history.title', icon: <HistoryIcon /> },
-  '/help': { label: 'help.title', icon: <HelpIcon /> },
-  '/info': { label: 'info.title', icon: <InfoIcon /> },
-  '/analytics': { label: 'analysis.title', icon: <BarChartIcon /> },
-  '/wcag': { label: 'wcag.title', icon: <ChecklistIcon /> },
-  '/login': { label: 'auth.login', icon: <LoginIcon /> },
-  '/register': { label: 'auth.register', icon: <PersonAddIcon /> },
-  '/forgot-password': { label: 'auth.forgotPassword', icon: <AccountCircleIcon /> },
-  '/reset-password': { label: 'auth.resetPassword', icon: <AccountCircleIcon /> },
-  '/preferences': { label: 'preferences.title', icon: <SettingsIcon /> },
-};
+// Mapeo optimizado de rutas a configuración de breadcrumbs
+const routeConfigMap = {
+  '/': { labelKey: 'dashboard.title', IconComponent: DashboardIcon },
+  '/home': { labelKey: 'home.title', IconComponent: HomeIcon },
+  '/dashboard': { labelKey: 'dashboard.title', IconComponent: DashboardIcon },
+  '/settings': { labelKey: 'settings.title', IconComponent: SettingsIcon },
+  '/history': { labelKey: 'history.title', IconComponent: HistoryIcon },
+  '/help': { labelKey: 'help.title', IconComponent: HelpIcon },
+  '/info': { labelKey: 'info.title', IconComponent: InfoIcon },
+  '/analytics': { labelKey: 'analysis.title', IconComponent: BarChartIcon },
+  '/wcag': { labelKey: 'wcag.title', IconComponent: ChecklistIcon },
+  '/login': { labelKey: 'auth.login', IconComponent: LoginIcon },
+  '/register': { labelKey: 'auth.register', IconComponent: PersonAddIcon },
+  '/forgot-password': { labelKey: 'auth.forgotPassword', IconComponent: AccountCircleIcon },
+  '/reset-password': { labelKey: 'auth.resetPassword', IconComponent: AccountCircleIcon },
+  '/preferences': { labelKey: 'preferences.title', IconComponent: SettingsIcon },
+} as const;
 
-export const AppBreadcrumbs = memo<BreadcrumbsProps>(
-  ({ customItems, showIcons = true, compact = false, maxItems = 4 }) => {
+/**
+ * Componente de breadcrumbs optimizado con React.memo y hooks memoizados
+ * Proporciona navegación intuitiva y accesible con soporte para internacionalización
+ */
+const AppBreadcrumbs = memo<BreadcrumbsProps>(
+  ({
+    customItems,
+    showIcons = true,
+    compact = false,
+    maxItems = 4,
+    onNavigate,
+    className,
+    separator = <NavigateNextIcon fontSize="small" />,
+  }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { t } = useTranslation();
 
-    // Generar breadcrumbs basados en la ruta actual
+    // Función memoizada para manejar navegación
+    const handleBreadcrumbClick = useCallback(
+      (path: string) => {
+        if (onNavigate) {
+          onNavigate(path);
+        } else {
+          navigate(path);
+        }
+      },
+      [navigate, onNavigate],
+    );
+
+    // Generar breadcrumbs basados en la ruta actual - memoizado
     const breadcrumbItems = useMemo(() => {
       if (customItems) {
         return customItems;
@@ -83,7 +116,7 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
       const isRoot = location.pathname === '/';
       if (!isRoot) {
         items.push({
-          label: t('breadcrumbs.home'),
+          label: t('breadcrumbs.home', 'Inicio'),
           path: '/',
           icon: showIcons ? <HomeIcon /> : undefined,
         });
@@ -94,18 +127,19 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
       pathSegments.forEach((segment, index) => {
         currentPath += `/${segment}`;
 
-        const config = routeConfig[currentPath];
+        const config = routeConfigMap[currentPath as keyof typeof routeConfigMap];
+        const isLast = index === pathSegments.length - 1;
+
         if (config) {
-          const isLast = index === pathSegments.length - 1;
+          const IconComponent = config.IconComponent;
           items.push({
-            label: t(config.label),
+            label: t(config.labelKey),
             path: isLast ? undefined : currentPath,
-            icon: showIcons ? config.icon : undefined,
+            icon: showIcons ? <IconComponent /> : undefined,
             disabled: isLast,
           });
         } else {
           // Fallback para rutas no configuradas
-          const isLast = index === pathSegments.length - 1;
           items.push({
             label: segment.charAt(0).toUpperCase() + segment.slice(1),
             path: isLast ? undefined : currentPath,
@@ -117,9 +151,29 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
       return items;
     }, [location.pathname, customItems, showIcons, t]);
 
-    const handleBreadcrumbClick = (path: string) => {
-      navigate(path);
-    };
+    // Estilos memoizados para el contenedor
+    const containerStyles = useMemo(
+      () => ({
+        py: compact ? 1 : 1.5,
+        px: { xs: 0, sm: 0 },
+        borderBottom: '1px solid',
+        borderBottomColor: 'divider',
+        backgroundColor: 'background.paper',
+        ...(className && { className }),
+      }),
+      [compact, className],
+    );
+
+    // Estilos memoizados para los breadcrumbs
+    const breadcrumbStyles = useMemo(
+      () => ({
+        '& .MuiBreadcrumbs-separator': {
+          color: 'text.secondary',
+          mx: compact ? 0.5 : 1,
+        },
+      }),
+      [compact],
+    );
 
     // No mostrar breadcrumbs si solo hay un elemento y es la página de inicio
     if (breadcrumbItems.length <= 1 && location.pathname === '/') {
@@ -129,32 +183,21 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
     return (
       <Box
         component="nav"
-        aria-label={t('breadcrumbs.navigation')}
-        sx={{
-          py: compact ? 1 : 1.5,
-          px: { xs: 0, sm: 0 },
-          borderBottom: '1px solid',
-          borderBottomColor: 'divider',
-          backgroundColor: 'background.paper',
-        }}
+        aria-label={t('breadcrumbs.navigation', 'Navegación de migas de pan')}
+        sx={containerStyles}
       >
         <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" />}
+          separator={separator}
           maxItems={maxItems}
-          aria-label={t('breadcrumbs.navigation')}
-          sx={{
-            '& .MuiBreadcrumbs-separator': {
-              color: 'text.secondary',
-              mx: compact ? 0.5 : 1,
-            },
-          }}
+          aria-label={t('breadcrumbs.navigation', 'Navegación de migas de pan')}
+          sx={breadcrumbStyles}
         >
           {breadcrumbItems.map((item, index) => {
             const isLast = index === breadcrumbItems.length - 1;
             const itemKey = item.path ?? `breadcrumb-${item.label}-${index}`;
 
             if (isLast || item.disabled || !item.path) {
-              // Elemento actual (no clickeable)
+              // Elemento actual (no clickeable) - Memoizado
               return (
                 <Box
                   key={itemKey}
@@ -165,13 +208,13 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
                   {...(compact
                     ? {
                         label: item.label,
-                        size: 'small',
-                        variant: 'outlined',
+                        size: 'small' as const,
+                        variant: 'outlined' as const,
                         icon: item.icon,
                         sx: { fontWeight: 'medium' },
                       }
                     : {
-                        variant: 'body2',
+                        variant: 'body2' as const,
                         color: 'text.primary',
                         fontWeight: 'medium',
                         sx: { display: 'flex', alignItems: 'center', gap: 0.5 },
@@ -187,13 +230,13 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
               );
             }
 
-            // Elemento navegable (clickeable)
+            // Elemento navegable (clickeable) - Memoizado
             return (
               <Link
                 key={itemKey}
                 component={RouterLink}
                 to={item.path}
-                onClick={(e: React.MouseEvent) => {
+                onClick={(e: MouseEvent) => {
                   e.preventDefault();
                   handleBreadcrumbClick(item.path!);
                 }}
@@ -214,7 +257,9 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
                     borderRadius: '4px',
                   },
                 }}
-                aria-label={t('breadcrumbs.navigateTo', { page: item.label })}
+                aria-label={t('breadcrumbs.navigateTo', 'Navegar a {{page}}', {
+                  page: item.label,
+                })}
               >
                 {item.icon}
                 <Typography variant="body2" component="span">
@@ -230,3 +275,5 @@ export const AppBreadcrumbs = memo<BreadcrumbsProps>(
 );
 
 AppBreadcrumbs.displayName = 'AppBreadcrumbs';
+
+export { AppBreadcrumbs };

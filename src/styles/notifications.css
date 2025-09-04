@@ -1,0 +1,21 @@
+/* Estilos para el componente de notificaciones */
+.notification-progress-bar {
+  transition: width 0.05s ease-linear;
+}
+
+/* Clases utilitarias para barras de progreso */
+.progress-success {
+  width: var(--progress-width, 100%);
+}
+
+.progress-error {
+  width: var(--progress-width, 100%);
+}
+
+.progress-warning {
+  width: var(--progress-width, 100%);
+}
+
+.progress-info {
+  width: var(--progress-width, 100%);
+}

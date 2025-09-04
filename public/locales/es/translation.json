@@ -2,8 +2,117 @@
   "devTeam": "Equipo AccessibilityApp",
   "appName": "AccessibilityApp",
 
+  "common": {
+    "loading": "Cargando...",
+    "loadingWithDots": "Cargando datos...",
+    "processing": "Procesando...",
+    "analyzing": "Analizando...",
+    "generating": "Generando...",
+    "saving": "Guardando...",
+    "uploading": "Subiendo...",
+    "downloading": "Descargando...",
+    "validating": "Validando...",
+    "connecting": "Conectando...",
+    "wait": "Por favor espere...",
+    "almostReady": "Casi listo...",
+    "finalizing": "Finalizando...",
+    "close": "Cerrar",
+    "timeRemaining": "Tiempo restante"
+  },
+
+  "error": {
+    "componentError": "Error al cargar el componente",
+    "unexpectedError": "Ha ocurrido un error inesperado. Te recomendamos volver a la página principal.",
+    "somethingWrong": "¡Ups! Algo no funcionó",
+    "goHome": "Ir a Inicio",
+    "retry": "Reintentar"
+  },
+
+  "errorBoundary": {
+    "title": "¡Ups! Algo salió mal",
+    "message": "Ha ocurrido un error inesperado. Puedes intentar recargar la página o volver a intentarlo.",
+    "errorLabel": "Error",
+    "retry": "Reintentar",
+    "retryLabel": "Reintentar la operación",
+    "reload": "Recargar Página",
+    "reloadLabel": "Recargar la página completa",
+    "debugInfo": "Información de Debug",
+    "stackTrace": "Traza del error"
+  },
+
+  "lazyWrapper": {
+    "defaultLoading": "Cargando página...",
+    "loadingComponent": "Cargando componente...",
+    "loadingModule": "Cargando módulo...",
+    "loadingFeature": "Cargando funcionalidad..."
+  },
+
+  "test": {
+    "authStoreTitle": "Test del Store de Autenticación",
+    "status": "Estado",
+    "authenticated": "Autenticado",
+    "notAuthenticated": "No Autenticado",
+    "userInfo": "Información del Usuario",
+    "userDataLabel": "Datos del usuario en formato JSON",
+    "testLogin": "Test Login",
+    "testLoginLabel": "Realizar login de prueba",
+    "testLogout": "Test Logout",
+    "testLogoutLabel": "Realizar logout de prueba",
+    "devInfo": "Componente de desarrollo - Solo visible en DEV"
+  },
+
+  "layout": {
+    "mainContent": "Contenido principal",
+    "skipToContent": "Saltar al contenido principal",
+    "navigation": "Navegación principal"
+  },
+
   "session": {
     "expired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente."
+  },
+
+  "auth": {
+    "redirectingToLogin": "Redirigiendo al login",
+    "redirectingToDashboard": "Redirigiendo al dashboard",
+    "sessionExpired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente.",
+    "accessDenied": "Acceso denegado",
+    "authenticationRequired": "Autenticación requerida"
+  },
+
+  "sessionInfo": {
+    "title": "Información de Sesión",
+    "user": "Usuario",
+    "email": "Email",
+    "role": "Rol",
+    "timeLeft": "Tiempo restante",
+    "expiringSoon": "Tu sesión expirará pronto",
+    "preferences": "Preferencias",
+    "wcag": "WCAG",
+    "language": "Idioma",
+    "theme": "Tema",
+    "format": "Formato",
+    "refresh": "Renovar Sesión",
+    "refreshing": "Renovando...",
+    "close": "Cerrar",
+    "logout": "Cerrar sesión"
+  },
+
+  "errorTest": {
+    "title": "Pruebas de Error Boundary",
+    "description": "Estos botones son para probar el sistema de manejo de errores. El Error Boundary debería capturar los errores y mostrar una UI de fallback.",
+    "warning": "Solo usar en entorno de desarrollo. Los errores son intencionales para testing.",
+    "syncError": "Error de prueba del Error Boundary - Esto es intencional para demostrar el manejo de errores",
+    "asyncError": "Error asíncrono de prueba",
+    "networkError": "Error de red simulado - Timeout de conexión",
+    "syncButton": "Error de Componente",
+    "asyncButton": "Error Asíncrono",
+    "networkButton": "Error de Red",
+    "processing": "Procesando...",
+    "syncButtonLabel": "Lanzar error de componente para testing",
+    "asyncButtonLabel": "Lanzar error asíncrono para testing",
+    "networkButtonLabel": "Simular error de red para testing",
+    "instructions": "El primer botón lanzará un error que será capturado por el Error Boundary. Los otros simulan errores que aparecerán en la consola.",
+    "version": "Versión de desarrollo - Solo para testing"
   },
 
   "sessionsService": {
@@ -93,11 +202,13 @@
   },
 
   "footer": {
-    "github": "Repositorio en GitHub",
-    "linkedin": "Perfil en LinkedIn",
-    "githubAria": "Abrir repositorio de GitHub (se abre en nueva pestaña)",
-    "linkedinAria": "Abrir perfil de LinkedIn (se abre en nueva pestaña)",
-    "opensNewTab": "(se abre en nueva pestaña)"
+    "github": "Ver en GitHub",
+    "linkedin": "Ver en LinkedIn",
+    "githubAria": "Visitar repositorio de GitHub",
+    "linkedinAria": "Visitar perfil de LinkedIn",
+    "opensNewTab": "abre en nueva pestaña",
+    "copyrightLabel": "Información de copyright",
+    "socialLinks": "Enlaces de redes sociales"
   },
 
   "header": {
@@ -315,7 +426,40 @@
 
   "codeViewer": {
     "default_title": "Fragmento de código",
-    "empty": "No hay código para mostrar."
+    "empty": "No hay código para mostrar.",
+    "copy": "Copiar código",
+    "copied": "¡Código copiado!",
+    "expand": "Expandir a pantalla completa",
+    "collapse": "Salir de pantalla completa",
+    "selectLanguage": "Seleccionar idioma",
+    "autoDetected": "Detectado automáticamente",
+    "showLines": "Mostrar números de línea",
+    "hideLines": "Ocultar números de línea",
+    "language": {
+      "javascript": "JavaScript",
+      "typescript": "TypeScript",
+      "python": "Python",
+      "java": "Java", 
+      "csharp": "C#",
+      "cpp": "C++",
+      "c": "C",
+      "php": "PHP",
+      "ruby": "Ruby",
+      "go": "Go",
+      "rust": "Rust",
+      "swift": "Swift",
+      "kotlin": "Kotlin",
+      "html": "HTML",
+      "css": "CSS",
+      "scss": "SCSS",
+      "json": "JSON",
+      "xml": "XML",
+      "yaml": "YAML",
+      "markdown": "Markdown",
+      "sql": "SQL",
+      "bash": "Bash",
+      "powershell": "PowerShell"
+    }
   },
 
   "export": {

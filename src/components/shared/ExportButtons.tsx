@@ -1,29 +1,24 @@
-import { FileDownload } from '@mui/icons-material';
-import {
-  Button,
-  Stack,
-  Tooltip,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-  Snackbar,
-  Alert,
-} from '@mui/material';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import Snackbar from '@mui/material/Snackbar';
+import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
 import * as ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
-import React, { useState } from 'react';
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import logoBase64 from '@/assets/react.svg';
+import { useNotify } from '@/hooks/useNotify';
 import i18n from '@/i18n/config';
 import type { EnrichedAccessibilityResult } from '@/types/analysis.types';
 
-interface ExportButtonsProps {
-  data: EnrichedAccessibilityResult[];
-  filteredData?: EnrichedAccessibilityResult[];
-}
-
+// Constants memoizados
 const DEFAULT_COLUMNS = [
   'ruleId',
   'message',
@@ -36,226 +31,461 @@ const DEFAULT_COLUMNS = [
   'tool',
 ] as const;
 
+const EXPORT_FORMATS = [
+  { key: 'json', label: 'JSON', handler: 'exportToJSON' },
+  { key: 'excel', label: 'Excel', handler: 'exportToExcel' },
+  { key: 'pdf', label: 'PDF', handler: 'exportToPDF' },
+  { key: 'html', label: 'HTML', handler: 'exportToHTML' },
+] as const;
+
+const AUTHOR_INFO = {
+  author: 'Fredy Geovanny Camacho León',
+  license: 'MIT',
+  copyright: '© 2025',
+} as const;
+
 type ColumnKey = (typeof DEFAULT_COLUMNS)[number];
+type ExportFormat = (typeof EXPORT_FORMATS)[number]['key'];
 
-export const ExportButtons: React.FC<ExportButtonsProps> = ({ data, filteredData }) => {
-  const { t } = useTranslation();
-  const [selectedColumns, setSelectedColumns] = useState<ColumnKey[]>([...DEFAULT_COLUMNS]);
-  const [snackbar, setSnackbar] = useState<{
-    open: boolean;
-    message: string;
-    severity: 'error' | 'success';
-  }>({
-    open: false,
-    message: '',
-    severity: 'success',
-  });
+interface ExportButtonsProps {
+  /**
+   * Datos completos para exportación
+   */
+  data: EnrichedAccessibilityResult[];
+  /**
+   * Datos filtrados (opcional, tiene prioridad sobre data)
+   */
+  filteredData?: EnrichedAccessibilityResult[];
+  /**
+   * Columnas por defecto seleccionadas
+   * @default DEFAULT_COLUMNS
+   */
+  defaultColumns?: ColumnKey[];
+  /**
+   * Ocultar selector de columnas
+   * @default false
+   */
+  hideColumnSelector?: boolean;
+  /**
+   * Formatos de exportación a mostrar
+   * @default ['json', 'excel', 'pdf', 'html']
+   */
+  enabledFormats?: ExportFormat[];
+  /**
+   * Callback ejecutado después de exportación exitosa
+   */
+  onExportSuccess?: (format: ExportFormat, filename: string) => void;
+  /**
+   * Callback ejecutado en caso de error
+   */
+  onExportError?: (format: ExportFormat, error: Error) => void;
+  /**
+   * Orientación del stack de botones
+   * @default 'row'
+   */
+  orientation?: 'row' | 'column';
+  /**
+   * Tamaño de los botones
+   * @default 'medium'
+   */
+  size?: 'small' | 'medium' | 'large';
+  /**
+   * Variante de los botones
+   * @default 'contained'
+   */
+  variant?: 'contained' | 'outlined' | 'text';
+  /**
+   * Elemento a renderizar cuando no hay datos
+   */
+  emptyStateComponent?: ReactNode;
+  /**
+   * Clase CSS personalizada
+   */
+  className?: string;
+}
 
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filePrefix = `accessibility-report-${timestamp}`;
-  const resultsToExport = filteredData?.length ? filteredData : data;
+/**
+ * ExportButtons optimizado para exportación de datos de accesibilidad
+ * Soporta múltiples formatos: JSON, Excel, HTML, PDF
+ * Incluye selector de columnas configurable y notificaciones
+ */
+const ExportButtons = memo<ExportButtonsProps>(
+  ({
+    data,
+    filteredData,
+    defaultColumns = [...DEFAULT_COLUMNS],
+    hideColumnSelector = false,
+    enabledFormats = ['json', 'excel', 'pdf', 'html'],
+    onExportSuccess,
+    onExportError,
+    orientation = 'row',
+    size = 'medium',
+    variant = 'contained',
+    emptyStateComponent,
+    className,
+  }) => {
+    const { t } = useTranslation();
+    const notify = useNotify();
 
-  const handleSnackbar = (message: string, severity: 'error' | 'success') => {
-    setSnackbar({ open: true, message, severity });
-  };
-
-  const handleColumnChange = (column: ColumnKey) => {
-    setSelectedColumns(prev =>
-      prev.includes(column) ? prev.filter(col => col !== column) : [...prev, column],
-    );
-  };
-
-  const filterData = () => {
-    return resultsToExport.map(item => {
-      const filtered: Record<ColumnKey, EnrichedAccessibilityResult[ColumnKey]> = {} as Record<
-        ColumnKey,
-        EnrichedAccessibilityResult[ColumnKey]
-      >;
-      selectedColumns.forEach(key => {
-        filtered[key] = item[key];
-      });
-      return filtered;
+    // Estados memoizados
+    const [selectedColumns, setSelectedColumns] = useState<ColumnKey[]>(defaultColumns);
+    const [snackbar, setSnackbar] = useState<{
+      open: boolean;
+      message: string;
+      severity: 'error' | 'success';
+    }>({
+      open: false,
+      message: '',
+      severity: 'success',
     });
-  };
 
-  const getFooterText = () =>
-    `${t('export.footer.author')}: Fredy Geovanny Camacho León\n${t('export.footer.license')}: ${t(
-      'export.footer.licenseText',
-    )}\n${t('export.footer.copy')}: © 2025`;
+    // Datos y metadatos computados memoizados
+    const exportMetadata = useMemo(() => {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filePrefix = `accessibility-report-${timestamp}`;
+      const resultsToExport = filteredData?.length ? filteredData : data;
 
-  const exportToJSON = () => {
-    try {
-      const content = {
-        title: t('export.reportTitle'),
-        generatedAt: new Date().toLocaleString(),
-        results: filterData(),
-        footer: getFooterText(),
+      return {
+        timestamp,
+        filePrefix,
+        resultsToExport,
+        hasData: resultsToExport.length > 0,
       };
-      const blob = new Blob([JSON.stringify(content, null, 2)], {
-        type: 'application/json;charset=utf-8',
-      });
-      saveAs(blob, `${filePrefix}.json`);
-      handleSnackbar(t('export.success.json'), 'success');
-    } catch (err) {
-      console.error(err);
-      handleSnackbar(t('export.error.json'), 'error');
-    }
-  };
+    }, [data, filteredData]);
 
-  const exportToExcel = async () => {
-    try {
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Results');
+    // Footer text memoizado
+    const footerText = useMemo(
+      () =>
+        `${t('export.footer.author')}: ${AUTHOR_INFO.author}\n${t(
+          'export.footer.license',
+        )}: ${t('export.footer.licenseText')}\n${t('export.footer.copy')}: ${
+          AUTHOR_INFO.copyright
+        }`,
+      [t],
+    );
 
-      // Agregar encabezados del reporte
-      worksheet.addRow([t('export.reportTitle')]);
-      worksheet.addRow([t('export.generatedAt'), new Date().toLocaleString()]);
-      worksheet.addRow([]); // Fila vacía
+    // Callback memoizado para manejo de notificaciones
+    const handleSnackbar = useCallback(
+      (message: string, severity: 'error' | 'success') => {
+        setSnackbar({ open: true, message, severity });
 
-      // Obtener datos filtrados
-      const data = filterData();
+        if (severity === 'success') {
+          notify.showSuccess(t('export.success.title'), message);
+        } else {
+          notify.showError(t('export.error.title'), message);
+        }
+      },
+      [notify, t],
+    );
 
-      if (data.length > 0) {
-        // Agregar encabezados de columnas
-        const headers = Object.keys(data[0]);
-        worksheet.addRow(headers);
+    // Callback memoizado para cambio de columnas
+    const handleColumnChange = useCallback((column: ColumnKey) => {
+      setSelectedColumns(prev =>
+        prev.includes(column) ? prev.filter(col => col !== column) : [...prev, column],
+      );
+    }, []);
 
-        // Agregar datos
-        data.forEach(item => {
-          const row = headers.map(header => item[header as keyof typeof item]);
-          worksheet.addRow(row);
+    // Datos filtrados computados memoizados
+    const computedFilteredData = useMemo(() => {
+      return exportMetadata.resultsToExport.map(item => {
+        const filtered: Record<ColumnKey, EnrichedAccessibilityResult[ColumnKey]> = {} as Record<
+          ColumnKey,
+          EnrichedAccessibilityResult[ColumnKey]
+        >;
+        selectedColumns.forEach(key => {
+          filtered[key] = item[key];
         });
-      }
-
-      // Agregar pie de página
-      worksheet.addRow([]); // Fila vacía
-      worksheet.addRow([t('export.footer.author'), 'Fredy Geovanny Camacho León']);
-      worksheet.addRow([t('export.footer.license'), t('export.footer.licenseText')]);
-      worksheet.addRow([t('export.footer.copy'), '© 2025']);
-
-      // Generar buffer y guardar
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        return filtered;
       });
-      saveAs(blob, `${filePrefix}.xlsx`);
-      handleSnackbar(t('export.success.excel'), 'success');
-    } catch (err) {
-      console.error(err);
-      handleSnackbar(t('export.error.excel'), 'error');
-    }
-  };
+    }, [exportMetadata.resultsToExport, selectedColumns]);
 
-  const exportToHTML = () => {
-    try {
-      const currentLang = i18n.language;
-      const htmlContent = `<!DOCTYPE html>
-                            <html lang="${currentLang}">
-                            <head><meta charset="UTF-8"><title>${t('export.reportTitle')}</title></head>
-                            <body>
-                              <h1>${t('export.reportTitle')}</h1>
-                              <p>${t('export.generatedAt')}: ${new Date().toLocaleString()}</p>
-                              <pre>${JSON.stringify(filterData(), null, 2)}</pre>
-                              <hr/>
-                              <footer>
-                                <p>${getFooterText().replace(/\n/g, '<br/>')}</p>
-                              </footer>
-                            </body>
-                            </html>`;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      saveAs(blob, `${filePrefix}.html`);
-      handleSnackbar(t('export.success.html'), 'success');
-    } catch (err) {
-      console.error(err);
-      handleSnackbar(t('export.error.html'), 'error');
-    }
-  };
+    // Handlers de exportación memoizados
+    const exportToJSON = useCallback(() => {
+      try {
+        const content = {
+          title: t('export.reportTitle'),
+          generatedAt: new Date().toLocaleString(),
+          results: computedFilteredData,
+          footer: footerText,
+          metadata: {
+            totalRecords: exportMetadata.resultsToExport.length,
+            selectedColumns: selectedColumns.length,
+            exportedAt: new Date().toISOString(),
+          },
+        };
 
-  const exportToPDF = () => {
-    try {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
+        const blob = new Blob([JSON.stringify(content, null, 2)], {
+          type: 'application/json;charset=utf-8',
+        });
 
-      if (logoBase64) {
-        doc.addImage(logoBase64, 'PNG', pageWidth - 40, 10, 30, 10);
+        const filename = `${exportMetadata.filePrefix}.json`;
+        saveAs(blob, filename);
+
+        handleSnackbar(t('export.success.json'), 'success');
+        onExportSuccess?.('json', filename);
+      } catch (err) {
+        console.error('JSON Export Error:', err);
+        const error = err instanceof Error ? err : new Error('Unknown error');
+        handleSnackbar(t('export.error.json'), 'error');
+        onExportError?.('json', error);
       }
+    }, [
+      t,
+      computedFilteredData,
+      footerText,
+      exportMetadata,
+      selectedColumns.length,
+      handleSnackbar,
+      onExportSuccess,
+      onExportError,
+    ]);
 
-      doc.setFontSize(14);
-      doc.text(t('export.reportTitle'), 14, 20);
-      doc.setFontSize(10);
-      doc.text(`${t('export.generatedAt')}: ${new Date().toLocaleString()}`, 14, 28);
+    // Handler para Excel memoizado
+    const exportToExcel = useCallback(async () => {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Results');
 
-      doc.setFontSize(8);
-      const lines = doc.splitTextToSize(JSON.stringify(filterData(), null, 2), pageWidth - 20);
-      doc.text(lines, 10, 40);
+        // Agregar encabezados del reporte
+        worksheet.addRow([t('export.reportTitle')]);
+        worksheet.addRow([t('export.generatedAt'), new Date().toLocaleString()]);
+        worksheet.addRow([]); // Fila vacía
 
-      doc.setFontSize(9);
-      doc.text(getFooterText().split('\n'), 10, doc.internal.pageSize.getHeight() - 30);
+        if (computedFilteredData.length > 0) {
+          // Agregar encabezados de columnas
+          const headers = Object.keys(computedFilteredData[0]);
+          worksheet.addRow(headers);
 
-      doc.save(`${filePrefix}.pdf`);
-      handleSnackbar(t('export.success.pdf'), 'success');
-    } catch (err) {
-      console.error(err);
-      handleSnackbar(t('export.error.pdf'), 'error');
+          // Agregar datos
+          computedFilteredData.forEach(item => {
+            const row = headers.map(header => item[header as keyof typeof item]);
+            worksheet.addRow(row);
+          });
+        }
+
+        // Agregar pie de página
+        worksheet.addRow([]); // Fila vacía
+        worksheet.addRow([t('export.footer.author'), AUTHOR_INFO.author]);
+        worksheet.addRow([t('export.footer.license'), t('export.footer.licenseText')]);
+        worksheet.addRow([t('export.footer.copy'), AUTHOR_INFO.copyright]);
+
+        // Generar buffer y guardar
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+
+        const filename = `${exportMetadata.filePrefix}.xlsx`;
+        saveAs(blob, filename);
+
+        handleSnackbar(t('export.success.excel'), 'success');
+        onExportSuccess?.('excel', filename);
+      } catch (err) {
+        console.error('Excel Export Error:', err);
+        const error = err instanceof Error ? err : new Error('Unknown error');
+        handleSnackbar(t('export.error.excel'), 'error');
+        onExportError?.('excel', error);
+      }
+    }, [
+      t,
+      computedFilteredData,
+      exportMetadata.filePrefix,
+      handleSnackbar,
+      onExportSuccess,
+      onExportError,
+    ]);
+
+    // Handler para HTML memoizado
+    const exportToHTML = useCallback(() => {
+      try {
+        const currentLang = i18n.language;
+        const htmlContent = `<!DOCTYPE html>
+                              <html lang="${currentLang}">
+                              <head>
+                                <meta charset="UTF-8">
+                                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                <title>${t('export.reportTitle')}</title>
+                                <style>
+                                  body { font-family: Arial, sans-serif; margin: 40px; }
+                                  h1 { color: #333; }
+                                  pre { background: #f5f5f5; padding: 20px; border-radius: 4px; }
+                                  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; }
+                                </style>
+                              </head>
+                              <body>
+                                <h1>${t('export.reportTitle')}</h1>
+                                <p><strong>${t('export.generatedAt')}:</strong> ${new Date().toLocaleString()}</p>
+                                <p><strong>Total Records:</strong> ${computedFilteredData.length}</p>
+                                <pre>${JSON.stringify(computedFilteredData, null, 2)}</pre>
+                                <footer>
+                                  <p>${footerText.replace(/\n/g, '<br/>')}</p>
+                                </footer>
+                              </body>
+                              </html>`;
+
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const filename = `${exportMetadata.filePrefix}.html`;
+        saveAs(blob, filename);
+
+        handleSnackbar(t('export.success.html'), 'success');
+        onExportSuccess?.('html', filename);
+      } catch (err) {
+        console.error('HTML Export Error:', err);
+        const error = err instanceof Error ? err : new Error('Unknown error');
+        handleSnackbar(t('export.error.html'), 'error');
+        onExportError?.('html', error);
+      }
+    }, [
+      t,
+      computedFilteredData,
+      footerText,
+      exportMetadata.filePrefix,
+      handleSnackbar,
+      onExportSuccess,
+      onExportError,
+    ]);
+
+    // Handler para PDF memoizado
+    const exportToPDF = useCallback(() => {
+      try {
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+
+        // Logo si está disponible
+        if (logoBase64) {
+          doc.addImage(logoBase64, 'PNG', pageWidth - 40, 10, 30, 10);
+        }
+
+        // Título y metadatos
+        doc.setFontSize(14);
+        doc.text(t('export.reportTitle'), 14, 20);
+        doc.setFontSize(10);
+        doc.text(`${t('export.generatedAt')}: ${new Date().toLocaleString()}`, 14, 28);
+        doc.text(`Total Records: ${computedFilteredData.length}`, 14, 35);
+
+        // Contenido
+        doc.setFontSize(8);
+        const content = JSON.stringify(computedFilteredData, null, 2);
+        const lines = doc.splitTextToSize(content, pageWidth - 20);
+        doc.text(lines, 10, 45);
+
+        // Footer
+        doc.setFontSize(9);
+        const footerLines = footerText.split('\n');
+        doc.text(footerLines, 10, doc.internal.pageSize.getHeight() - 30);
+
+        const filename = `${exportMetadata.filePrefix}.pdf`;
+        doc.save(filename);
+
+        handleSnackbar(t('export.success.pdf'), 'success');
+        onExportSuccess?.('pdf', filename);
+      } catch (err) {
+        console.error('PDF Export Error:', err);
+        const error = err instanceof Error ? err : new Error('Unknown error');
+        handleSnackbar(t('export.error.pdf'), 'error');
+        onExportError?.('pdf', error);
+      }
+    }, [
+      t,
+      computedFilteredData,
+      footerText,
+      exportMetadata.filePrefix,
+      handleSnackbar,
+      onExportSuccess,
+      onExportError,
+    ]);
+
+    // Renderizado del selector de columnas memoizado
+    const renderColumnSelector = useMemo(() => {
+      if (hideColumnSelector) return null;
+
+      return (
+        <FormGroup row sx={{ mb: 2 }}>
+          {DEFAULT_COLUMNS.map(column => (
+            <FormControlLabel
+              key={column}
+              control={
+                <Checkbox
+                  checked={selectedColumns.includes(column)}
+                  onChange={() => handleColumnChange(column)}
+                  size="small"
+                />
+              }
+              label={t(`export.columns.${column}`, column)}
+              sx={{ mr: 2 }}
+            />
+          ))}
+        </FormGroup>
+      );
+    }, [hideColumnSelector, selectedColumns, handleColumnChange, t]);
+
+    // Renderizado de botones de exportación memoizado
+    const renderExportButtons = useMemo(() => {
+      const handlers = {
+        json: exportToJSON,
+        excel: exportToExcel,
+        pdf: exportToPDF,
+        html: exportToHTML,
+      };
+
+      return (
+        <Stack direction={orientation} spacing={2} className={className}>
+          {EXPORT_FORMATS.filter(format => enabledFormats.includes(format.key)).map(format => (
+            <Tooltip key={format.key} title={t(`export.${format.key}`)}>
+              <Button
+                aria-label={t(`export.${format.key}`)}
+                onClick={handlers[format.key]}
+                startIcon={<FileDownloadIcon />}
+                variant={variant}
+                size={size}
+                disabled={!exportMetadata.hasData}
+              >
+                {format.label}
+              </Button>
+            </Tooltip>
+          ))}
+        </Stack>
+      );
+    }, [
+      orientation,
+      className,
+      enabledFormats,
+      t,
+      exportToJSON,
+      exportToExcel,
+      exportToPDF,
+      exportToHTML,
+      variant,
+      size,
+      exportMetadata.hasData,
+    ]);
+
+    // Renderizado condicional para estado vacío
+    if (!exportMetadata.hasData && emptyStateComponent) {
+      return <>{emptyStateComponent}</>;
     }
-  };
 
-  return (
-    <>
-      <FormGroup row sx={{ mb: 2 }}>
-        {DEFAULT_COLUMNS.map(column => (
-          <FormControlLabel
-            key={column}
-            control={
-              <Checkbox
-                checked={selectedColumns.includes(column)}
-                onChange={() => handleColumnChange(column)}
-              />
-            }
-            label={column}
-          />
-        ))}
-      </FormGroup>
+    return (
+      <>
+        {renderColumnSelector}
+        {renderExportButtons}
 
-      <Stack direction="row" spacing={2}>
-        <Tooltip title={t('export.json')}>
-          <Button aria-label={t('export.json')} onClick={exportToJSON} startIcon={<FileDownload />}>
-            JSON
-          </Button>
-        </Tooltip>
-        <Tooltip title={t('export.excel')}>
-          <Button
-            aria-label={t('export.excel')}
-            onClick={exportToExcel}
-            startIcon={<FileDownload />}
-          >
-            Excel
-          </Button>
-        </Tooltip>
-        <Tooltip title={t('export.pdf')}>
-          <Button aria-label={t('export.pdf')} onClick={exportToPDF} startIcon={<FileDownload />}>
-            PDF
-          </Button>
-        </Tooltip>
-        <Tooltip title={t('export.html')}>
-          <Button aria-label={t('export.html')} onClick={exportToHTML} startIcon={<FileDownload />}>
-            HTML
-          </Button>
-        </Tooltip>
-      </Stack>
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={4000}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        >
+          <Alert severity={snackbar.severity} variant="filled">
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+      </>
+    );
+  },
+);
 
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert severity={snackbar.severity} variant="filled">
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </>
-  );
-};
+ExportButtons.displayName = 'ExportButtons';
 
+export { ExportButtons };
 export default ExportButtons;
