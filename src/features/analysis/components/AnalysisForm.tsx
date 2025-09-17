@@ -19,13 +19,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useForm, Controller, useWatch, type SubmitHandler } from 'react-hook-form';
+import { useForm, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { CodeViewer } from '@/components/shared/CodeViewer';
-import { useAnalysis } from '@/hooks/useAnalysis';
 import { usePreferences } from '@/hooks/usePreferences';
 import { useUsers } from '@/hooks/useUsers';
 
@@ -34,7 +33,7 @@ const schema = z
     content_type: z.enum(['URL', 'HTML']),
     source_url: z.string().url().optional(),
     content_input: z.string().optional(),
-    tool_used: z.enum(['accessibility-mw']), // Solo usamos la API
+    tool_used: z.enum(['axe_core', 'equal_access', 'both']), // Valores correctos del backend
     wcag_version: z.enum(['2.0', '2.1', '2.2']),
     wcag_level: z.enum(['A', 'AA', 'AAA']),
   })
@@ -65,9 +64,9 @@ export type AnalysisFormData = z.infer<typeof schema>;
 
 export const AnalysisForm = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { currentUser } = useUsers();
   const { preferences } = usePreferences();
-  const { createAnalysis } = useAnalysis();
 
   const {
     control,
@@ -77,36 +76,27 @@ export const AnalysisForm = () => {
     resolver: zodResolver(schema),
     defaultValues: {
       content_type: 'URL',
-      tool_used: 'accessibility-mw',
-      wcag_version: currentUser ? (preferences.wcag_version as '2.0' | '2.1' | '2.2') : '2.1',
-      wcag_level: currentUser ? preferences.wcag_level : 'AA',
+      tool_used: 'both', // Valor por defecto válido
+      wcag_version: currentUser ? (preferences?.wcagVersion as '2.0' | '2.1' | '2.2') : '2.1',
+      wcag_level: currentUser ? (preferences?.wcagLevel as 'A' | 'AA' | 'AAA') : 'AA',
     },
   });
 
   const contentType = useWatch({ control, name: 'content_type' });
   const contentInput = useWatch({ control, name: 'content_input' });
 
-  const onSubmit: SubmitHandler<AnalysisFormData> = async data => {
+  const onSubmit = async (data: AnalysisFormData) => {
     try {
-      if (!currentUser) {
-        toast.error(t('analysis.errors.login_required'));
-        return;
-      }
+      // Simular llamada a API con datos hardcodeados
+      await new Promise(resolve => setTimeout(resolve, 3000));
 
-      await createAnalysis({
-        user_id: currentUser.id,
-        content_type: data.content_type,
-        content_input: data.content_input ?? '',
-        source_url: data.source_url ?? null,
-        tool_used: data.tool_used,
-        wcag_version: data.wcag_version,
-        wcag_level: data.wcag_level,
-      });
+      console.log('Análisis iniciado:', data);
 
-      toast.success(t('analysis.success_analysis'));
-    } catch (error) {
-      console.error('Error creating analysis:', error);
-      toast.error(t('analysis.errors.generic'));
+      // Redirigir a la página de resultados con ID simulado
+      const analysisId = Date.now().toString();
+      navigate(`/analysis/results/${analysisId}`);
+    } catch {
+      console.error('Error al iniciar el análisis');
     }
   };
 
@@ -213,8 +203,10 @@ export const AnalysisForm = () => {
         render={({ field }) => (
           <FormControl fullWidth>
             <FormLabel>{t('analysis.form.tool_used')}</FormLabel>
-            <Select {...field} disabled>
-              <MenuItem value="accessibility-mw">{t('analysis.form.accessibility_mw')}</MenuItem>
+            <Select {...field}>
+              <MenuItem value="axe_core">{t('analysis.form.axe_core')}</MenuItem>
+              <MenuItem value="equal_access">{t('analysis.form.equal_access')}</MenuItem>
+              <MenuItem value="both">{t('analysis.form.both_tools')}</MenuItem>
             </Select>
           </FormControl>
         )}

@@ -268,7 +268,8 @@
     "forgotLink": "Forgot your password?",
     "errors": {
       "email": "Invalid email address.",
-      "password": "Password must be at least 6 characters long."
+      "password": "Password must be at least 6 characters long.",
+      "generic": "Login failed. Please try again."
     }
   },
 
@@ -406,6 +407,9 @@
       "source_url": "Source URL",
       "content_input": "HTML Content",
       "tool_used": "Analysis Tool",
+      "axe_core": "Axe-core (Deque)",
+      "equal_access": "Equal Access (IBM)",
+      "both_tools": "Both Tools",
       "both": "Both",
       "wcag_version": "WCAG Version",
       "wcag_level": "WCAG Level",
@@ -545,8 +549,32 @@
     "cta_explore": "Explore the system"
   },
   "history": {
-    "title": "History",
-    "description": "Review your activity and change history."
+    "title": "Analysis History",
+    "description": "History of all accessibility analyses performed",
+    "search": {
+      "placeholder": "Search",
+      "button": "Search"
+    },
+    "table": {
+      "id": "Analysis Identifier",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "completed": "Completed",
+      "warning": "With warnings",
+      "error": "Error"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "noResults": "No results found",
+    "noResultsDesc": "Try different search terms",
+    "info": {
+      "title": "Information:",
+      "description": "This history shows all accessibility analyses performed. You can search by ID, date, or analyzed URL."
+    }
   },
   "help": {
     "title": "Help",
@@ -564,6 +592,43 @@
     "title": "About",
     "description": "Information about this application and its purpose.",
     "details": "Version: {{version}} - Development Team: {{team}}"
+  },
+  "results": {
+    "title": "Analysis Results",
+    "subtitle": "Accessibility analysis for: {{url}}",
+    "duration": "Duration",
+    "tool": "Tool",
+    "export": "Export",
+    "newAnalysis": "New Analysis",
+    "violations": "Violations",
+    "needsReview": "Needs Review",
+    "recommendations": "Recommendations",
+    "passes": "Passes",
+    "incomplete": "Incomplete",
+    "inapplicable": "Not Applicable",
+    "critical": "Critical",
+    "serious": "Serious",
+    "minor": "Minor",
+    "all": "All",
+    "distributionChart": "Issue Distribution",
+    "impactChart": "Issues by Impact Level",
+    "filters": "Filters",
+    "search": "Search issues...",
+    "filterByType": "Filter by Type",
+    "filterByImpact": "Filter by Impact",
+    "detailsTable": "Issue Details",
+    "items": "items",
+    "type": "Type",
+    "impact": "Impact",
+    "description": "Description",
+    "elements": "Elements",
+    "actions": "Actions",
+    "viewDetails": "View Details",
+    "wcagInfo": "WCAG Information",
+    "affectedElements": "Affected Elements",
+    "element": "Element",
+    "wcagGuide": "WCAG Guide",
+    "exportOptions": "Export Options"
   },
   "pages": {
     "notFound": {

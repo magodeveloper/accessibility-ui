@@ -37,7 +37,9 @@ export const useAuthStore = create<AuthStore>()(
       // === ACCIONES DE AUTENTICACIÓN ===
       login: async (email: string, password: string): Promise<boolean> => {
         try {
+          console.log('🔍 AuthStore: Iniciando login con', { email });
           const response = await usersService.login({ email, password });
+          console.log('📡 AuthStore: Respuesta del servicio:', response);
 
           if (response) {
             // Guardar toda la información de la sesión
@@ -52,12 +54,14 @@ export const useAuthStore = create<AuthStore>()(
               preferences: response.user.preference,
             });
 
+            console.log('✅ AuthStore: Login exitoso, sesión guardada');
             return true;
           }
 
+          console.log('❌ AuthStore: Respuesta vacía del servicio');
           return false;
         } catch (error) {
-          console.error('Error en login:', error);
+          console.error('❌ AuthStore: Error en login:', error);
           return false;
         }
       },

@@ -28,6 +28,7 @@ import { z } from 'zod';
 import { useNotify } from '@/hooks/useNotify';
 import { usePreferences } from '@/hooks/usePreferences';
 import { useUsers } from '@/hooks/useUsers';
+import { usePreferencesStore } from '@/store/preferencesStore';
 
 const preferenceSchema = z
   .object({
@@ -38,13 +39,13 @@ const preferenceSchema = z
     confirm_password: z.string().optional(),
 
     language: z.enum(['es', 'en']),
-    visual_theme: z.enum(['light', 'dark']),
-    wcag_version: z.enum(['2.0', '2.1', '2.2']),
-    wcag_level: z.enum(['A', 'AA', 'AAA']),
-    report_format: z.enum(['pdf', 'html', 'json', 'excel']),
-    ai_response_level: z.enum(['basic', 'intermediate', 'detailed']),
-    notifications_enabled: z.boolean(),
-    font_size: z.number().min(10).max(30),
+    visualTheme: z.enum(['light', 'dark']),
+    wcagVersion: z.enum(['2.0', '2.1', '2.2']),
+    wcagLevel: z.enum(['A', 'AA', 'AAA']),
+    reportFormat: z.enum(['pdf', 'html', 'json', 'excel']),
+    aiResponseLevel: z.enum(['basic', 'intermediate', 'detailed']),
+    notificationsEnabled: z.boolean(),
+    fontSize: z.number().min(10).max(30),
   })
   .refine(data => data.password === data.confirm_password, {
     message: 'preferences.errors.confirm_password_mismatch',
@@ -55,8 +56,9 @@ type PreferenceFormData = z.infer<typeof preferenceSchema>;
 
 export const PreferenceForm = () => {
   const { t } = useTranslation();
-  const { currentUser } = useUsers();
-  const { preferences, updatePreferences, resetPreferences } = usePreferences();
+  const { currentUser, updateUserWithPreferences } = useUsers();
+  const { preferences, resetPreferences } = usePreferences();
+  const { updateMultiplePreferences } = usePreferencesStore(); // Agregamos el store local
   const notify = useNotify();
   const [isLoading, setIsLoading] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -75,14 +77,15 @@ export const PreferenceForm = () => {
       email: currentUser?.email ?? '',
       password: '',
       confirm_password: '',
-      language: preferences?.language ?? 'es',
-      visual_theme: preferences?.visual_theme ?? 'light',
-      wcag_version: (preferences?.wcag_version as '2.0' | '2.1' | '2.2') ?? '2.2',
-      wcag_level: preferences?.wcag_level ?? 'AA',
-      report_format: preferences?.report_format ?? 'pdf',
-      ai_response_level: preferences?.ai_response_level ?? 'detailed',
-      notifications_enabled: preferences?.notifications_enabled ?? true,
-      font_size: preferences?.font_size ?? 12,
+      language: (preferences?.language as 'es' | 'en') ?? 'es',
+      visualTheme: (preferences?.visualTheme as 'light' | 'dark') ?? 'light',
+      wcagVersion: (preferences?.wcagVersion as '2.0' | '2.1' | '2.2') ?? '2.2',
+      wcagLevel: (preferences?.wcagLevel as 'A' | 'AA' | 'AAA') ?? 'AA',
+      reportFormat: (preferences?.reportFormat as 'pdf' | 'html' | 'json' | 'excel') ?? 'pdf',
+      aiResponseLevel:
+        (preferences?.aiResponseLevel as 'basic' | 'intermediate' | 'detailed') ?? 'detailed',
+      notificationsEnabled: preferences?.notificationsEnabled ?? true,
+      fontSize: preferences?.fontSize ?? 12,
     },
   });
 
@@ -93,14 +96,15 @@ export const PreferenceForm = () => {
       email: currentUser?.email ?? '',
       password: '',
       confirm_password: '',
-      language: preferences?.language ?? 'es',
-      visual_theme: preferences?.visual_theme ?? 'light',
-      wcag_version: (preferences?.wcag_version as '2.0' | '2.1' | '2.2') ?? '2.2',
-      wcag_level: preferences?.wcag_level ?? 'AA',
-      report_format: preferences?.report_format ?? 'pdf',
-      ai_response_level: preferences?.ai_response_level ?? 'detailed',
-      notifications_enabled: preferences?.notifications_enabled ?? true,
-      font_size: preferences?.font_size ?? 12,
+      language: (preferences?.language as 'es' | 'en') ?? 'es',
+      visualTheme: (preferences?.visualTheme as 'light' | 'dark') ?? 'light',
+      wcagVersion: (preferences?.wcagVersion as '2.0' | '2.1' | '2.2') ?? '2.2',
+      wcagLevel: (preferences?.wcagLevel as 'A' | 'AA' | 'AAA') ?? 'AA',
+      reportFormat: (preferences?.reportFormat as 'pdf' | 'html' | 'json' | 'excel') ?? 'pdf',
+      aiResponseLevel:
+        (preferences?.aiResponseLevel as 'basic' | 'intermediate' | 'detailed') ?? 'detailed',
+      notificationsEnabled: preferences?.notificationsEnabled ?? true,
+      fontSize: preferences?.fontSize ?? 12,
     });
   }, [preferences, currentUser, reset]);
 
@@ -108,22 +112,36 @@ export const PreferenceForm = () => {
     setIsLoading(true);
 
     try {
-      await updatePreferences({
-        preferences: {
-          language: data.language,
-          visual_theme: data.visual_theme,
-          wcag_version: data.wcag_version,
-          wcag_level: data.wcag_level,
-          report_format: data.report_format,
-          ai_response_level: data.ai_response_level,
-          notifications_enabled: data.notifications_enabled,
-          font_size: data.font_size,
-        },
-        user: {
+      // 1. Actualizar inmediatamente el store local para cambios visuales instantáneos
+      updateMultiplePreferences({
+        language: data.language,
+        visualTheme: data.visualTheme,
+        wcagVersion: data.wcagVersion,
+        wcagLevel: data.wcagLevel,
+        reportFormat: data.reportFormat,
+        aiResponseLevel: data.aiResponseLevel,
+        notificationsEnabled: data.notificationsEnabled,
+        fontSize: data.fontSize,
+      });
+
+      // 2. Actualizar el backend para persistir los cambios
+      await updateUserWithPreferences({
+        email: currentUser?.email || '',
+        data: {
+          // User fields
           name: data.name,
           lastname: data.lastname,
           email: data.email,
           ...(data.password ? { password: data.password } : {}),
+          // Preference fields
+          language: data.language,
+          visualTheme: data.visualTheme,
+          wcagVersion: data.wcagVersion,
+          wcagLevel: data.wcagLevel,
+          reportFormat: data.reportFormat,
+          aiResponseLevel: data.aiResponseLevel,
+          notificationsEnabled: data.notificationsEnabled,
+          fontSize: data.fontSize,
         },
       });
 
@@ -292,12 +310,12 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="visual_theme"
+        name="visualTheme"
         render={({ field }) => (
           <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.visual_theme')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.visual_theme.options.map(theme => (
+              {preferenceSchema.shape.visualTheme.options.map(theme => (
                 <MenuItem key={theme} value={theme}>
                   {t(`preferences.themes.${theme}`)}
                 </MenuItem>
@@ -309,12 +327,12 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="wcag_version"
+        name="wcagVersion"
         render={({ field }) => (
           <FormControl disabled={isLoading}>
             <FormLabel>{t('preferences.wcag_version')}</FormLabel>
             <RadioGroup row {...field}>
-              {preferenceSchema.shape.wcag_version.options.map(version => (
+              {preferenceSchema.shape.wcagVersion.options.map(version => (
                 <FormControlLabel
                   key={version}
                   value={version}
@@ -329,12 +347,12 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="wcag_level"
+        name="wcagLevel"
         render={({ field }) => (
           <FormControl disabled={isLoading}>
             <FormLabel>{t('preferences.wcag_level')}</FormLabel>
             <RadioGroup row {...field}>
-              {preferenceSchema.shape.wcag_level.options.map(level => (
+              {preferenceSchema.shape.wcagLevel.options.map(level => (
                 <FormControlLabel key={level} value={level} control={<Radio />} label={level} />
               ))}
             </RadioGroup>
@@ -344,12 +362,12 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="report_format"
+        name="reportFormat"
         render={({ field }) => (
           <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.report_format')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.report_format.options.map(format => (
+              {preferenceSchema.shape.reportFormat.options.map(format => (
                 <MenuItem key={format} value={format}>
                   {format.toUpperCase()}
                 </MenuItem>
@@ -361,12 +379,12 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="ai_response_level"
+        name="aiResponseLevel"
         render={({ field }) => (
           <FormControl fullWidth disabled={isLoading}>
             <FormLabel>{t('preferences.ai_response_level')}</FormLabel>
             <Select {...field}>
-              {preferenceSchema.shape.ai_response_level.options.map(level => (
+              {preferenceSchema.shape.aiResponseLevel.options.map(level => (
                 <MenuItem key={level} value={level}>
                   {t(`preferences.ai_levels.${level}`)}
                 </MenuItem>
@@ -378,7 +396,7 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="notifications_enabled"
+        name="notificationsEnabled"
         render={({ field }) => (
           <FormControlLabel
             control={
@@ -391,7 +409,7 @@ export const PreferenceForm = () => {
 
       <Controller
         control={control}
-        name="font_size"
+        name="fontSize"
         render={({ field }) => (
           <Box>
             <FormLabel>{t('preferences.font_size')}</FormLabel>

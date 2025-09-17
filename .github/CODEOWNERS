@@ -1,0 +1,35 @@
+# Code Owners
+# Define quién debe revisar cambios en partes específicas del código
+
+# Configuración global
+* @magodeveloper
+
+# Configuración específica de archivos
+*.yml @magodeveloper
+*.yaml @magodeveloper
+Dockerfile @magodeveloper
+docker-compose*.yml @magodeveloper
+
+# Código fuente principal
+/src/ @magodeveloper
+
+# Configuración de CI/CD
+/.github/ @magodeveloper
+/.circleci/ @magodeveloper
+azure-pipelines.yml @magodeveloper
+.gitlab-ci.yml @magodeveloper
+
+# Documentación
+*.md @magodeveloper
+/docs/ @magodeveloper
+
+# Configuración de herramientas
+package.json @magodeveloper
+package-lock.json @magodeveloper
+tsconfig*.json @magodeveloper
+vite.config.ts @magodeveloper
+eslint.config.js @magodeveloper
+
+# Scripts de deployment
+*.ps1 @magodeveloper
+manage-*.ps1 @magodeveloper

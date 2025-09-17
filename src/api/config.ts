@@ -1,7 +1,7 @@
 // Archivo de configuración para el cliente API
 export const API_CONFIG = {
   // URLs base por ambiente
-  BASE_URL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8100/api',
+  BASE_URL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8100',
   GATEWAY_URL: import.meta.env.VITE_GATEWAY_URL ?? 'http://localhost:8100',
 
   // Timeouts
@@ -28,6 +28,4 @@ export const API_CONFIG = {
     maxAge: 5 * 60 * 1000, // 5 minutos
     maxSize: 100, // máximo 100 entradas en caché
   },
-} as const;
-
-export default API_CONFIG;
+};

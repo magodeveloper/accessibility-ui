@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Login Rápido</title>
+</head>
+
+<body>
+    <h1>Test API Login</h1>
+    <button onclick="testLogin()">Test Login</button>
+    <div id="result"></div>
+
+    <script>
+        async function testLogin() {
+            const result = document.getElementById('result');
+            result.innerHTML = 'Testing...';
+
+            try {
+                console.log('🔍 Testing API from browser...');
+                const response = await fetch('http://localhost:8100/api/Auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        email: 'fgiocl@outlook.com',
+                        password: 'ElDemoledor7&'
+                    })
+                });
+
+                console.log('📡 Response status:', response.status);
+                console.log('📡 Response headers:', [...response.headers.entries()]);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Response data:', data);
+                    result.innerHTML = `✅ SUCCESS: Token: ${data.token.substring(0, 20)}...`;
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ Error response:', errorText);
+                    result.innerHTML = `❌ ERROR: ${response.status} - ${response.statusText}<br>Body: ${errorText}`;
+                }
+            } catch (error) {
+                console.error('❌ Network error:', error);
+                result.innerHTML = `❌ NETWORK ERROR: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+
+</html>

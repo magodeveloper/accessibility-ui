@@ -52,6 +52,24 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
     return useQuery({
       queryKey: ['preferences', id],
       queryFn: async () => {
+        // HARDCODE TEMPORAL PARA PRESENTACIÓN
+        if (id === 1) {
+          return {
+            id: 1,
+            userId: 1,
+            wcagVersion: '2.2',
+            wcagLevel: 'AA',
+            language: 'es',
+            visualTheme: 'light',
+            reportFormat: 'pdf',
+            notificationsEnabled: true,
+            aiResponseLevel: 'intermediate',
+            fontSize: 14,
+            createdAt: '2025-09-16T06:33:14.020517',
+            updatedAt: '2025-09-16T06:33:14.020517',
+          };
+        }
+
         const response = await preferencesService.getById(id);
         return response.data;
       },

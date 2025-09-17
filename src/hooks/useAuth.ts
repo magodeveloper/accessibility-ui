@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import { useNotificationContext } from '@/contexts/NotificationContext';
+import { useNotify } from '@/hooks/useNotify';
 import { useAuthStore } from '@/store/authStore';
 
 /**
@@ -13,7 +13,7 @@ import { useAuthStore } from '@/store/authStore';
 export function useAuth() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { showSuccess, showError, showWarning } = useNotificationContext();
+  const { showSuccess, showError, showWarning } = useNotify();
 
   const {
     isAuthenticated,

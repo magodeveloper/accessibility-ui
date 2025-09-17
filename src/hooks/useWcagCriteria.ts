@@ -190,14 +190,14 @@ const filterWcagCriteria = (criteria: WCAGCriterion[], filters: WcagFilters): WC
 
 // Hook principal optimizado
 export function useWcagCriteria(options: WcagHookOptions = {}) {
-  const { language: prefLanguage } = usePreferences();
+  const { preferences } = usePreferences();
   const mergedOptions = useMemo(
     () => ({
       ...DEFAULT_OPTIONS,
       ...options,
-      language: options.language || prefLanguage || 'en',
+      language: options.language || preferences?.language || 'en',
     }),
-    [options, prefLanguage],
+    [options, preferences?.language],
   );
 
   const { criteria, setCriteria, resetCriteria } = useWCAGCriteriaStore();

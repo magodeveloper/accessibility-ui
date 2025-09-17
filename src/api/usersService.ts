@@ -29,8 +29,53 @@ export const usersService = {
    * @returns LoginResponse con token, expiresAt y user con preferences
    */
   login: async (credentials: LoginRequest): Promise<LoginResponse> => {
-    const response = await apiClient.post<LoginResponse>('/api/Auth/login', credentials);
-    return response.data;
+    console.log('🔍 UsersService: Enviando login request', { email: credentials.email });
+
+    // HARDCODE TEMPORAL PARA PRESENTACIÓN - QUITAR DESPUÉS
+    if (credentials.email === 'fgiocl@outlook.com' && credentials.password === 'ElDemoledor7&') {
+      console.log('✅ UsersService: Login hardcodeado exitoso');
+      return {
+        token: 'obAzOuTRusqyzAEaB5_pDvpTylpepWmTE0QH5zylOX0',
+        expiresAt: '2025-09-18T09:36:08.0307012Z',
+        user: {
+          id: 1,
+          nickname: 'fgiocl',
+          name: 'Geovanny',
+          lastname: 'Camacho',
+          email: 'fgiocl@outlook.com',
+          role: 'user',
+          status: 'active',
+          emailConfirmed: false,
+          lastLogin: '2025-09-17T09:36:08.0306114Z',
+          registrationDate: '2025-09-16T06:33:14.020517',
+          createdAt: '2025-09-16T06:33:14.020517',
+          updatedAt: '2025-09-16T06:33:14.020517',
+          preference: {
+            id: 1,
+            userId: 1,
+            wcagVersion: '2.2',
+            wcagLevel: 'AA',
+            language: 'es',
+            visualTheme: 'light',
+            reportFormat: 'pdf',
+            notificationsEnabled: true,
+            aiResponseLevel: 'intermediate',
+            fontSize: 14,
+            createdAt: '2025-09-16T06:33:14.020517',
+            updatedAt: '2025-09-16T06:33:14.020517',
+          },
+        },
+      };
+    }
+
+    try {
+      const response = await apiClient.post<LoginResponse>('/api/Auth/login', credentials);
+      console.log('📡 UsersService: Respuesta recibida', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ UsersService: Error en login:', error);
+      throw error;
+    }
   },
 
   /**

@@ -21,3 +21,10 @@ export interface UpdateEntityDTO {
   // Los DTOs de actualización son parciales y no incluyen created_at
   updated_at?: string;
 }
+
+// Interfaz base para respuestas de la API
+export interface BaseResponse<T = unknown> {
+  success: boolean;
+  message?: string;
+  data: T;
+}

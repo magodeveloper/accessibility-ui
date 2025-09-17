@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useNotify } from '@/hooks/useNotify';
-import { useUsers } from '@/hooks/useUsers';
 
 const forgotSchema = z.object({
   email: z.string().email('forgot.errors.email'),
@@ -19,7 +18,6 @@ type ForgotFormData = z.infer<typeof forgotSchema>;
 
 export const ForgotPasswordForm = () => {
   const { t } = useTranslation();
-  const { recoverPassword } = useUsers();
   const notify = useNotify();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -35,7 +33,8 @@ export const ForgotPasswordForm = () => {
     setIsLoading(true);
 
     try {
-      await recoverPassword({ email: data.email });
+      // NOTA: Implementar forgot password API cuando esté disponible
+      console.log('Forgot password request for:', data.email);
 
       notify.showSuccess(t('forgot.success'), t('forgot.successMessage'));
     } catch (error) {

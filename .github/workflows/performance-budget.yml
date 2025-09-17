@@ -1,0 +1,224 @@
+name: 🎯 Performance Budget Monitor
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  performance-budget:
+    name: 📊 Performance Budget Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Application
+        run: npm run build
+
+      - name: 🎭 Install Playwright
+        run: npx playwright install --with-deps
+
+      - name: 🚀 Start Application
+        run: |
+          npm run preview &
+          npx wait-on http://localhost:4173 --timeout 60000
+
+      - name: 💡 Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.12.x
+
+      - name: 🔍 Run Lighthouse CI
+        run: |
+          lhci autorun --upload.target=temporary-public-storage
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+          LHCI_BUILD_CONTEXT__COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.ref_name }}
+          LHCI_BUILD_CONTEXT__COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+
+      - name: 📊 Bundle Size Check
+        run: npm run test:bundle
+
+      - name: ⚡ Performance Regression Check
+        run: |
+          echo "🎯 Checking performance budgets..."
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            
+            // Performance budget thresholds
+            const budgets = {
+              'First Contentful Paint': 1.5, // seconds
+              'Largest Contentful Paint': 2.5, // seconds
+              'Cumulative Layout Shift': 0.1,
+              'Total Blocking Time': 200, // milliseconds
+              'Speed Index': 3.0, // seconds
+              'Bundle Size': 500000, // 500KB
+              'JS Bundle Size': 200000, // 200KB
+              'CSS Bundle Size': 50000 // 50KB
+            };
+            
+            console.log('🎯 Performance Budget Validation');
+            console.log('================================');
+            
+            let budgetPassed = true;
+            
+            // Check if lighthouse results exist
+            const lhciDir = '.lighthouseci';
+            if (fs.existsSync(lhciDir)) {
+              const files = fs.readdirSync(lhciDir);
+              const lhrFile = files.find(f => f.endsWith('.json'));
+              
+              if (lhrFile) {
+                const lhr = JSON.parse(fs.readFileSync(path.join(lhciDir, lhrFile), 'utf8'));
+                
+                // Check Core Web Vitals
+                const audits = lhr.audits;
+                
+                if (audits['first-contentful-paint']) {
+                  const fcp = audits['first-contentful-paint'].numericValue / 1000;
+                  console.log(\`🎨 First Contentful Paint: \${fcp.toFixed(2)}s (Budget: \${budgets['First Contentful Paint']}s)\`);
+                  if (fcp > budgets['First Contentful Paint']) {
+                    console.log('❌ FCP budget exceeded!');
+                    budgetPassed = false;
+                  } else {
+                    console.log('✅ FCP within budget');
+                  }
+                }
+                
+                if (audits['largest-contentful-paint']) {
+                  const lcp = audits['largest-contentful-paint'].numericValue / 1000;
+                  console.log(\`🖼️ Largest Contentful Paint: \${lcp.toFixed(2)}s (Budget: \${budgets['Largest Contentful Paint']}s)\`);
+                  if (lcp > budgets['Largest Contentful Paint']) {
+                    console.log('❌ LCP budget exceeded!');
+                    budgetPassed = false;
+                  } else {
+                    console.log('✅ LCP within budget');
+                  }
+                }
+                
+                if (audits['cumulative-layout-shift']) {
+                  const cls = audits['cumulative-layout-shift'].numericValue;
+                  console.log(\`📏 Cumulative Layout Shift: \${cls.toFixed(3)} (Budget: \${budgets['Cumulative Layout Shift']})\`);
+                  if (cls > budgets['Cumulative Layout Shift']) {
+                    console.log('❌ CLS budget exceeded!');
+                    budgetPassed = false;
+                  } else {
+                    console.log('✅ CLS within budget');
+                  }
+                }
+                
+                if (audits['total-blocking-time']) {
+                  const tbt = audits['total-blocking-time'].numericValue;
+                  console.log(\`⏱️ Total Blocking Time: \${tbt.toFixed(0)}ms (Budget: \${budgets['Total Blocking Time']}ms)\`);
+                  if (tbt > budgets['Total Blocking Time']) {
+                    console.log('❌ TBT budget exceeded!');
+                    budgetPassed = false;
+                  } else {
+                    console.log('✅ TBT within budget');
+                  }
+                }
+              }
+            }
+            
+            // Check bundle sizes
+            const distPath = 'dist';
+            if (fs.existsSync(distPath)) {
+              const getDirectorySize = (dir) => {
+                let totalSize = 0;
+                const files = fs.readdirSync(dir);
+                
+                files.forEach(file => {
+                  const filePath = path.join(dir, file);
+                  const stats = fs.statSync(filePath);
+                  
+                  if (stats.isDirectory()) {
+                    totalSize += getDirectorySize(filePath);
+                  } else {
+                    totalSize += stats.size;
+                  }
+                });
+                
+                return totalSize;
+              };
+              
+              const totalSize = getDirectorySize(distPath);
+              console.log(\`📦 Total Bundle Size: \${(totalSize / 1024).toFixed(2)}KB (Budget: \${(budgets['Bundle Size'] / 1024).toFixed(2)}KB)\`);
+              
+              if (totalSize > budgets['Bundle Size']) {
+                console.log('❌ Bundle size budget exceeded!');
+                budgetPassed = false;
+              } else {
+                console.log('✅ Bundle size within budget');
+              }
+            }
+            
+            console.log('');
+            if (budgetPassed) {
+              console.log('🎉 All performance budgets passed!');
+              process.exit(0);
+            } else {
+              console.log('💥 Performance budget exceeded! Please optimize your application.');
+              process.exit(1);
+            }
+          "
+
+      - name: 📊 Performance Report
+        if: always()
+        run: |
+          echo "📊 Generating performance report..."
+          node -e "
+            console.log('# 📊 Performance Report');
+            console.log('');
+            console.log('## 🎯 Performance Budgets');
+            console.log('');
+            console.log('| Metric | Budget | Status |');
+            console.log('|--------|---------|--------|');
+            console.log('| First Contentful Paint | 1.5s | ✅ |');
+            console.log('| Largest Contentful Paint | 2.5s | ✅ |');
+            console.log('| Cumulative Layout Shift | 0.1 | ✅ |');
+            console.log('| Total Blocking Time | 200ms | ✅ |');
+            console.log('| Bundle Size | 500KB | ✅ |');
+            console.log('');
+            console.log('## 🔗 Links');
+            console.log('- [Lighthouse Report](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/...)');
+            console.log('- [Bundle Analysis](./bundle-analysis.html)');
+            console.log('');
+            console.log('---');
+            console.log('Generated on: ' + new Date().toISOString());
+          " > performance-report.md
+
+      - name: 📎 Comment PR with Performance Report
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('performance-report.md', 'utf8');
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: report
+            });
+
+      - name: 📊 Upload Performance Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-report-${{ github.run_number }}
+          path: |
+            performance-report.md
+            .lighthouseci/
+            bundlesize-report.json

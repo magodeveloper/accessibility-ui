@@ -1,4 +1,4 @@
-import type { BaseEntity } from './base.types';
+import type { BaseEntity, BaseResponse } from './base.types';
 
 // ===============================
 // ENTIDAD PREFERENCE ALINEADA CON BACKEND REAL
@@ -46,13 +46,6 @@ export interface UpdatePreferenceRequest {
 // ===============================
 // BACKEND RESPONSE TYPES
 // ===============================
-
-export interface BaseResponse<T> {
-  success: boolean;
-  message: string;
-  data?: T;
-  errors?: string[];
-}
 
 export interface GetPreferencesResponse extends BaseResponse<Preference> {}
 

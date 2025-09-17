@@ -50,8 +50,10 @@ export const ResetPasswordForm = () => {
 
     try {
       await resetPassword({
-        token,
-        new_password: data.new_password,
+        // FIXME: API expects email and newPassword, but we only have token from URL
+        // Need to modify API to accept token or get email from token
+        email: '', // TODO: Get email from token or modify API
+        newPassword: data.new_password,
       });
 
       notify.showSuccess(t('reset.success'), t('reset.successMessage'));

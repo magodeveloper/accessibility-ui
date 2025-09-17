@@ -1,0 +1,17 @@
+[
+  {
+    "path": "./dist/assets/*.js",
+    "maxSize": "1 MB",
+    "compression": "gzip"
+  },
+  {
+    "path": "./dist/assets/*.css",
+    "maxSize": "200 KB",
+    "compression": "gzip"
+  },
+  {
+    "path": "./dist/index.html",
+    "maxSize": "50 KB",
+    "compression": "none"
+  }
+]

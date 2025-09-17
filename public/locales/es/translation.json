@@ -238,6 +238,7 @@
     "home": "Inicio",
     "analytics": "Análisis",
     "wcag": "Criterios WCAG",
+    "preferences": "Preferencias",
     "settings": "Configuración",
     "history": "Historial",
     "info": "Información",
@@ -269,7 +270,8 @@
     "forgotLink": "¿Olvidaste tu contraseña?",
     "errors": {
       "email": "Correo electrónico inválido.",
-      "password": "La contraseña debe tener al menos 6 caracteres."
+      "password": "La contraseña debe tener al menos 6 caracteres.",
+      "generic": "Error al iniciar sesión. Por favor, inténtalo de nuevo."
     }
   },
 
@@ -410,6 +412,9 @@
       "source_url": "URL de origen",
       "content_input": "Contenido HTML",
       "tool_used": "Herramienta de análisis",
+      "axe_core": "Axe-core (Deque)",
+      "equal_access": "Equal Access (IBM)",
+      "both_tools": "Ambas herramientas",
       "both": "Ambas",
       "wcag_version": "Versión WCAG",
       "wcag_level": "Nivel WCAG",
@@ -548,8 +553,32 @@
     "cta_explore": "Explorar el sistema"
   },
   "history": {
-    "title": "Historial",
-    "description": "Revisa tu historial de actividades y cambios  ."
+    "title": "Historial de análisis",
+    "description": "Historial de todos los análisis de accesibilidad realizados",
+    "search": {
+      "placeholder": "Buscar",
+      "button": "Buscar"
+    },
+    "table": {
+      "id": "Identificador del análisis",
+      "date": "Fecha",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "status": {
+      "completed": "Completado",
+      "warning": "Con advertencias",
+      "error": "Error"
+    },
+    "actions": {
+      "view": "Ver"
+    },
+    "noResults": "No se encontraron resultados",
+    "noResultsDesc": "Prueba con diferentes términos de búsqueda",
+    "info": {
+      "title": "Información:",
+      "description": "Este historial muestra todos los análisis de accesibilidad realizados. Puedes buscar por ID, fecha o URL analizada."
+    }
   },
   "help": {
     "title": "Ayuda",
@@ -567,6 +596,43 @@
     "title": "Acerca de",
     "description": "Información sobre esta aplicación y su propósito.",
     "details": "Versión: {{version}} - Equipo de desarrollo: {{team}}"
+  },
+  "results": {
+    "title": "Resultados del Análisis",
+    "subtitle": "Análisis de accesibilidad para: {{url}}",
+    "duration": "Duración",
+    "tool": "Herramienta",
+    "export": "Exportar",
+    "newAnalysis": "Nuevo Análisis",
+    "violations": "Violaciones",
+    "needsReview": "Necesita Revisión",
+    "recommendations": "Recomendaciones",
+    "passes": "Pasan",
+    "incomplete": "Incompleto",
+    "inapplicable": "No Aplicable",
+    "critical": "Crítico",
+    "serious": "Serio",
+    "minor": "Menor",
+    "all": "Todos",
+    "distributionChart": "Distribución de Problemas",
+    "impactChart": "Problemas por Nivel de Impacto",
+    "filters": "Filtros",
+    "search": "Buscar problemas...",
+    "filterByType": "Filtrar por Tipo",
+    "filterByImpact": "Filtrar por Impacto",
+    "detailsTable": "Detalles de Problemas",
+    "items": "elementos",
+    "type": "Tipo",
+    "impact": "Impacto",
+    "description": "Descripción",
+    "elements": "Elementos",
+    "actions": "Acciones",
+    "viewDetails": "Ver Detalles",
+    "wcagInfo": "Información WCAG",
+    "affectedElements": "Elementos Afectados",
+    "element": "Elemento",
+    "wcagGuide": "Guía WCAG",
+    "exportOptions": "Opciones de Exportación"
   },
   "pages": {
     "notFound": {

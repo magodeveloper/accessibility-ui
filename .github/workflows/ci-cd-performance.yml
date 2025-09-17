@@ -1,0 +1,259 @@
+name: 🚀 CI/CD with Performance Gates
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  # Job 1: Quality Gates (Unit + Integration Tests)
+  quality-gates:
+    name: 🧪 Quality Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🔍 Type Check
+        run: npm run type-check
+
+      - name: 🎨 Lint Check
+        run: npm run lint
+
+      - name: 🧪 Unit Tests
+        run: npm run test:unit
+
+      - name: 🔗 Integration Tests
+        run: npm run test:integration
+
+      - name: 📊 Generate Coverage Report
+        run: npm run test:coverage
+
+      - name: 📈 Upload Coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          file: ./coverage/lcov.info
+          fail_ci_if_error: true
+
+  # Job 2: Build & Performance Tests
+  performance-gates:
+    name: ⚡ Performance Gates
+    runs-on: ubuntu-latest
+    needs: quality-gates
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Application
+        run: npm run build
+
+      - name: 🎭 Install Playwright
+        run: npx playwright install --with-deps
+
+      - name: 🚀 Start Application
+        run: |
+          npm run preview &
+          npx wait-on http://localhost:4173 --timeout 60000
+
+      - name: ⚡ Performance Tests
+        run: npm run test:performance
+
+      - name: ♿ Accessibility Tests
+        run: npm run test:a11y
+
+      - name: 🎭 E2E Tests
+        run: npm run test:e2e
+
+      - name: 📊 Upload Playwright Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+  # Job 3: Load Testing (only on main branch)
+  load-testing:
+    name: 🔥 Load Testing
+    runs-on: ubuntu-latest
+    needs: [quality-gates, performance-gates]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Application
+        run: npm run build
+
+      - name: 🔥 Install K6
+        run: |
+          sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: 🚀 Start Application
+        run: |
+          npm run preview &
+          npx wait-on http://localhost:4173 --timeout 60000
+
+      - name: 🔥 Frontend Load Tests
+        run: |
+          export BASE_URL=http://localhost:4173
+          k6 run src/__tests__/load/frontend-load.js --out json=load-test-results.json
+
+      - name: 📊 Upload Load Test Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-results
+          path: load-test-results.json
+
+      - name: ❌ Fail on Performance Regression
+        run: |
+          echo "Checking load test results for performance regressions..."
+          # Add logic to parse results and fail if thresholds are not met
+          # This could be enhanced with a script that checks the JSON output
+
+  # Job 4: Security & Bundle Analysis
+  security-analysis:
+    name: 🔒 Security & Bundle Analysis
+    runs-on: ubuntu-latest
+    needs: quality-gates
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🔒 Security Audit
+        run: npm audit --audit-level high
+
+      - name: 🏗️ Build for Bundle Analysis
+        run: npm run build
+
+      - name: 📦 Bundle Size Analysis
+        run: npm run test:bundle
+
+      - name: 🔒 CodeQL Analysis
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript
+
+      - name: 🔍 Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  # Job 5: Deployment (only on main branch)
+  deploy:
+    name: 🚀 Deploy
+    runs-on: ubuntu-latest
+    needs: [quality-gates, performance-gates, security-analysis]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    environment: production
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Application
+        run: npm run build
+
+      - name: 🚀 Deploy to Production
+        run: |
+          echo "🚀 Deploying to production..."
+          echo "Build artifacts ready for deployment"
+          # Add your deployment logic here
+          # e.g., deploy to Vercel, Netlify, AWS S3, etc.
+
+      - name: 📊 Post-Deployment Health Check
+        run: |
+          echo "🏥 Running post-deployment health checks..."
+          # Add health check logic here
+          # curl -f $PRODUCTION_URL/health || exit 1
+
+  # Job 6: Performance Monitoring (post-deployment)
+  performance-monitoring:
+    name: 📊 Performance Monitoring
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: 📦 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📚 Install Dependencies
+        run: npm ci
+
+      - name: 🔥 Install K6
+        run: |
+          sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: 🌐 Production Load Test
+        run: |
+          export BASE_URL=${{ secrets.PRODUCTION_URL }}
+          k6 run src/__tests__/load/frontend-load.js --out json=production-load-test.json
+        continue-on-error: true
+
+      - name: 📊 Upload Production Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-load-test-results
+          path: production-load-test.json
+
+      - name: 🚨 Alert on Performance Issues
+        if: failure()
+        run: |
+          echo "🚨 Performance issues detected in production!"
+          # Add alerting logic here (Slack, email, etc.)

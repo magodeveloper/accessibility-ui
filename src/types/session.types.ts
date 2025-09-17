@@ -1,4 +1,4 @@
-import type { BaseEntity } from './base.types';
+import type { BaseEntity, BaseResponse } from './base.types';
 
 // ===============================
 // ENTIDAD SESSION ALINEADA CON BACKEND REAL
@@ -42,14 +42,8 @@ export interface RefreshSessionRequest {
 
 // ===============================
 // BACKEND RESPONSE TYPES
+// RESPONSE TYPES
 // ===============================
-
-export interface BaseResponse<T> {
-  success: boolean;
-  message: string;
-  data?: T;
-  errors?: string[];
-}
 
 export interface GetSessionsResponse extends BaseResponse<Session[]> {}
 

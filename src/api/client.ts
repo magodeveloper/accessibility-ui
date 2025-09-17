@@ -5,7 +5,7 @@ import type { ApiError, ApiResponse } from '@/types/common.types';
 import { SecureStorage } from '@/utils/secureStorage';
 import { InputSanitizer, SecurityValidators } from '@/utils/security';
 
-import API_CONFIG from './config';
+import { API_CONFIG } from './config';
 
 // Configuración de retry
 const RETRY_CONFIG = {
@@ -109,6 +109,12 @@ apiClient.interceptors.response.use(
 
     // Verificar si la respuesta tiene el formato esperado
     if (response.data && typeof response.data === 'object') {
+      // EXCEPCIÓN: Endpoints de auth devuelven datos directamente, no envueltos en ApiResponse
+      if (response.config.url?.includes('/Auth/') || response.config.url?.includes('/auth/')) {
+        // Para auth endpoints, los datos vienen directamente
+        return response;
+      }
+
       // Si es una ApiResponse estándar, verificar success
       if ('success' in response.data && !response.data.success) {
         const apiError = response.data;

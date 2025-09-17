@@ -90,6 +90,12 @@ const AnalysisPage = lazy(() =>
   })),
 );
 
+const AnalysisResultsPage = lazy(() =>
+  import('@/features/analysis/pages/AnalysisResultsPage').then(module => ({
+    default: module.default,
+  })),
+);
+
 const HistoryPage = lazy(() =>
   import('@/features/history/pages/HistoryPage').then(module => ({
     default: module.HistoryPage,
@@ -194,6 +200,22 @@ export const AppRouter = memo(() => {
           }
         />
         <Route
+          path="/analysis"
+          element={
+            <LazyWrapper>
+              <AnalysisPage />
+            </LazyWrapper>
+          }
+        />
+        <Route
+          path="/analysis/results/:id"
+          element={
+            <LazyWrapper>
+              <AnalysisResultsPage />
+            </LazyWrapper>
+          }
+        />
+        <Route
           path="/dashboard"
           element={
             <LazyWrapper>
@@ -206,6 +228,16 @@ export const AppRouter = memo(() => {
           element={
             <LazyWrapper>
               <DashboardPage />
+            </LazyWrapper>
+          }
+        />
+
+        {/* Ruta de preferencias - ACCESO LIBRE PARA PRESENTACIÓN */}
+        <Route
+          path="/preferences"
+          element={
+            <LazyWrapper>
+              <PreferencePage />
             </LazyWrapper>
           }
         />

@@ -19,7 +19,6 @@ import { DEFAULT_USER_PREFERENCES, APP_CONFIG } from '@/constants/defaultSetting
 import { useAuth } from '@/hooks/useAuth';
 import { useNotify } from '@/hooks/useNotify';
 import { usePreferences } from '@/hooks/usePreferences';
-import { NotificationProvider } from '@/providers/NotificationProvider';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useSessionStore } from '@/store/sessionStore';
 
@@ -147,11 +146,17 @@ SessionLogic.displayName = 'SessionLogic';
 const AppLogic = memo(() => {
   const { i18n: hookI18n } = useTranslation();
 
-  // Obtener preferencias del usuario con valores por defecto
-  const { preferences } = usePreferences();
-  const language = preferences?.language ?? DEFAULT_USER_PREFERENCES.language;
-  const visualTheme = preferences?.visualTheme ?? DEFAULT_USER_PREFERENCES.visualTheme;
-  const fontSize = preferences?.fontSize ?? DEFAULT_USER_PREFERENCES.fontSize;
+  // Obtener preferencias del usuario desde ambos stores
+  const { preferences } = usePreferences(); // Preferencias del backend
+  const { userPreferences } = usePreferencesStore(); // Preferencias locales (inmediatas)
+
+  // Usar preferencias locales como primera opción, fallback a backend y después defaults
+  const language =
+    userPreferences.language || preferences?.language || DEFAULT_USER_PREFERENCES.language;
+  const visualTheme =
+    userPreferences.visualTheme || preferences?.visualTheme || DEFAULT_USER_PREFERENCES.visualTheme;
+  const fontSize =
+    userPreferences.fontSize || preferences?.fontSize || DEFAULT_USER_PREFERENCES.fontSize;
 
   // ===============================
   // CONFIGURACIÓN DE IDIOMA
@@ -210,7 +215,7 @@ const AppLogic = memo(() => {
   }, [language, hookI18n]);
 
   // ===============================
-  // CONFIGURACIÓN DE TEMA
+  // CONFIGURACIÓN DE TEMA Y APLICACIÓN AUTOMÁTICA
   // ===============================
 
   /**
@@ -220,6 +225,12 @@ const AppLogic = memo(() => {
   const theme = useMemo(() => {
     const baseTheme = visualTheme === 'dark' ? darkTheme : lightTheme;
     return getScaledTheme(baseTheme, fontSize);
+  }, [visualTheme, fontSize]);
+
+  // Aplicar tema al DOM automáticamente
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', visualTheme);
+    document.documentElement.style.fontSize = `${fontSize}px`;
   }, [visualTheme, fontSize]);
 
   // Mapeo de tema para Toaster
@@ -234,10 +245,8 @@ const AppLogic = memo(() => {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <NotificationProvider>
-        <SessionLogic />
-        <AppRouter />
-      </NotificationProvider>
+      <SessionLogic />
+      <AppRouter />
 
       {/* Configuración de notificaciones toast */}
       <Toaster

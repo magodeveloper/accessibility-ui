@@ -1,6 +1,6 @@
 import { DefaultSettings } from '@/constants/defaultSettings';
 
-const getTypography = (baseFontSize: number = DefaultSettings.font_size) => ({
+const getTypography = (baseFontSize: number = DefaultSettings.fontSize) => ({
   fontFamily: ['"Roboto"', 'Arial', 'sans-serif'].join(','),
   fontSize: baseFontSize,
 

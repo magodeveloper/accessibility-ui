@@ -53,10 +53,13 @@ export const useAnalysis = (id: number, enabled = true) => {
   });
 };
 
-export const useAnalysisMetrics = (userId?: string) => {
+export const useAnalysisMetrics = (userId?: number | string) => {
+  const parsedUserId = typeof userId === 'string' ? parseInt(userId, 10) : userId;
   return useQuery({
-    queryKey: userId ? analysisKeys.userMetrics(userId) : analysisKeys.metrics(),
-    queryFn: () => analysisService.getMetrics(userId),
+    queryKey: parsedUserId
+      ? analysisKeys.userMetrics(parsedUserId.toString())
+      : analysisKeys.metrics(),
+    queryFn: () => analysisService.getMetrics(parsedUserId),
     staleTime: 10 * 60 * 1000,
   });
 };

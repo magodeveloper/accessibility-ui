@@ -9,6 +9,7 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
+import PersonIcon from '@mui/icons-material/Person';
 import SettingsIcon from '@mui/icons-material/Settings';
 import TextDecreaseIcon from '@mui/icons-material/TextDecrease';
 import TextIncreaseIcon from '@mui/icons-material/TextIncrease';
@@ -35,8 +36,6 @@ import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { DEFAULT_USER_PREFERENCES } from '@/constants/defaultSettings';
-import { useNotify } from '@/hooks/useNotify';
 import { useRoutePreload } from '@/hooks/useRoutePreload';
 import { useUsers } from '@/hooks/useUsers';
 import { usePreferencesStore } from '@/store/preferencesStore';
@@ -52,6 +51,7 @@ const MENU_ICON_MAP = {
   home: HomeIcon,
   analytics: BarChartIcon,
   wcag: ChecklistIcon,
+  preferences: PersonIcon,
   settings: SettingsIcon,
   history: HistoryIcon,
   info: InfoIcon,
@@ -120,16 +120,11 @@ const Header = memo<HeaderProps>(
   }) => {
     const { t, i18n } = useTranslation();
     const { isAuthenticated, logout: logoutMutation } = useUsers();
-    const { userPreferences, setLanguage, setVisualTheme, increaseFontSize, decreaseFontSize } =
-      usePreferencesStore();
+    const { userPreferences, updateMultiplePreferences } = usePreferencesStore();
     const navigate = useNavigate();
     const theme = useTheme();
-    const notify = useNotify();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [drawerOpen, setDrawerOpen] = useState(false);
-
-    // Estado local para preferencias de usuarios no autenticados
-    const [guestPreferences, setGuestPreferences] = useState(DEFAULT_USER_PREFERENCES);
 
     // Función de logout que maneja el evento y llama a la mutación
     const handleLogout = useCallback(() => {
@@ -141,15 +136,10 @@ const Header = memo<HeaderProps>(
     // Hook para preloading de rutas
     const { createPreloadOnHover } = useRoutePreload();
 
-    // Obtener valores de las preferencias basado en el estado de autenticación
-    const effectivePreferences = useMemo(() => {
-      // Si el usuario está autenticado, usar sus preferencias guardadas
-      // Si no está autenticado, usar las preferencias de invitado o por defecto
-      return isAuthenticated ? userPreferences : guestPreferences;
-    }, [isAuthenticated, userPreferences, guestPreferences]);
-
-    const language = effectivePreferences.language as Language;
-    const visual_theme = effectivePreferences.visualTheme as 'light' | 'dark';
+    // Para usuarios no autenticados, también usamos el store global
+    // Esto asegura que AppWithProviders vea los cambios
+    const language = userPreferences.language as Language;
+    const visual_theme = userPreferences.visualTheme as 'light' | 'dark';
 
     // Callback memoizado para cambio de idioma
     const handleLanguageChange = useCallback(
@@ -157,78 +147,38 @@ const Header = memo<HeaderProps>(
         const newLang = event.target.value as Language;
         i18n.changeLanguage(newLang);
 
-        // Actualizar las preferencias según el estado de autenticación
-        if (isAuthenticated) {
-          setLanguage(newLang);
-        } else {
-          setGuestPreferences(prev => ({ ...prev, language: newLang }));
-        }
+        // Siempre actualizar el store global para que AppWithProviders vea los cambios
+        updateMultiplePreferences({ language: newLang });
 
         onLanguageChange?.(newLang);
-
-        notify.showSuccess(
-          t('header.languageChanged'),
-          t('header.languageChangedTo', { language: t(`languages.${newLang}`) }),
-        );
       },
-      [i18n, setLanguage, onLanguageChange, notify, t, isAuthenticated, setGuestPreferences],
+      [i18n, updateMultiplePreferences, onLanguageChange],
     );
 
     // Callback memoizado para cambio de tema
     const toggleTheme = useCallback(() => {
       const newTheme = visual_theme === 'dark' ? 'light' : 'dark';
 
-      // Actualizar las preferencias según el estado de autenticación
-      if (isAuthenticated) {
-        setVisualTheme(newTheme);
-      } else {
-        setGuestPreferences(prev => ({ ...prev, visualTheme: newTheme }));
-      }
+      // Siempre actualizar el store global para que AppWithProviders vea los cambios
+      updateMultiplePreferences({ visualTheme: newTheme });
 
       onThemeChange?.(newTheme);
-
-      notify.showInfo(
-        t('header.themeChanged'),
-        t('header.themeChangedTo', { theme: t(`themes.${newTheme}`) }),
-      );
-    }, [
-      visual_theme,
-      setVisualTheme,
-      onThemeChange,
-      notify,
-      t,
-      isAuthenticated,
-      setGuestPreferences,
-    ]);
+    }, [visual_theme, updateMultiplePreferences, onThemeChange]);
 
     // Callbacks para cambio de tamaño de fuente
     const handleIncreaseFontSize = useCallback(() => {
-      // Actualizar las preferencias según el estado de autenticación
-      if (isAuthenticated) {
-        increaseFontSize();
-      } else {
-        setGuestPreferences(prev => ({
-          ...prev,
-          fontSize: Math.min(prev.fontSize + 1, 24), // Límite máximo
-        }));
-      }
-
-      notify.showInfo(t('accessibility.increaseFont'), t('accessibility.fontSizeIncreased'));
-    }, [increaseFontSize, notify, t, isAuthenticated, setGuestPreferences]);
+      const currentSize = userPreferences.fontSize;
+      const newSize = Math.min(currentSize + 1, 24); // Límite máximo
+      // Siempre actualizar el store global para que AppWithProviders vea los cambios
+      updateMultiplePreferences({ fontSize: newSize });
+    }, [updateMultiplePreferences, userPreferences.fontSize]);
 
     const handleDecreaseFontSize = useCallback(() => {
-      // Actualizar las preferencias según el estado de autenticación
-      if (isAuthenticated) {
-        decreaseFontSize();
-      } else {
-        setGuestPreferences(prev => ({
-          ...prev,
-          fontSize: Math.max(prev.fontSize - 1, 10), // Límite mínimo
-        }));
-      }
-
-      notify.showInfo(t('accessibility.decreaseFont'), t('accessibility.fontSizeDecreased'));
-    }, [decreaseFontSize, notify, t, isAuthenticated, setGuestPreferences]);
+      const currentSize = userPreferences.fontSize;
+      const newSize = Math.max(currentSize - 1, 10); // Límite mínimo
+      // Siempre actualizar el store global para que AppWithProviders vea los cambios
+      updateMultiplePreferences({ fontSize: newSize });
+    }, [updateMultiplePreferences, userPreferences.fontSize]);
 
     // Callback memoizado para toggle del drawer
     const toggleDrawer = useCallback(() => setDrawerOpen(prev => !prev), []);
@@ -250,16 +200,23 @@ const Header = memo<HeaderProps>(
         },
         { key: 'wcag', path: '/wcag', requiresAuth: false, icon: ChecklistIcon, label: 'WCAG' },
         {
+          key: 'preferences',
+          path: '/preferences',
+          requiresAuth: false,
+          icon: PersonIcon,
+          label: 'Preferencias',
+        },
+        {
           key: 'settings',
           path: '/settings',
-          requiresAuth: true,
+          requiresAuth: false,
           icon: SettingsIcon,
           label: 'Settings',
         },
         {
           key: 'history',
           path: '/history',
-          requiresAuth: true,
+          requiresAuth: false,
           icon: HistoryIcon,
           label: 'History',
         },
@@ -401,7 +358,7 @@ const Header = memo<HeaderProps>(
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {menuItems.map(item => {
             const IconComponent = customMenuItems
-              ? () => item.icon as ReactNode
+              ? item.icon
               : MENU_ICON_MAP[item.key as keyof typeof MENU_ICON_MAP];
 
             return (
@@ -456,7 +413,7 @@ const Header = memo<HeaderProps>(
             <List>
               {menuItems.map(item => {
                 const IconComponent = customMenuItems
-                  ? () => item.icon as ReactNode
+                  ? item.icon
                   : MENU_ICON_MAP[item.key as keyof typeof MENU_ICON_MAP];
 
                 return (
