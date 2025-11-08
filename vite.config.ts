@@ -19,12 +19,13 @@ export default defineConfig(({ mode }) => {
       port: 3000,
       host: true,
       strictPort: true,
-      // Proxy para redirigir /api/* al backend
+      // Proxy para redirigir /api/* al backend Gateway
       proxy: {
         '/api': {
           target: env.VITE_GATEWAY_URL || 'http://localhost:8100',
           changeOrigin: true,
           secure: false,
+          // Sin rewrite - mantener el path original /api/v1/translate
         },
       },
     },

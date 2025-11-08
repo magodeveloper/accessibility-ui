@@ -14,8 +14,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import TextDecreaseIcon from '@mui/icons-material/TextDecrease';
 import TextIncreaseIcon from '@mui/icons-material/TextIncrease';
 import AppBar from '@mui/material/AppBar';
+import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Drawer from '@mui/material/Drawer';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
@@ -37,7 +39,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useRoutePreload } from '@/hooks/useRoutePreload';
-import { useUsers } from '@/hooks/useUsers';
+import { useAuthStore } from '@/store/authStore';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import type { Language } from '@/types/common.types';
 
@@ -119,19 +121,18 @@ const Header = memo<HeaderProps>(
     className,
   }) => {
     const { t, i18n } = useTranslation();
-    const { isAuthenticated, logout: logoutMutation } = useUsers();
+    const { isAuthenticated, user, logout } = useAuthStore();
     const { userPreferences, updateMultiplePreferences } = usePreferencesStore();
     const navigate = useNavigate();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [drawerOpen, setDrawerOpen] = useState(false);
 
-    // Función de logout que maneja el evento y llama a la mutación
-    const handleLogout = useCallback(() => {
-      // Aquí deberías obtener el email del usuario actual
-      // Por ahora usamos un placeholder
-      logoutMutation('user@example.com');
-    }, [logoutMutation]);
+    // Función de logout que maneja el evento
+    const handleLogout = useCallback(async () => {
+      await logout();
+      navigate('/login');
+    }, [logout, navigate]);
 
     // Hook para preloading de rutas
     const { createPreloadOnHover } = useRoutePreload();
@@ -274,7 +275,7 @@ const Header = memo<HeaderProps>(
     // Renderización de controles memoizado
     const renderControls = useMemo(
       () => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {!isMobile && renderLanguageSelector}
 
           {!hideThemeSwitch && (
@@ -318,15 +319,68 @@ const Header = memo<HeaderProps>(
             </>
           )}
 
-          {isAuthenticated ? (
-            <Button color="inherit" onClick={handleLogout} startIcon={<LogoutIcon />}>
-              {!compact && !isMobile && t('header.logout')}
-            </Button>
+          {isAuthenticated && user ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              {/* Chip con nickname del usuario */}
+              {!isMobile && (
+                <Chip
+                  avatar={
+                    <Avatar
+                      sx={{
+                        bgcolor: 'primary.light',
+                        color: 'primary.contrastText',
+                        width: 32,
+                        height: 32,
+                      }}
+                    >
+                      {user.nickname?.charAt(0).toUpperCase() ||
+                        user.email?.charAt(0).toUpperCase()}
+                    </Avatar>
+                  }
+                  label={user.nickname || user.name || user.email}
+                  variant="outlined"
+                  sx={{
+                    color: 'white',
+                    borderColor: 'rgba(255, 255, 255, 0.5)',
+                    '& .MuiChip-label': {
+                      fontWeight: 500,
+                    },
+                  }}
+                />
+              )}
+
+              {/* Botón de logout elegante */}
+              <Tooltip title={t('header.logout')}>
+                <Button
+                  color="inherit"
+                  onClick={handleLogout}
+                  startIcon={<LogoutIcon />}
+                  variant="outlined"
+                  sx={{
+                    borderColor: 'rgba(255, 255, 255, 0.5)',
+                    '&:hover': {
+                      borderColor: 'white',
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    },
+                  }}
+                >
+                  {!compact && !isMobile && t('header.logout')}
+                </Button>
+              </Tooltip>
+            </Box>
           ) : (
             <Button
               color="inherit"
               onClick={() => navigate('/login')}
               startIcon={<LoginIcon />}
+              variant="outlined"
+              sx={{
+                borderColor: 'rgba(255, 255, 255, 0.5)',
+                '&:hover': {
+                  borderColor: 'white',
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                },
+              }}
               {...createPreloadOnHover('/login')}
             >
               {!compact && !isMobile && t('header.login')}
@@ -344,6 +398,7 @@ const Header = memo<HeaderProps>(
         handleIncreaseFontSize,
         handleDecreaseFontSize,
         isAuthenticated,
+        user,
         handleLogout,
         navigate,
         createPreloadOnHover,

@@ -3,7 +3,10 @@ import { encryptData, decryptData } from './crypto';
 
 export class SecureStorage {
   private static readonly TOKEN_KEY = 'auth_token_secure';
-  private static readonly ENCRYPTION_KEY = 'accessibility_app_key'; // En producción debe venir de variables de entorno
+
+  // 🔒 Usar variable de entorno en producción, fallback para desarrollo
+  private static readonly ENCRYPTION_KEY =
+    import.meta.env.VITE_ENCRYPTION_KEY || 'accessibility_app_key_dev_only';
 
   // Almacenar token de forma segura
   static setToken(token: string, expiresAt: string): void {
@@ -56,7 +59,13 @@ export class SecureStorage {
   // Limpiar token
   static clearToken(): void {
     sessionStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem('auth_token'); // Limpiar tokens legacy
+
+    // 🧹 Limpiar tokens legacy de localStorage
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth-storage'); // Store de Zustand antiguo
+    localStorage.removeItem('accessibility_token');
+    localStorage.removeItem('accessibility_user');
+    localStorage.removeItem('accessibility_expiresAt');
   }
 
   // Verificar si el token es válido
@@ -71,7 +80,7 @@ export class SecureStorage {
       setTimeout(() => {
         this.clearToken();
         // Disparar evento de expiración
-        window.dispatchEvent(new CustomEvent('token_expired'));
+        globalThis.dispatchEvent(new CustomEvent('token_expired'));
       }, timeout);
     }
   }

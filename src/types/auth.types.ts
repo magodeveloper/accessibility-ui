@@ -1,9 +1,10 @@
 // === TIPOS DE AUTENTICACIÓN ALINEADOS CON BACKEND ===
 
-// Respuesta real del login según la API
+// Respuesta real del login según la API de ms-users
+// Basado en: LoginResponseDto(string Token, DateTime? ExpiresAt, UserWithPreferenceReadDto User)
 export interface LoginResponse {
   token: string;
-  expiresAt: string; // ISO string
+  expiresAt: string; // DateTime? serializado como ISO string
   user: {
     id: number;
     nickname: string;
@@ -13,8 +14,8 @@ export interface LoginResponse {
     role: string; // 'user' | 'admin'
     status: string; // 'active' | 'inactive' | 'blocked'
     emailConfirmed: boolean;
-    lastLogin: string | null;
-    registrationDate: string;
+    lastLogin: string | null; // DateTime? serializado
+    registrationDate: string; // DateTime serializado
     createdAt: string;
     updatedAt: string;
     preference: {
@@ -26,11 +27,11 @@ export interface LoginResponse {
       visualTheme: string; // "light" | "dark"
       reportFormat: string; // "pdf" | "html" | "json" | "excel"
       notificationsEnabled: boolean;
-      aiResponseLevel: string; // "basic" | "intermediate" | "detailed"
+      aiResponseLevel: string | null; // "basic" | "intermediate" | "detailed"
       fontSize: number;
       createdAt: string;
       updatedAt: string;
-    };
+    } | null; // PreferenceReadDto? - puede ser null
   };
 }
 

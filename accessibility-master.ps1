@@ -166,7 +166,7 @@ function Show-SystemStatus {
     if ($runningContainers -contains "accessibility-ui") {
         Write-ColorOutput "📱 Frontend (Prod): http://localhost:3000" $Green
     }
-    if ($runningContainers -contains "accessibility-gateway") {
+    if ($runningContainers -contains "accessibility-gw") {
         Write-ColorOutput "🚪 Gateway: http://localhost:8100" $Green
     }
     if ($runningContainers -contains "accessibility-mw" -or $runningContainers -contains "accessibility-mw-dev") {

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
+import { createJSONStorage, devtools, persist } from 'zustand/middleware';
 
 import type { Preference, UserPreferences } from '../types/preference.types';
 
@@ -216,6 +216,9 @@ export const usePreferencesStore = create<PreferencesState>()(
       }),
       {
         name: 'accessibility-preferences',
+        // 🔒 Usar sessionStorage para usuarios no autenticados (se borra al cerrar navegador)
+        storage: createJSONStorage(() => sessionStorage),
+        // Solo persistir userPreferences (NO preferences que viene del backend)
         partialize: state => ({
           userPreferences: state.userPreferences,
           isLoaded: state.isLoaded,

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 
 import type { ApiError, ApiResponse } from '@/types/common.types';
 import { SecureStorage } from '@/utils/secureStorage';
-import { InputSanitizer, SecurityValidators } from '@/utils/security';
+import { SecurityValidators } from '@/utils/security';
 
 import { API_CONFIG } from './config';
 
@@ -55,10 +55,13 @@ apiClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Sanitizar datos de entrada
-    if (config.data && typeof config.data === 'object') {
-      config.data = InputSanitizer.sanitizeFormData(config.data);
-    }
+    // **NOTA**: NO sanitizar datos de request aquí porque:
+    // 1. El Gateway tiene su propia sanitización robusta
+    // 2. La sanitización HTML-encode rompe los paths y datos del API
+    // 3. Solo sanitizar datos cuando se renderizan en el DOM
+    // if (config.data && typeof config.data === 'object') {
+    //   config.data = InputSanitizer.sanitizeFormData(config.data);
+    // }
 
     // Agregar correlation ID para tracking
     config.headers['X-Correlation-ID'] =

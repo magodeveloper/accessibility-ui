@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { usersService } from '@/api/usersService';
+import { setAuthToken } from '@/api/client';
+import { authService } from '@/api/services/authService';
 import type { AuthState, LoginResponse } from '@/types/auth.types';
+import { SecureStorage } from '@/utils/secureStorage';
 
 interface AuthStore extends AuthState {
   // Acciones de autenticación
@@ -14,6 +16,7 @@ interface AuthStore extends AuthState {
   clearSession: () => void;
   refreshSession: () => Promise<boolean>;
   isSessionValid: () => boolean;
+  restoreSession: () => void; // 🆕 Nueva función para restaurar sesión desde SecureStorage
 
   // Gestión de usuario
   updateUser: (_userData: Partial<LoginResponse['user']>) => void;
@@ -38,15 +41,19 @@ export const useAuthStore = create<AuthStore>()(
       login: async (email: string, password: string): Promise<boolean> => {
         try {
           console.log('🔍 AuthStore: Iniciando login con', { email });
-          const response = await usersService.login({ email, password });
+          const response = await authService.login({ email, password });
           console.log('📡 AuthStore: Respuesta del servicio:', response);
 
           if (response) {
-            // Guardar toda la información de la sesión
+            // 🔒 SEGURIDAD: Token se guarda SOLO en SecureStorage (sessionStorage encriptado)
+            SecureStorage.setToken(response.token, response.expiresAt);
+            setAuthToken(response.token, response.expiresAt);
+
+            // Guardar información de sesión en estado (el token NO se persiste aquí)
             set({
               isAuthenticated: true,
               session: {
-                token: response.token,
+                token: response.token, // Este va a memoria, NO a sessionStorage por partialize
                 expiresAt: response.expiresAt,
                 user: response.user,
               },
@@ -68,26 +75,55 @@ export const useAuthStore = create<AuthStore>()(
 
       logout: async (): Promise<void> => {
         try {
-          // Hacer logout en el servicio
           const { user } = get();
+
+          // Intentar hacer logout en el servicio (si falla, no importa)
           if (user?.email) {
-            await usersService.logout(user.email);
+            try {
+              await authService.logout(user.email);
+              console.log('✅ AuthStore: Logout exitoso en backend');
+            } catch (backendError) {
+              console.warn(
+                '⚠️ AuthStore: Error en logout del backend (continuando con limpieza local):',
+                backendError,
+              );
+            }
           }
 
-          // Limpiar estado local
+          // SIEMPRE limpiar SecureStorage y header de Authorization
+          SecureStorage.clearToken();
+          setAuthToken(null);
+
+          // SIEMPRE limpiar estado local
           set({
             isAuthenticated: false,
             session: null,
             user: null,
             preferences: null,
           });
+
+          console.log('✅ AuthStore: Sesión limpiada localmente');
         } catch (error) {
-          console.error('Error en logout:', error);
+          console.error('❌ AuthStore: Error crítico en logout:', error);
+
+          // Intentar limpiar de todas formas
+          SecureStorage.clearToken();
+          setAuthToken(null);
+          set({
+            isAuthenticated: false,
+            session: null,
+            user: null,
+            preferences: null,
+          });
         }
       },
 
       // === GESTIÓN DE SESIÓN ===
       setSession: (data: LoginResponse) => {
+        // Guardar token en SecureStorage y configurar header de Authorization
+        SecureStorage.setToken(data.token, data.expiresAt);
+        setAuthToken(data.token, data.expiresAt);
+
         set({
           isAuthenticated: true,
           session: {
@@ -101,6 +137,10 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       clearSession: () => {
+        // Limpiar SecureStorage y header de Authorization
+        SecureStorage.clearToken();
+        setAuthToken(null);
+
         set({
           isAuthenticated: false,
           session: null,
@@ -125,6 +165,37 @@ export const useAuthStore = create<AuthStore>()(
         }
 
         return true;
+      },
+
+      // 🆕 Restaurar sesión desde SecureStorage al recargar la app
+      restoreSession: () => {
+        const { session, isAuthenticated } = get();
+
+        // Solo restaurar si hay sesión persistida pero sin token en memoria
+        if (isAuthenticated && session && !session.token) {
+          console.log('🔄 AuthStore: Restaurando token desde SecureStorage...');
+
+          // Intentar recuperar token de SecureStorage
+          const token = SecureStorage.getToken();
+
+          if (token) {
+            // Restaurar token en memoria y axios header
+            setAuthToken(token, session.expiresAt);
+
+            set({
+              session: {
+                ...session,
+                token, // Restaurar token en memoria
+              },
+            });
+
+            console.log('✅ AuthStore: Token restaurado exitosamente');
+          } else {
+            // Token expirado o no válido, limpiar sesión
+            console.log('⚠️ AuthStore: Token no válido, limpiando sesión');
+            get().clearSession();
+          }
+        }
       },
 
       isSessionValid: (): boolean => {
@@ -225,14 +296,50 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: 'auth-storage',
+      // ⚡ SEGURIDAD: Usar sessionStorage en lugar de localStorage
+      // El token JWT NO se persiste aquí (está en SecureStorage con sessionStorage)
+      // Solo guardamos datos del usuario y preferencias para evitar pérdida en recarga
+      storage: {
+        getItem: (name: string) => {
+          const value = sessionStorage.getItem(name);
+          return value ? JSON.parse(value) : null;
+        },
+        setItem: (name: string, value: unknown) => {
+          sessionStorage.setItem(name, JSON.stringify(value));
+        },
+        removeItem: (name: string) => {
+          sessionStorage.removeItem(name);
+        },
+      },
       partialize: state => ({
+        // 🔒 IMPORTANTE: NO guardar el token en el estado persistido
+        // El token se maneja exclusivamente en memoria + SecureStorage
         isAuthenticated: state.isAuthenticated,
-        session: state.session,
+        session: state.session
+          ? {
+              // Guardar solo metadatos, NO el token
+              token: '', // Token vacío en storage persistido
+              expiresAt: state.session.expiresAt,
+              user: state.session.user,
+            }
+          : null,
         user: state.user,
         preferences: state.preferences,
       }),
     },
   ),
 );
+
+// 🔄 Hook para inicializar la sesión al cargar la app
+export const initializeAuth = (): void => {
+  const store = useAuthStore.getState();
+  store.restoreSession();
+
+  // 🔒 Listener para limpiar sesión cuando el token expire
+  globalThis.addEventListener('token_expired', () => {
+    console.log('⚠️ Token expirado, limpiando sesión...');
+    store.clearSession();
+  });
+};
 
 export default useAuthStore;

@@ -19,6 +19,8 @@ import { DEFAULT_USER_PREFERENCES, APP_CONFIG } from '@/constants/defaultSetting
 import { useAuth } from '@/hooks/useAuth';
 import { useNotify } from '@/hooks/useNotify';
 import { usePreferences } from '@/hooks/usePreferences';
+import { usePreferencesSync } from '@/hooks/usePreferencesSync';
+import { useAuthStore } from '@/store/authStore';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useSessionStore } from '@/store/sessionStore';
 
@@ -69,27 +71,55 @@ const SessionLogic = memo(() => {
   const { showError } = useNotify();
   const hasValidSession = useSessionStore(state => state.hasValidSession);
   const { session, isAuthenticated } = useAuth();
-  const { userPreferences, setUserPreferences } = usePreferencesStore();
+  const { userPreferences, setUserPreferences, clearPreferences } = usePreferencesStore();
+  const { clearSession } = useAuthStore();
+
+  // 🔄 Sincronizar preferencias entre authStore y preferencesStore
+  usePreferencesSync();
 
   // ===============================
   // INICIALIZACIÓN DE PREFERENCIAS
   // ===============================
 
-  // Inicializar preferencias por defecto si no existen
+  /**
+   * Inicializar preferencias SOLO para usuarios NO autenticados
+   * Los usuarios autenticados obtienen sus preferencias automáticamente de usePreferencesSync
+   */
   useEffect(() => {
-    if (!userPreferences.language) {
-      setUserPreferences({
-        wcagVersion: '2.2',
-        wcagLevel: 'AA',
-        language: 'es',
-        visualTheme: 'light',
-        reportFormat: 'pdf',
-        notificationsEnabled: true,
-        aiResponseLevel: 'intermediate',
-        fontSize: 14,
-      });
+    // SOLO para usuarios NO AUTENTICADOS
+    if (!isAuthenticated) {
+      // Cargar defaults si no hay preferencias en sessionStorage
+      if (!userPreferences.language) {
+        console.log('🔧 Cargando preferencias por defecto (usuario no autenticado)');
+
+        setUserPreferences({
+          wcagVersion: '2.2',
+          wcagLevel: 'AA',
+          language: 'es',
+          visualTheme: 'light',
+          reportFormat: 'pdf',
+          notificationsEnabled: true,
+          aiResponseLevel: 'intermediate',
+          fontSize: 14,
+        });
+
+        console.log('✅ Preferencias por defecto cargadas');
+      } else {
+        console.log('✅ Preferencias cargadas desde sessionStorage');
+      }
     }
-  }, [userPreferences, setUserPreferences]);
+    // Los usuarios autenticados obtienen preferencias de usePreferencesSync
+  }, [isAuthenticated, setUserPreferences, userPreferences.language]);
+
+  /**
+   * Limpiar preferencias al hacer logout
+   */
+  useEffect(() => {
+    if (!isAuthenticated && !session) {
+      console.log('🧹 Limpiando preferencias (logout)');
+      clearPreferences();
+    }
+  }, [isAuthenticated, session, clearPreferences]);
 
   // ===============================
   // GESTIÓN DE SESIÓN
@@ -133,6 +163,31 @@ const SessionLogic = memo(() => {
       handleSessionExpired();
     }
   }, [session, isAuthenticated, handleSessionExpired]);
+
+  // Listener para eventos de autenticación desde el API client
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      console.warn('⚠️ Auth expired event detected');
+      clearSession();
+      handleSessionExpired();
+    };
+
+    const handleTokenExpired = () => {
+      console.warn('⚠️ Token expired event detected');
+      clearSession();
+      handleSessionExpired();
+    };
+
+    // Agregar event listeners
+    window.addEventListener('auth_expired', handleAuthExpired);
+    window.addEventListener('token_expired', handleTokenExpired);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('auth_expired', handleAuthExpired);
+      window.removeEventListener('token_expired', handleTokenExpired);
+    };
+  }, [clearSession, handleSessionExpired]);
 
   return null; // Este componente solo maneja lógica
 });

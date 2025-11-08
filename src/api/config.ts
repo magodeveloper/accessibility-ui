@@ -1,8 +1,9 @@
 // Archivo de configuración para el cliente API
 export const API_CONFIG = {
   // URLs base por ambiente
-  BASE_URL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8100',
-  GATEWAY_URL: import.meta.env.VITE_GATEWAY_URL ?? 'http://localhost:8100',
+  // Usar rutas relativas para que el proxy de Vite funcione
+  BASE_URL: import.meta.env.VITE_API_BASE_URL ?? '',
+  GATEWAY_URL: import.meta.env.VITE_GATEWAY_URL ?? '',
 
   // Timeouts
   TIMEOUT: 30000, // 30 segundos

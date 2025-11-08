@@ -72,7 +72,6 @@ export function useAuth() {
         if (success) {
           const redirectUrl = getRedirectUrl();
           showSuccess('Bienvenido', `Sesión iniciada como ${user?.name || email}`);
-          toast.success('Sesión iniciada exitosamente');
           navigate(redirectUrl, { replace: true });
           return true;
         }
@@ -172,13 +171,13 @@ export function useAuth() {
     const needsAuth = routeConfig.protected.some(route => currentPath.startsWith(route));
 
     if (needsAuth && !isAuthenticated) {
-      showWarning('Acceso restringido', 'Debes iniciar sesión para acceder a esta página');
+      showSuccess('Sesión finalizada');
       navigate('/login', {
         replace: true,
         state: { from: location },
       });
     }
-  }, [location, isAuthenticated, navigate, showWarning, routeConfig.protected]);
+  }, [location, isAuthenticated, navigate, showSuccess, routeConfig.protected]);
 
   /**
    * Monitoreo automático de expiración de sesión

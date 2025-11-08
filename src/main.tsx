@@ -9,6 +9,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { AppWithProviders } from './AppWithProviders.tsx';
+import { initializeAuth } from './store/authStore.ts';
 
 /**
  * Función principal simplificada para inicializar la aplicación
@@ -24,6 +25,9 @@ const initializeApp = (): void => {
   if (import.meta.env.DEV) {
     console.info('🚀 Inicializando AccessibilityApp...');
   }
+
+  // 🔒 Inicializar sistema de autenticación (restaurar token desde sessionStorage)
+  initializeAuth();
 
   const root = createRoot(rootElement);
 

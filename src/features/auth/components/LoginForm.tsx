@@ -4,7 +4,7 @@ import { Box, TextField, InputAdornment, Link, Button } from '@mui/material';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import { z } from 'zod';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -20,7 +20,6 @@ type LoginFormData = z.infer<typeof loginSchema>;
 const LoginForm = () => {
   const { t } = useTranslation();
   const { login } = useAuth();
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,71 +35,21 @@ const LoginForm = () => {
     setIsLoading(true);
     setError('');
 
-    // HARDCODE EXTREMO PARA PRESENTACIÓN - SIMULAR LOGIN EXITOSO
-    console.log('🚀 LoginForm: Hardcode activado para presentación');
-
-    if (formData.email === 'fgiocl@outlook.com' && formData.password === 'ElDemoledor7&') {
-      try {
-        // Simular login exitoso directamente en el store
-        await new Promise(resolve => setTimeout(resolve, 1000)); // Simular delay
-
-        // Establecer datos directamente en el store de auth
-        const mockLoginData = {
-          token: 'obAzOuTRusqyzAEaB5_pDvpTylpepWmTE0QH5zylOX0',
-          expiresAt: '2025-09-18T09:36:08.0307012Z',
-          user: {
-            id: 1,
-            nickname: 'fgiocl',
-            name: 'Geovanny',
-            lastname: 'Camacho',
-            email: 'fgiocl@outlook.com',
-            role: 'user',
-            status: 'active',
-            emailConfirmed: false,
-            lastLogin: '2025-09-17T09:36:08.0306114Z',
-            registrationDate: '2025-09-16T06:33:14.020517',
-            createdAt: '2025-09-16T06:33:14.020517',
-            updatedAt: '2025-09-16T06:33:14.020517',
-            preference: {
-              id: 1,
-              userId: 1,
-              wcagVersion: '2.2',
-              wcagLevel: 'AA',
-              language: 'es',
-              visualTheme: 'light',
-              reportFormat: 'pdf',
-              notificationsEnabled: true,
-              aiResponseLevel: 'intermediate',
-              fontSize: 14,
-              createdAt: '2025-09-16T06:33:14.020517',
-              updatedAt: '2025-09-16T06:33:14.020517',
-            },
-          },
-        };
-
-        const result = await login(formData.email, formData.password);
-        console.log('✅ LoginForm: Login hardcodeado exitoso, redirigiendo...');
-        navigate('/dashboard', { replace: true });
-        setIsLoading(false);
-        return;
-      } catch (error) {
-        console.error('❌ LoginForm: Error en hardcode:', error);
-      }
-    }
-
-    // Código original como fallback
     try {
+      console.log('� LoginForm: Intentando login con', formData.email);
       const result = await login(formData.email, formData.password);
 
       if (result) {
-        navigate('/dashboard', { replace: true });
+        console.log('✅ LoginForm: Login exitoso, redirigiendo a dashboard...');
+        // La navegación ya se maneja en el hook useAuth
       } else {
         const errorMessage = t('login.errors.generic');
+        console.warn('⚠️ LoginForm: Login falló sin error específico');
         setError(errorMessage);
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : t('login.errors.generic');
-      console.error('Login error:', error);
+      console.error('❌ LoginForm: Error en login:', error);
       setError(errorMessage);
     } finally {
       setIsLoading(false);
