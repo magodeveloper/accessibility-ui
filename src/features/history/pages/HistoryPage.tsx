@@ -21,8 +21,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageMetaTags } from '@/components/seo/PageMetaTags';
-
-import { MainLayout } from '../../../components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 // Datos simulados para la demostración
 const mockAnalysisData = [

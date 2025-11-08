@@ -4,7 +4,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { MainLayout } from '@/components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 import { RegisterForm } from '../components/RegisterForm';
 

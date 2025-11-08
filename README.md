@@ -106,8 +106,6 @@ accessibility-ui/
 │   │   └── Header.tsx                        # Header aplicación
 │   ├── 📂 constants/                         # Constantes aplicación
 │   │   └── defaultSettings.ts                # Configuración por defecto
-│   ├── 📂 contexts/                          # Contextos React
-│   │   └── NotificationContext.ts            # Contexto notificaciones
 │   ├── 📂 data/                              # Datos estáticos y metadatos
 │   │   └── wcagCriteriaMetadata.ts           # Metadatos criterios WCAG
 │   ├── 📂 features/                          # Features principales
@@ -180,8 +178,6 @@ accessibility-ui/
 │   │   └── helpers.ts                        # Helpers i18n
 │   ├── 📂 pages/                             # Páginas principales
 │   │   └── NotFoundPage.tsx                  # Página 404
-│   ├── 📂 providers/                         # Providers React
-│   │   └── NotificationProvider.tsx          # Provider notificaciones
 │   ├── 📂 routes/                            # Sistema routing
 │   │   ├── AppRouter.tsx                     # Router principal
 │   │   ├── index.ts                          # Exportaciones routing

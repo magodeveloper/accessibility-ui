@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { MainLayout } from '@/components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 import { WcagCriteriaForm } from '../components/WcagCriteriaForm';
 

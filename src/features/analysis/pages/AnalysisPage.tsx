@@ -5,8 +5,8 @@ import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { MainLayout } from '@/components/layout/MainLayout';
 import { AnalysisForm } from '@/features/analysis/components/AnalysisForm';
+import { MainLayout } from '@/views/MainLayout';
 
 export const AnalysisPage = () => {
   const { t } = useTranslation();

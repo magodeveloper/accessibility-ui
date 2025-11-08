@@ -4,7 +4,7 @@
  * preferencias de usuario, límites de validación y constantes de configuración.
  *
  * @author AccessibilityApp Team
- * @version 2.0.0
+ * @version 1.0.0
  */
 
 import type { UserPreferences, WcagVersion, WcagLevel, AiResponseLevel, Preference } from '@/types';

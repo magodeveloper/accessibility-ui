@@ -7,11 +7,11 @@
  * @version 1.0.0
  */
 
+import type { ReactNode } from 'react';
 import { memo, useMemo } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
-import { useRouteTranslations } from '@/hooks/useRouteTranslations';
-import { useAuthStore } from '@/store/authStore';
+import { useAuth } from '@/hooks/useAuth';
 
 // ===============================
 // INTERFACES
@@ -25,10 +25,8 @@ interface PublicRouteProps {
   redirectTo?: string;
   /** Permitir acceso incluso si está autenticado */
   allowAuthenticated?: boolean;
-  /** Mensaje personalizado de bienvenida */
-  welcomeMessage?: string;
-  /** Clave de traducción personalizada para el mensaje de bienvenida */
-  welcomeMessageKey?: string;
+  /** Componentes hijos a renderizar */
+  children?: ReactNode;
 }
 
 // ===============================
@@ -41,15 +39,13 @@ interface PublicRouteProps {
  *
  * @param redirectTo - Ruta de destino para usuarios autenticados (default: "/")
  * @param allowAuthenticated - Permite acceso a usuarios autenticados
- * @param welcomeMessage - Mensaje personalizado de bienvenida
- * @param welcomeMessageKey - Clave de traducción para el mensaje
- * @returns Outlet para rutas hijas o Navigate para redirección
+ * @param children - Componentes hijos a renderizar (si no se usa Outlet)
+ * @returns Children, Outlet para rutas hijas o Navigate para redirección
  */
 export const PublicRoute = memo<PublicRouteProps>(
-  ({ redirectTo = '/', allowAuthenticated = false, welcomeMessage, welcomeMessageKey }) => {
-    const { isAuthenticated, user } = useAuthStore();
+  ({ redirectTo = '/', allowAuthenticated = false, children }) => {
+    const { isAuthenticated, user } = useAuth();
     const location = useLocation();
-    const { getPublicRouteWelcomeMessage } = useRouteTranslations();
 
     // Memoizar el elemento de navegación para optimizar rendimiento
     const navigationElement = useMemo(() => {
@@ -57,19 +53,11 @@ export const PublicRoute = memo<PublicRouteProps>(
         // Si está autenticado y no se permite, redirigir
         const destination = (location.state as { from?: string } | null)?.from || redirectTo;
 
-        // Usar el hook personalizado para obtener el mensaje de bienvenida
-        const message = getPublicRouteWelcomeMessage({
-          userName: user?.name,
-          message: welcomeMessage,
-          messageKey: welcomeMessageKey,
-        });
-
         return (
           <Navigate
             to={destination}
             replace
             state={{
-              message,
               fromPublicRoute: true,
               user: user?.name || 'Usuario',
             }}
@@ -77,24 +65,20 @@ export const PublicRoute = memo<PublicRouteProps>(
         );
       }
       return null;
-    }, [
-      isAuthenticated,
-      allowAuthenticated,
-      redirectTo,
-      location.state,
-      user,
-      welcomeMessage,
-      welcomeMessageKey,
-      getPublicRouteWelcomeMessage,
-    ]);
+    }, [isAuthenticated, allowAuthenticated, redirectTo, location.state, user]);
 
     // Si debe redirigir, mostrar navegación
     if (navigationElement) {
       return navigationElement;
     }
 
-    // Renderizar rutas hijas con contexto del usuario
-    return <Outlet context={{ user: isAuthenticated ? user : null }} />;
+    // Si hay children, renderizarlos directamente
+    // De lo contrario, usar Outlet para rutas anidadas
+    return children ? (
+      <>{children}</>
+    ) : (
+      <Outlet context={{ user: isAuthenticated ? user : null }} />
+    );
   },
 );
 

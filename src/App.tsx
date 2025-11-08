@@ -22,11 +22,9 @@ import { useAuthStore } from '@/store/authStore';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useSessionStore } from '@/store/sessionStore';
 
-import { AppRouterSimple } from './routes/AppRouterSimple';
+import { AppRouter } from './routes';
 import { darkTheme, lightTheme } from './theme';
 import { getScaledTheme } from './theme/getScaledTheme';
-
-import './styles/accessibility.css';
 
 // ===============================
 // CONFIGURACIÓN DE QUERY CLIENT
@@ -57,7 +55,6 @@ const queryClient = createQueryClient();
 
 /**
  * Componente que maneja la lógica de sesión
- * Debe estar dentro del NotificationProvider
  */
 const SessionLogic = memo(() => {
   const hasValidSession = useSessionStore(state => state.hasValidSession);
@@ -222,7 +219,7 @@ const AppLogic = memo(() => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <SessionLogic />
-      <AppRouterSimple />
+      <AppRouter />
 
       {/* Configuración de notificaciones toast */}
       <Toaster

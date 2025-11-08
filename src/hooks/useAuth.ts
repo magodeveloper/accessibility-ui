@@ -35,11 +35,21 @@ export function useAuth() {
 
   /**
    * Configuración de rutas - usando useMemo para optimizar
+   * NOTA: Autenticación opcional - solo /settings y /profile requieren login
    */
   const routeConfig = useMemo(
     () => ({
-      protected: ['/dashboard', '/analysis', '/reports', '/settings', '/profile'],
-      public: ['/login', '/register', '/forgot-password', '/reset-password', '/'],
+      protected: ['/settings', '/profile', '/history'],
+      public: [
+        '/login',
+        '/register',
+        '/forgot-password',
+        '/reset-password',
+        '/',
+        '/dashboard',
+        '/analysis',
+        '/reports',
+      ],
     }),
     [],
   );
@@ -164,20 +174,9 @@ export function useAuth() {
   }, [refreshSession, showSuccess]);
 
   /**
-   * Verificar protección automática de rutas
+   * NOTA: La verificación de rutas protegidas se maneja en ProtectedRoute y PublicRoute
+   * No se hace aquí para evitar verificaciones redundantes y re-renders innecesarios
    */
-  useEffect(() => {
-    const currentPath = location.pathname;
-    const needsAuth = routeConfig.protected.some(route => currentPath.startsWith(route));
-
-    if (needsAuth && !isAuthenticated) {
-      showSuccess('Sesión finalizada');
-      navigate('/login', {
-        replace: true,
-        state: { from: location },
-      });
-    }
-  }, [location, isAuthenticated, navigate, showSuccess, routeConfig.protected]);
 
   /**
    * Monitoreo automático de expiración de sesión
@@ -191,7 +190,6 @@ export function useAuth() {
         console.warn('⚠️ Sesión expirada - haciendo logout silencioso');
         // NO mostrar notificación - demasiado agresivo
         logout(false); // Logout silencioso
-        return;
       }
 
       // DESACTIVADO: Warning de sesión por expirar

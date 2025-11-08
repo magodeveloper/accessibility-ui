@@ -6,7 +6,7 @@ import { alpha, useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { MainLayout } from '@/components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 import { PreferenceForm } from '../components/PreferenceForm';
 

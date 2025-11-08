@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Header con navegación, autenticación, i18n y controles de accesibilidad
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ */
+
 import BarChartIcon from '@mui/icons-material/BarChart';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
@@ -43,7 +49,6 @@ import { useAuthStore } from '@/store/authStore';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import type { Language } from '@/types/common.types';
 
-// Constants memoizados
 const LANGUAGE_OPTIONS = [
   { code: 'es' as Language, label: 'Español', icon: '/icons/flags/es.svg' },
   { code: 'en' as Language, label: 'English', icon: '/icons/flags/en.svg' },
@@ -61,29 +66,10 @@ const MENU_ICON_MAP = {
 } as const;
 
 interface HeaderProps {
-  /**
-   * Mostrar en modo compacto (sin texto en botones)
-   * @default false
-   */
   compact?: boolean;
-  /**
-   * Ocultar selector de idioma
-   * @default false
-   */
   hideLanguageSelector?: boolean;
-  /**
-   * Ocultar controles de accesibilidad (font size)
-   * @default false
-   */
   hideAccessibilityControls?: boolean;
-  /**
-   * Ocultar switch de tema
-   * @default false
-   */
   hideThemeSwitch?: boolean;
-  /**
-   * Menú items personalizados (sobrescribe el menú por defecto)
-   */
   customMenuItems?: Array<{
     key: string;
     path: string;
@@ -91,24 +77,11 @@ interface HeaderProps {
     label: string;
     requiresAuth?: boolean;
   }>;
-  /**
-   * Callback ejecutado al cambiar idioma
-   */
   onLanguageChange?: (language: Language) => void;
-  /**
-   * Callback ejecutado al cambiar tema
-   */
   onThemeChange?: (theme: 'light' | 'dark') => void;
-  /**
-   * Clase CSS personalizada
-   */
   className?: string;
 }
 
-/**
- * Header optimizado de la aplicación
- * Proporciona navegación principal, controles de tema/idioma y autenticación
- */
 const Header = memo<HeaderProps>(
   ({
     compact = false,
@@ -128,107 +101,85 @@ const Header = memo<HeaderProps>(
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [drawerOpen, setDrawerOpen] = useState(false);
 
-    // Función de logout que maneja el evento
     const handleLogout = useCallback(async () => {
       await logout();
       navigate('/login');
     }, [logout, navigate]);
 
-    // Hook para preloading de rutas
     const { createPreloadOnHover } = useRoutePreload();
 
-    // Para usuarios no autenticados, también usamos el store global
-    // Esto asegura que AppWithProviders vea los cambios
     const language = userPreferences.language as Language;
     const visual_theme = userPreferences.visualTheme as 'light' | 'dark';
 
-    // Callback memoizado para cambio de idioma
     const handleLanguageChange = useCallback(
       (event: SelectChangeEvent<Language>) => {
         const newLang = event.target.value as Language;
         i18n.changeLanguage(newLang);
-
-        // Siempre actualizar el store global para que AppWithProviders vea los cambios
         updateMultiplePreferences({ language: newLang });
-
         onLanguageChange?.(newLang);
       },
       [i18n, updateMultiplePreferences, onLanguageChange],
     );
 
-    // Callback memoizado para cambio de tema
     const toggleTheme = useCallback(() => {
       const newTheme = visual_theme === 'dark' ? 'light' : 'dark';
-
-      // Siempre actualizar el store global para que AppWithProviders vea los cambios
       updateMultiplePreferences({ visualTheme: newTheme });
-
       onThemeChange?.(newTheme);
     }, [visual_theme, updateMultiplePreferences, onThemeChange]);
 
-    // Callbacks para cambio de tamaño de fuente
     const handleIncreaseFontSize = useCallback(() => {
       const currentSize = userPreferences.fontSize;
-      const newSize = Math.min(currentSize + 1, 24); // Límite máximo
-      // Siempre actualizar el store global para que AppWithProviders vea los cambios
+      const newSize = Math.min(currentSize + 1, 24);
       updateMultiplePreferences({ fontSize: newSize });
     }, [updateMultiplePreferences, userPreferences.fontSize]);
 
     const handleDecreaseFontSize = useCallback(() => {
       const currentSize = userPreferences.fontSize;
-      const newSize = Math.max(currentSize - 1, 10); // Límite mínimo
-      // Siempre actualizar el store global para que AppWithProviders vea los cambios
+      const newSize = Math.max(currentSize - 1, 10);
       updateMultiplePreferences({ fontSize: newSize });
     }, [updateMultiplePreferences, userPreferences.fontSize]);
 
-    // Callback memoizado para toggle del drawer
     const toggleDrawer = useCallback(() => setDrawerOpen(prev => !prev), []);
 
-    // Items de menú memoizados con soporte para customización
     const menuItems = useMemo(() => {
       if (customMenuItems) {
         return customMenuItems.filter(item => !item.requiresAuth || isAuthenticated);
       }
 
       const defaultItems = [
-        { key: 'home', path: '/', requiresAuth: false, icon: HomeIcon, label: 'Inicio' },
+        { key: 'home', path: '/', requiresAuth: false, icon: HomeIcon },
         {
           key: 'analytics',
           path: '/analytics',
           requiresAuth: false,
           icon: BarChartIcon,
-          label: 'Analytics',
         },
-        { key: 'wcag', path: '/wcag', requiresAuth: false, icon: ChecklistIcon, label: 'WCAG' },
+        { key: 'wcag', path: '/wcag', requiresAuth: false, icon: ChecklistIcon },
         {
           key: 'preferences',
           path: '/preferences',
           requiresAuth: false,
           icon: PersonIcon,
-          label: 'Preferencias',
         },
         {
           key: 'settings',
           path: '/settings',
           requiresAuth: false,
           icon: SettingsIcon,
-          label: 'Settings',
         },
         {
           key: 'history',
           path: '/history',
           requiresAuth: false,
           icon: HistoryIcon,
-          label: 'History',
         },
-        { key: 'info', path: '/info', requiresAuth: false, icon: InfoIcon, label: 'Info' },
-        { key: 'help', path: '/help', requiresAuth: false, icon: HelpIcon, label: 'Help' },
+        { key: 'info', path: '/info', requiresAuth: false, icon: InfoIcon },
+        { key: 'help', path: '/help', requiresAuth: false, icon: HelpIcon },
       ];
 
       return defaultItems.filter(item => !item.requiresAuth || isAuthenticated);
     }, [customMenuItems, isAuthenticated]);
 
-    // Renderización del selector de idioma memoizado
     const renderLanguageSelector = useMemo(() => {
       if (hideLanguageSelector) return null;
 
@@ -272,7 +223,6 @@ const Header = memo<HeaderProps>(
       );
     }, [hideLanguageSelector, language, handleLanguageChange, t]);
 
-    // Renderización de controles memoizado
     const renderControls = useMemo(
       () => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -348,8 +298,6 @@ const Header = memo<HeaderProps>(
                   }}
                 />
               )}
-
-              {/* Botón de logout elegante */}
               <Tooltip title={t('header.logout')}>
                 <Button
                   color="inherit"
@@ -407,7 +355,6 @@ const Header = memo<HeaderProps>(
       ],
     );
 
-    // Renderización de botones de menú memoizado
     const renderMenuButtons = useMemo(
       () => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -418,8 +365,11 @@ const Header = memo<HeaderProps>(
 
             if (!IconComponent) return null;
 
+            const tooltipTitle =
+              customMenuItems && 'label' in item ? item.label : t(`menu.${item.key}`);
+
             return (
-              <Tooltip key={item.key} title={customMenuItems ? item.label : t(`menu.${item.key}`)}>
+              <Tooltip key={item.key} title={tooltipTitle}>
                 <IconButton
                   color="inherit"
                   onClick={() => navigate(item.path)}
@@ -475,6 +425,9 @@ const Header = memo<HeaderProps>(
 
                 if (!IconComponent) return null;
 
+                const listItemLabel =
+                  customMenuItems && 'label' in item ? item.label : t(`menu.${item.key}`);
+
                 return (
                   <ListItemButton
                     key={item.key}
@@ -487,7 +440,7 @@ const Header = memo<HeaderProps>(
                     <ListItemIcon>
                       <IconComponent />
                     </ListItemIcon>
-                    <ListItemText primary={customMenuItems ? item.label : t(`menu.${item.key}`)} />
+                    <ListItemText primary={listItemLabel} />
                   </ListItemButton>
                 );
               })}

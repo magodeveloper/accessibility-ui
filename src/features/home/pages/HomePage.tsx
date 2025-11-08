@@ -6,8 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { PageMetaTags } from '@/components/seo/PageMetaTags';
-
-import { MainLayout } from '../../../components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 export const HomePage = () => {
   const { t } = useTranslation();

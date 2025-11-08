@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Página principal Dashboard/Landing con hero, features y estadísticas
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ */
+
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BarChartIcon from '@mui/icons-material/BarChart';
@@ -16,19 +22,26 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
 import { alpha, useTheme } from '@mui/material/styles';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/hooks/useAuth';
+import { MainLayout } from '@/views/MainLayout';
 
 const MotionBox = motion(Box);
 const MotionCard = motion(Card);
 
-export const DashboardPage = () => {
+export const Dashboard = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -96,7 +109,6 @@ export const DashboardPage = () => {
 
   return (
     <MainLayout maxWidth={false} containerPadding={{ xs: 0, sm: 0 }}>
-      {/* Hero Section */}
       <Box
         sx={{
           position: 'relative',
@@ -124,7 +136,6 @@ export const DashboardPage = () => {
             transition={{ duration: 0.8 }}
             sx={{ textAlign: 'center', position: 'relative', zIndex: 1 }}
           >
-            {/* Badge */}
             <MotionBox
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -163,7 +174,6 @@ export const DashboardPage = () => {
               </Box>
             </MotionBox>
 
-            {/* Main Title */}
             <Typography
               variant="h1"
               sx={{
@@ -177,14 +187,13 @@ export const DashboardPage = () => {
                 lineHeight: 1.2,
               }}
             >
-              Accesibilidad Web
+              {t('dashboard.landing.hero.title')}
               <br />
               <Box component="span" sx={{ fontWeight: 600, fontSize: '0.85em' }}>
-                Inteligente y Poderosa
+                {t('dashboard.landing.hero.subtitle')}
               </Box>
             </Typography>
 
-            {/* Subtitle */}
             <Typography
               variant="h5"
               sx={{
@@ -212,18 +221,12 @@ export const DashboardPage = () => {
               .
             </Typography>
 
-            {/* CTA Buttons */}
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
               <Button
                 variant="contained"
                 size="large"
                 endIcon={<SpeedIcon />}
-                onClick={() => {
-                  console.log('🚀 [DEBUG] Botón "Análisis Rápido" clickeado');
-                  console.log('🚀 [DEBUG] isAuthenticated:', isAuthenticated);
-                  console.log('🚀 [DEBUG] Navegando a /analysis...');
-                  navigate('/analysis');
-                }}
+                onClick={() => navigate('/analysis')}
                 sx={{
                   py: 1.8,
                   px: 4,
@@ -275,12 +278,7 @@ export const DashboardPage = () => {
                 variant="outlined"
                 size="large"
                 endIcon={<InsightsIcon />}
-                onClick={() => {
-                  console.log('📊 [DEBUG] Botón "Ver Criterios WCAG" clickeado');
-                  console.log('📊 [DEBUG] isAuthenticated:', isAuthenticated);
-                  console.log('📊 [DEBUG] Navegando a /wcag...');
-                  navigate('/wcag');
-                }}
+                onClick={() => navigate('/wcag')}
                 sx={{
                   py: 1.8,
                   px: 4,
@@ -303,7 +301,6 @@ export const DashboardPage = () => {
               </Button>
             </Box>
 
-            {/* WCAG Levels */}
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 4 }}>
               {wcagLevels.map((item, idx) => (
                 <MotionBox
@@ -330,7 +327,6 @@ export const DashboardPage = () => {
         </Container>
       </Box>
 
-      {/* Stats Section */}
       <Container maxWidth="lg" sx={{ mt: -6, mb: 8, position: 'relative', zIndex: 2 }}>
         <Box
           sx={{
@@ -373,7 +369,6 @@ export const DashboardPage = () => {
         </Box>
       </Container>
 
-      {/* Features Section */}
       <Container maxWidth="lg" sx={{ py: 8 }}>
         <MotionBox
           initial={{ opacity: 0, y: 20 }}
@@ -472,56 +467,191 @@ export const DashboardPage = () => {
         </Box>
       </Container>
 
-      {/* CTA Section */}
-      <Box
-        sx={{
-          background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-          py: 10,
-          mt: 8,
-          position: 'relative',
-          overflow: 'hidden',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background:
-              'radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%)',
-            pointerEvents: 'none',
-          },
-        }}
-      >
-        <Container maxWidth="md">
-          <MotionBox
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            sx={{ textAlign: 'center', position: 'relative', zIndex: 1 }}
+      <Container maxWidth="lg" sx={{ py: 8 }}>
+        <MotionBox
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          sx={{ textAlign: 'center', mb: 6 }}
+        >
+          <Typography
+            variant="h2"
+            sx={{
+              fontSize: { xs: '2rem', md: '3rem' },
+              fontWeight: 800,
+              mb: 2,
+            }}
           >
-            <Typography
-              variant="h2"
-              sx={{
-                fontSize: { xs: '2rem', md: '3rem' },
-                fontWeight: 800,
-                color: 'white',
-                mb: 2,
-              }}
+            {t('dashboard.landing.wcagVersions.title')}
+          </Typography>
+          <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 800, mx: 'auto' }}>
+            {t('dashboard.landing.wcagVersions.subtitle')}
+          </Typography>
+        </MotionBox>
+
+        <MotionBox
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.2, duration: 0.6 }}
+        >
+          <TableContainer
+            component={Paper}
+            elevation={8}
+            sx={{
+              borderRadius: 3,
+              overflow: 'hidden',
+              background:
+                theme.palette.mode === 'dark'
+                  ? alpha(theme.palette.background.paper, 0.9)
+                  : 'white',
+            }}
+          >
+            <Table
+              sx={{ minWidth: 650 }}
+              aria-label={t('dashboard.landing.wcagVersions.tableAria')}
             >
-              {t('dashboard.landing.finalCta.title')}
-            </Typography>
-            <Typography
-              variant="h6"
-              sx={{
-                color: alpha('#fff', 0.9),
-                mb: 4,
-                fontSize: { xs: '1.1rem', md: '1.3rem' },
-              }}
-            >
-              {t('dashboard.landing.finalCta.description')}
-            </Typography>
+              <TableHead>
+                <TableRow
+                  sx={{
+                    background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                  }}
+                >
+                  <TableCell
+                    sx={{
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      py: 2.5,
+                    }}
+                  >
+                    {t('dashboard.landing.wcagVersions.table.version')}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      py: 2.5,
+                    }}
+                  >
+                    {t('dashboard.landing.wcagVersions.table.year')}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      py: 2.5,
+                    }}
+                  >
+                    {t('dashboard.landing.wcagVersions.table.totalCriteria')}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      py: 2.5,
+                    }}
+                  >
+                    {t('dashboard.landing.wcagVersions.table.newCriteria')}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      color: 'white',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      py: 2.5,
+                    }}
+                  >
+                    {t('dashboard.landing.wcagVersions.table.reinforcedAreas')}
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                <TableRow
+                  sx={{
+                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05) },
+                    transition: 'background-color 0.3s ease',
+                  }}
+                >
+                  <TableCell component="th" scope="row" sx={{ fontWeight: 600, fontSize: '1rem' }}>
+                    WCAG 2.0
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '1rem' }}>2008</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
+                    61
+                  </TableCell>
+                  <TableCell align="center" sx={{ color: 'text.secondary' }}>
+                    —
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '0.95rem' }}>
+                    {t('dashboard.landing.wcagVersions.table.wcag20Areas')}
+                  </TableCell>
+                </TableRow>
+                <TableRow
+                  sx={{
+                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05) },
+                    transition: 'background-color 0.3s ease',
+                  }}
+                >
+                  <TableCell component="th" scope="row" sx={{ fontWeight: 600, fontSize: '1rem' }}>
+                    WCAG 2.1
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '1rem' }}>2018</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
+                    78
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '1.1rem',
+                      color: 'primary.main',
+                    }}
+                  >
+                    17
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '0.95rem' }}>
+                    {t('dashboard.landing.wcagVersions.table.wcag21Areas')}
+                  </TableCell>
+                </TableRow>
+                <TableRow
+                  sx={{
+                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05) },
+                    transition: 'background-color 0.3s ease',
+                  }}
+                >
+                  <TableCell component="th" scope="row" sx={{ fontWeight: 600, fontSize: '1rem' }}>
+                    WCAG 2.2
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '1rem' }}>2023</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
+                    86
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: '1.1rem',
+                      color: 'secondary.main',
+                    }}
+                  >
+                    9
+                  </TableCell>
+                  <TableCell sx={{ fontSize: '0.95rem' }}>
+                    {t('dashboard.landing.wcagVersions.table.wcag22Areas')}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <Box sx={{ textAlign: 'center', mt: 6 }}>
             <Button
               variant="contained"
               size="large"
@@ -534,22 +664,20 @@ export const DashboardPage = () => {
                 fontWeight: 700,
                 borderRadius: 3,
                 textTransform: 'none',
-                bgcolor: 'white',
-                color: 'primary.main',
-                boxShadow: `0 8px 32px ${alpha('#000', 0.3)}`,
+                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                boxShadow: `0 8px 32px ${alpha(theme.palette.primary.main, 0.4)}`,
                 transition: 'all 0.3s ease',
                 '&:hover': {
-                  bgcolor: 'white',
                   transform: 'translateY(-4px) scale(1.05)',
-                  boxShadow: `0 12px 48px ${alpha('#000', 0.4)}`,
+                  boxShadow: `0 12px 48px ${alpha(theme.palette.primary.main, 0.5)}`,
                 },
               }}
             >
               {t('dashboard.landing.cta.getStarted')}
             </Button>
-          </MotionBox>
-        </Container>
-      </Box>
+          </Box>
+        </MotionBox>
+      </Container>
     </MainLayout>
   );
 };

@@ -313,6 +313,21 @@
         "medium": "Medio",
         "advanced": "Avanzado"
       },
+      "wcagVersions": {
+        "title": "Evolución de las Pautas WCAG",
+        "subtitle": "Conoce cómo han evolucionado los estándares de accesibilidad web a lo largo del tiempo",
+        "tableAria": "Tabla comparativa de versiones WCAG con criterios y áreas reforzadas",
+        "table": {
+          "version": "Versión",
+          "year": "Año",
+          "totalCriteria": "Criterios totales",
+          "newCriteria": "Criterios nuevos",
+          "reinforcedAreas": "Áreas reforzadas",
+          "wcag20Areas": "Principios fundamentales (POUR: Perceptible, Operable, Comprensible y Robusto)",
+          "wcag21Areas": "Dispositivos móviles, baja visión, accesibilidad cognitiva",
+          "wcag22Areas": "Objetivos táctiles, navegación secuencial, autenticación accesible"
+        }
+      },
       "finalCta": {
         "title": "¿Listo para mejorar la accesibilidad?",
         "description": "Únete a cientos de desarrolladores que confían en nuestra plataforma"

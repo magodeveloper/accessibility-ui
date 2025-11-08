@@ -27,8 +27,8 @@ const initializeI18n = async (): Promise<void> => {
         requestOptions: {
           cache: 'default',
         },
-        // Timeout para evitar colgajes
-        requestTimeout: 5000,
+        // Timeout reducido para evitar delays largos
+        requestTimeout: 2000, // Reducido de 5000 a 2000ms
       },
 
       detection: {

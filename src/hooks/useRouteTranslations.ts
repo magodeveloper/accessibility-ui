@@ -4,7 +4,7 @@
  * de routing, incluyendo mensajes de autenticación y redirección.
  *
  * @author AccessibilityApp Team
- * @version 2.0.0
+ * @version 1.0.0
  */
 
 import { useTranslation } from 'react-i18next';

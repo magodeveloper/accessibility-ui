@@ -8,7 +8,7 @@ import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
-import { MainLayout } from '../../../components/layout/MainLayout';
+import { MainLayout } from '@/views/MainLayout';
 
 export const HelpPage = () => {
   const { t } = useTranslation();

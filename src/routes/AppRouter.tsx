@@ -4,18 +4,20 @@
  * y públicas, incluyendo manejo de autenticación y navegación.
  *
  * @author AccessibilityApp Team
- * @version 2.0.0
+ * @version 1.0.0
  */
 
 import { memo, lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { Dashboard } from '@/views/Dashboard';
 
 import { Loading } from '../components/ui/Loading';
 import LazyWrapper from '../components/wrappers/LazyWrapper';
 import NotFoundPage from '../pages/NotFoundPage';
 
-import { ProtectedRoute } from './ProtectedRoute';
-import { PublicRoute } from './PublicRoute';
+import { ProtectedRoute, PublicRoute } from './index';
 
 // ===============================
 // LAZY LOADING DE PÁGINAS
@@ -37,7 +39,7 @@ const HelpPage = lazy(() =>
 );
 
 const HomePage = lazy(() =>
-  import('../features/home/pages/HomePage').then(module => ({
+  import('@/features/home/pages/HomePage').then(module => ({
     default: module.HomePage,
   })),
 );
@@ -45,12 +47,6 @@ const HomePage = lazy(() =>
 /**
  * Páginas de autenticación
  */
-const LoginPage = lazy(() =>
-  import('@/features/auth/pages/LoginPage').then(module => ({
-    default: module.LoginPage,
-  })),
-);
-
 const RegisterPage = lazy(() =>
   import('@/features/auth/pages/RegisterPage').then(module => ({
     default: module.RegisterPage,
@@ -78,18 +74,16 @@ const PreferencePage = lazy(() =>
 /**
  * Páginas principales de la aplicación
  */
-const DashboardPage = lazy(() =>
-  import('@/features/dashboard/pages/DashboardPage').then(module => ({
-    default: module.DashboardPage,
-  })),
-);
-
 const AnalysisPage = lazy(() =>
   import('@/features/analysis/pages/AnalysisPage').then(module => ({
     default: module.AnalysisPage,
   })),
 );
 
+/**
+ * Página de resultados de análisis
+ * Nota: Usa export default en lugar de named export
+ */
 const AnalysisResultsPage = lazy(() =>
   import('@/features/analysis/pages/AnalysisResultsPage').then(module => ({
     default: module.default,
@@ -122,43 +116,50 @@ export const AppRouter = memo(() => {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
-        {/* Rutas de autenticación */}
-        <Route element={<PublicRoute />}>
-          <Route
-            path="/login"
-            element={
-              <LazyWrapper minimal>
-                <LoginPage />
-              </LazyWrapper>
-            }
-          />
-          <Route
-            path="/register"
-            element={
+        {/* Ruta raíz - Redirige a dashboard */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        {/* Rutas de autenticación - Redirigen a dashboard si ya está autenticado */}
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <PublicRoute>
               <LazyWrapper minimal>
                 <RegisterPage />
               </LazyWrapper>
-            }
-          />
-          <Route
-            path="/forgot-password"
-            element={
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
               <LazyWrapper minimal>
                 <ForgotPasswordPage />
               </LazyWrapper>
-            }
-          />
-          <Route
-            path="/reset-password/:token"
-            element={
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/reset-password/:token"
+          element={
+            <PublicRoute>
               <LazyWrapper minimal>
                 <ResetPasswordPage />
               </LazyWrapper>
-            }
-          />
-        </Route>
+            </PublicRoute>
+          }
+        />
 
-        {/* Rutas públicas */}
+        {/* Rutas públicas - SIN GUARDS */}
         <Route
           path="/info"
           element={
@@ -215,24 +216,7 @@ export const AppRouter = memo(() => {
             </LazyWrapper>
           }
         />
-        <Route
-          path="/dashboard"
-          element={
-            <LazyWrapper>
-              <DashboardPage />
-            </LazyWrapper>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <LazyWrapper>
-              <DashboardPage />
-            </LazyWrapper>
-          }
-        />
-
-        {/* Ruta de preferencias - ACCESO LIBRE PARA PRESENTACIÓN */}
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route
           path="/preferences"
           element={
@@ -242,7 +226,7 @@ export const AppRouter = memo(() => {
           }
         />
 
-        {/* Rutas protegidas */}
+        {/* Rutas protegidas (opcional) */}
         <Route element={<ProtectedRoute />}>
           <Route
             path="/history"
@@ -261,7 +245,6 @@ export const AppRouter = memo(() => {
             }
           />
         </Route>
-
         {/* Página 404 para rutas no encontradas */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

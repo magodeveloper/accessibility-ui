@@ -238,6 +238,7 @@
     "home": "Home",
     "analytics": "Analytics",
     "wcag": "WCAG Criteria",
+    "preferences": "Preferences",
     "settings": "Settings",
     "history": "History",
     "info": "Information",
@@ -310,6 +311,21 @@
         "basic": "Basic",
         "medium": "Medium",
         "advanced": "Advanced"
+      },
+      "wcagVersions": {
+        "title": "Evolution of WCAG Guidelines",
+        "subtitle": "Learn how web accessibility standards have evolved over time",
+        "tableAria": "Comparative table of WCAG versions with criteria and reinforced areas",
+        "table": {
+          "version": "Version",
+          "year": "Year",
+          "totalCriteria": "Total criteria",
+          "newCriteria": "New criteria",
+          "reinforcedAreas": "Reinforced areas",
+          "wcag20Areas": "Fundamental principles (POUR: Perceivable, Operable, Understandable and Robust)",
+          "wcag21Areas": "Mobile devices, low vision, cognitive accessibility",
+          "wcag22Areas": "Touch targets, sequential navigation, accessible authentication"
+        }
       },
       "finalCta": {
         "title": "Ready to improve accessibility?",
