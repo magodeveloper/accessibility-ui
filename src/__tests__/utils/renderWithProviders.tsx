@@ -7,9 +7,8 @@ import React from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 
-import { theme } from '@/theme';
-
-import i18n from '@/i18n';
+import i18n from '@/i18n/config';
+import { lightTheme } from '@/theme';
 
 // Mock Query Client for tests
 const createTestQueryClient = () =>
@@ -46,7 +45,7 @@ const AllTheProviders = ({
   return (
     <QueryClientProvider client={testQueryClient}>
       <I18nextProvider i18n={i18n}>
-        <ThemeProvider theme={theme}>
+        <ThemeProvider theme={lightTheme}>
           <CssBaseline />
           <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>
         </ThemeProvider>
@@ -75,5 +74,4 @@ export * from '@testing-library/react';
 export { customRender as render };
 
 // Export utilities
-export { createTestQueryClient };
-export { AllTheProviders };
+export { AllTheProviders, createTestQueryClient };

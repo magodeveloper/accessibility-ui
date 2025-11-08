@@ -203,6 +203,17 @@ export const PreferenceForm = () => {
             ),
           },
         }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              boxShadow: theme => `0 4px 12px ${theme.palette.primary.main}15`,
+            },
+            '&.Mui-focused': {
+              boxShadow: theme => `0 4px 20px ${theme.palette.primary.main}25`,
+            },
+          },
+        }}
       />
 
       <TextField
@@ -221,6 +232,17 @@ export const PreferenceForm = () => {
                 <PersonIcon />
               </InputAdornment>
             ),
+          },
+        }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              boxShadow: theme => `0 4px 12px ${theme.palette.primary.main}15`,
+            },
+            '&.Mui-focused': {
+              boxShadow: theme => `0 4px 20px ${theme.palette.primary.main}25`,
+            },
           },
         }}
       />
@@ -244,6 +266,17 @@ export const PreferenceForm = () => {
             ),
           },
         }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              boxShadow: theme => `0 4px 12px ${theme.palette.primary.main}15`,
+            },
+            '&.Mui-focused': {
+              boxShadow: theme => `0 4px 20px ${theme.palette.primary.main}25`,
+            },
+          },
+        }}
       />
 
       <TextField
@@ -263,6 +296,17 @@ export const PreferenceForm = () => {
                 <LockIcon />
               </InputAdornment>
             ),
+          },
+        }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              boxShadow: theme => `0 4px 12px ${theme.palette.primary.main}15`,
+            },
+            '&.Mui-focused': {
+              boxShadow: theme => `0 4px 20px ${theme.palette.primary.main}25`,
+            },
           },
         }}
       />
@@ -287,6 +331,17 @@ export const PreferenceForm = () => {
                 <LockIcon />
               </InputAdornment>
             ),
+          },
+        }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              boxShadow: theme => `0 4px 12px ${theme.palette.primary.main}15`,
+            },
+            '&.Mui-focused': {
+              boxShadow: theme => `0 4px 20px ${theme.palette.primary.main}25`,
+            },
           },
         }}
       />
@@ -427,7 +482,7 @@ export const PreferenceForm = () => {
         )}
       />
 
-      <Box display="flex" gap={2} justifyContent="flex-end">
+      <Box display="flex" gap={2} justifyContent="flex-end" sx={{ mt: 2 }}>
         <Button
           type="button"
           variant="outlined"
@@ -435,6 +490,19 @@ export const PreferenceForm = () => {
           onClick={handleRestore}
           className="min-w-[120px]"
           startIcon={isRestoring ? <CircularProgress size={20} /> : <RestoreIcon />}
+          sx={{
+            fontWeight: 600,
+            borderWidth: 2,
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              borderWidth: 2,
+              transform: 'translateY(-2px)',
+              boxShadow: theme => `0 4px 12px ${theme.palette.action.hover}`,
+            },
+            '&:active': {
+              transform: 'translateY(0)',
+            },
+          }}
         >
           {isRestoring ? t('preferences.restoring') : t('preferences.restore')}
         </Button>
@@ -445,6 +513,23 @@ export const PreferenceForm = () => {
           disabled={isLoading || isRestoring}
           className="min-w-[120px]"
           startIcon={isLoading ? <CircularProgress size={20} /> : <SaveIcon />}
+          sx={{
+            fontWeight: 600,
+            background: theme =>
+              `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: theme => `0 6px 20px ${theme.palette.primary.main}40`,
+            },
+            '&:active': {
+              transform: 'translateY(0)',
+              boxShadow: theme => `0 3px 10px ${theme.palette.primary.main}30`,
+            },
+            '&.Mui-disabled': {
+              background: theme => theme.palette.action.disabledBackground,
+            },
+          }}
         >
           {isLoading ? t('preferences.saving') : t('preferences.save')}
         </Button>

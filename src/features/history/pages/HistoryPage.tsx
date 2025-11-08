@@ -1,20 +1,22 @@
-import { Search as SearchIcon, CheckCircle, Warning, Error, Visibility } from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Container,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-  Chip,
-  InputAdornment,
-} from '@mui/material';
+import CheckCircle from '@mui/icons-material/CheckCircle';
+import Error from '@mui/icons-material/Error';
+import SearchIcon from '@mui/icons-material/Search';
+import Visibility from '@mui/icons-material/Visibility';
+import Warning from '@mui/icons-material/Warning';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Container from '@mui/material/Container';
+import InputAdornment from '@mui/material/InputAdornment';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -74,11 +76,11 @@ const getStatusIcon = (status: AnalysisStatus) => {
 const getStatusText = (status: AnalysisStatus, t: (key: string) => string) => {
   switch (status) {
     case 'completed':
-      return t('history.status.completed', 'Completado');
+      return t('history.status.completed');
     case 'warning':
-      return t('history.status.warning', 'Con advertencias');
+      return t('history.status.warning');
     case 'error':
-      return t('history.status.error', 'Error');
+      return t('history.status.error');
     default:
       return status;
   }

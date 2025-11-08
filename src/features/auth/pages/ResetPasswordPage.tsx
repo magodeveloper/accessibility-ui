@@ -1,4 +1,7 @@
-import { Container, Box, Typography, Paper } from '@mui/material';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 import { MainLayout } from '@/components/layout/MainLayout';

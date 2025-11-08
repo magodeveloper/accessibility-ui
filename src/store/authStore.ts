@@ -67,9 +67,27 @@ export const useAuthStore = create<AuthStore>()(
 
           console.log('❌ AuthStore: Respuesta vacía del servicio');
           return false;
-        } catch (error) {
+        } catch (error: unknown) {
           console.error('❌ AuthStore: Error en login:', error);
-          return false;
+
+          // Relanzar el error con el mensaje del backend si está disponible
+          if (error && typeof error === 'object') {
+            if ('response' in error) {
+              const axiosError = error as {
+                response?: { data?: { message?: string; error?: string } };
+              };
+              if (axiosError.response?.data?.message) {
+                throw new Error(axiosError.response.data.message);
+              } else if (axiosError.response?.data?.error) {
+                throw new Error(axiosError.response.data.error);
+              }
+            }
+            if ('message' in error && typeof error.message === 'string') {
+              throw error;
+            }
+          }
+
+          throw new Error('Error al iniciar sesión');
         }
       },
 

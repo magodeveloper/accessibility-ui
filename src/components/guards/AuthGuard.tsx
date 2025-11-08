@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router-dom';
 
@@ -71,15 +71,16 @@ const AuthGuard = memo<AuthGuardProps>(
     }, [isAuthenticated, isSessionValid]);
 
     // Objeto memoizado para el state del Navigate
+    // Usar useState con lazy initializer para timestamp (solo se ejecuta una vez)
+    const [routeTimestamp] = useState(() => Date.now());
+
     const navigationState = useMemo(
       () => ({
         from: location.pathname,
-        timestamp: Date.now(),
+        timestamp: routeTimestamp,
       }),
-      [location.pathname],
-    );
-
-    // Si no está autenticado o la sesión no es válida, redirigir
+      [location.pathname, routeTimestamp],
+    ); // Si no está autenticado o la sesión no es válida, redirigir
     if (!isValidSession) {
       return (
         <Navigate

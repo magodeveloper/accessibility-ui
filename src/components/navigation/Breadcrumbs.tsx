@@ -15,7 +15,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
-import { memo, useMemo, useCallback, type MouseEvent, type ReactNode } from 'react';
+import { memo, useCallback, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 
@@ -196,6 +196,10 @@ const AppBreadcrumbs = memo<BreadcrumbsProps>(
             const isLast = index === breadcrumbItems.length - 1;
             const itemKey = item.path ?? `breadcrumb-${item.label}-${index}`;
 
+            // Renderizar icono correctamente (MUI icons son memo components)
+            // El icono puede ser un ReactElement o un ComponentType
+            const iconElement = item.icon;
+
             if (isLast || item.disabled || !item.path) {
               // Elemento actual (no clickeable) - Memoizado
               return (
@@ -210,7 +214,7 @@ const AppBreadcrumbs = memo<BreadcrumbsProps>(
                         label: item.label,
                         size: 'small' as const,
                         variant: 'outlined' as const,
-                        icon: item.icon,
+                        icon: iconElement,
                         sx: { fontWeight: 'medium' },
                       }
                     : {
@@ -222,7 +226,7 @@ const AppBreadcrumbs = memo<BreadcrumbsProps>(
                 >
                   {!compact && (
                     <>
-                      {item.icon}
+                      {iconElement}
                       {item.label}
                     </>
                   )}
@@ -261,7 +265,7 @@ const AppBreadcrumbs = memo<BreadcrumbsProps>(
                   page: item.label,
                 })}
               >
-                {item.icon}
+                {iconElement}
                 <Typography variant="body2" component="span">
                   {item.label}
                 </Typography>

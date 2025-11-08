@@ -1,0 +1,57 @@
+# EditorConfig helps maintain consistent coding styles
+# across different editors and IDEs
+# https://editorconfig.org
+
+root = true
+
+# Configuración para todos los archivos
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Archivos TypeScript/JavaScript
+[*.{ts,tsx,js,jsx,mjs,cjs}]
+indent_size = 2
+quote_type = single
+max_line_length = 100
+
+# Archivos JSON
+[*.json]
+indent_size = 2
+
+# Archivos YAML
+[*.{yml,yaml}]
+indent_size = 2
+
+# Archivos Markdown (mantener espacios al final para line breaks)
+[*.md]
+trim_trailing_whitespace = false
+
+# Archivos de configuración
+[*.{config,conf}]
+indent_size = 2
+
+# Package.json
+[package.json]
+indent_size = 2
+
+# Archivos CSS/SCSS
+[*.{css,scss,sass}]
+indent_size = 2
+
+# Archivos HTML
+[*.html]
+indent_size = 2
+
+# Archivos de shell scripts
+[*.{sh,bash}]
+indent_size = 2
+end_of_line = lf
+
+# Makefiles (requieren tabs)
+[Makefile]
+indent_style = tab

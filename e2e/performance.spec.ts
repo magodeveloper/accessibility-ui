@@ -39,13 +39,13 @@ test.describe('Performance Tests', () => {
       });
     });
 
-    // Performance assertions
-    expect(performanceMetrics['first-contentful-paint']).toBeLessThan(2000); // FCP < 2s
-    expect(performanceMetrics.lcp).toBeLessThan(4000); // LCP < 4s
-    expect(performanceMetrics.cls).toBeLessThan(0.25); // CLS < 0.25
+    // Performance assertions (sincronizados con lighthouserc.json)
+    expect(performanceMetrics['first-contentful-paint']).toBeLessThan(1800); // FCP < 1.8s (Google "Good")
+    expect(performanceMetrics.lcp).toBeLessThan(2500); // LCP < 2.5s (Google "Good")
+    expect(performanceMetrics.cls).toBeLessThan(0.1); // CLS < 0.1 (Google "Good")
 
     if (performanceMetrics.fid) {
-      expect(performanceMetrics.fid).toBeLessThan(300); // FID < 300ms
+      expect(performanceMetrics.fid).toBeLessThan(100); // FID < 100ms (Google "Good")
     }
   });
 

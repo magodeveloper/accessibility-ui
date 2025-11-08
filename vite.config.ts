@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
               '@emotion/react',
               '@emotion/styled',
             ],
-            'utils-vendor': ['axios', 'date-fns', 'zod', 'i18next', 'react-i18next'],
+            'utils-vendor': ['axios', 'zod', 'i18next', 'react-i18next'],
           },
         },
       },
@@ -62,15 +62,39 @@ export default defineConfig(({ mode }) => {
         '@components': fileURLToPath(new URL('src/components', import.meta.url)),
         '@features': fileURLToPath(new URL('src/features', import.meta.url)),
         '@hooks': fileURLToPath(new URL('src/hooks', import.meta.url)),
+        '@i18n': fileURLToPath(new URL('src/i18n', import.meta.url)),
+        '@routes': fileURLToPath(new URL('src/routes', import.meta.url)),
         '@store': fileURLToPath(new URL('src/store', import.meta.url)),
         '@types': fileURLToPath(new URL('src/types', import.meta.url)),
         '@utils': fileURLToPath(new URL('src/utils', import.meta.url)),
       },
     },
 
-    // Dependencias a optimizar
+    // Dependencias a optimizar (expandido para mejor pre-bundling)
     optimizeDeps: {
-      include: ['react', 'react-dom', '@mui/material', '@tanstack/react-query', 'axios', 'zustand'],
+      include: [
+        'react',
+        'react-dom',
+        'react-router-dom',
+        '@mui/material',
+        '@mui/icons-material',
+        '@emotion/react',
+        '@emotion/styled',
+        '@tanstack/react-query',
+        'axios',
+        'zustand',
+        'i18next',
+        'react-i18next',
+        'react-hook-form',
+        'zod',
+      ],
+      // Excluir dependencias pesadas que no se usan inmediatamente
+      exclude: ['@vitest/ui', '@tanstack/react-query-devtools'],
+    },
+
+    // Optimización adicional para desarrollo
+    esbuild: {
+      logOverride: { 'this-is-undefined-in-esm': 'silent' },
     },
   };
 });

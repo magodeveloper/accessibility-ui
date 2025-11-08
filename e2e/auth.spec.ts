@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // Credenciales de prueba válidas
 const TEST_CREDENTIALS = {
@@ -8,20 +8,21 @@ const TEST_CREDENTIALS = {
 
 test.describe('Authentication Flow', () => {
   test.beforeEach(async ({ page }) => {
+    console.log('🧹 Limpiando estado antes del test');
     // Limpiar sessionStorage y cookies antes de cada test
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
       sessionStorage.clear();
       localStorage.clear();
     });
+    console.log('✅ Estado limpiado');
   });
 
   test('user can login successfully', async ({ page }) => {
     console.log('🧪 TEST: Login exitoso');
 
     // Ir a la página de login
-    await page.goto('/login');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     // Verificar que estamos en la página de login
     await expect(page).toHaveURL('/login');
@@ -51,8 +52,7 @@ test.describe('Authentication Flow', () => {
     console.log('🧪 TEST: Login con credenciales inválidas');
 
     // Navigate to login page
-    await page.goto('/login');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     // Fill login form with invalid credentials
     await page.fill('input[name="email"]', 'invalid@example.com');
@@ -129,30 +129,23 @@ test.describe('Authentication Flow', () => {
     // Verificar que el botón de logout está visible
     await expect(page.locator('button:has(svg[data-testid="LogoutIcon"])')).toBeVisible();
 
-    // Click logout button
-    const logoutButton = page
-      .locator('button:has-text("Logout"), button:has-text("Cerrar sesión")')
-      .first();
-
-    if (await logoutButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await logoutButton.click();
-    } else {
-      // Si no hay texto, buscar por ícono
-      await page.locator('button:has(svg[data-testid="LogoutIcon"])').first().click();
-    }
+    // Click logout button - usar force para evitar problemas con toasts
+    await page.locator('button:has(svg[data-testid="LogoutIcon"])').first().click({ force: true });
 
     // Esperar redirección a login
     await page.waitForURL('**/login', { timeout: 5000 });
 
-    // Verify logged out - botón de Sign In visible
+    // Verify logged out - botón de Ingresar visible (texto del botón de login)
     await expect(
-      page.locator('button:has-text("Sign In"), button:has-text("Iniciar sesión")'),
+      page.locator('button:has-text("Ingresar"), button:has-text("Sign In")'),
     ).toBeVisible({
       timeout: 5000,
     });
 
-    console.log('✅ Logout exitoso verificado');
+    console.log('✅ Logout verificado');
   });
+
+  test.skip('user can request password reset', async ({ page: _page }) => {});
 
   test.skip('password reset flow works', async ({ page }) => {
     // SKIP: Feature de reset password no está implementada completamente
@@ -177,13 +170,21 @@ test.describe('Authentication Flow', () => {
 });
 
 // Helper function for login
-async function loginUser(page: any, email: string, password: string) {
-  await page.goto('/login');
-  await page.waitForLoadState('networkidle');
+async function loginUser(page: Page, email: string, password: string) {
+  console.log('🔑 Helper: Navegando a /login');
+  await page.goto('/login', { waitUntil: 'domcontentloaded' });
+
+  console.log('🔑 Helper: Esperando que el formulario esté visible');
+  await page.waitForSelector('input[name="email"]', { timeout: 5000 });
+
+  console.log('🔑 Helper: Llenando credenciales');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', password);
+
+  console.log('🔑 Helper: Enviando formulario');
   await page.click('button[type="submit"]');
-  // Puede redirigir a / o /dashboard
-  await page.waitForLoadState('networkidle', { timeout: 10000 });
-  await page.waitForTimeout(1000); // Esperar a que complete la navegación
+
+  console.log('🔑 Helper: Esperando navegación');
+  await page.waitForTimeout(2000);
+  console.log('🔑 Helper: Login completado');
 }

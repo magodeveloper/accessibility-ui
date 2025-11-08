@@ -26,15 +26,15 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import type { SelectChangeEvent } from '@mui/material/Select';
+import Select from '@mui/material/Select';
 import { useTheme } from '@mui/material/styles';
 import Switch from '@mui/material/Switch';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { memo, useCallback, useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -87,7 +87,7 @@ interface HeaderProps {
   customMenuItems?: Array<{
     key: string;
     path: string;
-    icon: ReactNode;
+    icon: ComponentType;
     label: string;
     requiresAuth?: boolean;
   }>;
@@ -416,6 +416,8 @@ const Header = memo<HeaderProps>(
               ? item.icon
               : MENU_ICON_MAP[item.key as keyof typeof MENU_ICON_MAP];
 
+            if (!IconComponent) return null;
+
             return (
               <Tooltip key={item.key} title={customMenuItems ? item.label : t(`menu.${item.key}`)}>
                 <IconButton
@@ -470,6 +472,8 @@ const Header = memo<HeaderProps>(
                 const IconComponent = customMenuItems
                   ? item.icon
                   : MENU_ICON_MAP[item.key as keyof typeof MENU_ICON_MAP];
+
+                if (!IconComponent) return null;
 
                 return (
                   <ListItemButton

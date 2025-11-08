@@ -1,5 +1,10 @@
-import { ErrorOutline, Refresh } from '@mui/icons-material';
-import { Box, Typography, Button, Paper, Alert } from '@mui/material';
+import ErrorOutline from '@mui/icons-material/ErrorOutline';
+import Refresh from '@mui/icons-material/Refresh';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
 import React, { Component, type ReactNode } from 'react';
 import { withTranslation } from 'react-i18next';
 import type { WithTranslation } from 'react-i18next';

@@ -36,14 +36,16 @@ out/
 coverage/
 playwright-report/
 test-results/
+.nyc_output/
+
+# Lighthouse CI
+.lighthouseci/
 
 # Environment files
 .env
 .env.*.local
 .env.local
 .env.test
-.env.development
-.env.production
 
 # System files
 .DS_Store
@@ -61,6 +63,10 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+next-env.d.ts
+
+# Turbo
+.turbo/
 
 # VS Code settings for debugging
 .vscode/launch.json
@@ -77,3 +83,11 @@ storybook-static/
 *.local
 *.bak
 *.orig
+*.swp
+*~
+
+# size-limit temporary files
+.size-limit-*
+
+# Debug files
+debug_*.{json,txt,log}

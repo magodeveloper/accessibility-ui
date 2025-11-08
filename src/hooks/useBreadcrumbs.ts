@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -108,6 +108,7 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
   const [dynamicBreadcrumbs, setDynamicBreadcrumbs] = useState<BreadcrumbItem[]>([]);
   const [breadcrumbHistory, setBreadcrumbHistory] = useState<string[]>([]);
   const [cachedIcons, setCachedIcons] = useState<Record<string, React.ComponentType>>({});
+  const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
 
   /**
    * Cache para iconos cargados dinámicamente
@@ -134,82 +135,78 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
 
   /**
    * Generar breadcrumbs automáticos basados en la ruta actual
+   * Usar useEffect para manejar operaciones async en lugar de useMemo
    */
-  const automaticBreadcrumbs = useMemo(async (): Promise<BreadcrumbItem[]> => {
-    const pathSegments = location.pathname.split('/').filter(segment => segment);
-    const items: BreadcrumbItem[] = [];
+  useEffect(() => {
+    const generateBreadcrumbs = async () => {
+      const pathSegments = location.pathname.split('/').filter(segment => segment);
+      const items: BreadcrumbItem[] = [];
 
-    // Incluir Home si está configurado y no estamos en la raíz
-    const isRoot = location.pathname === '/';
-    if (includeHome && !isRoot) {
-      const HomeIcon = await loadIcon('Home');
-      items.push({
-        id: 'home',
-        label: t('breadcrumbs.home'),
-        path: '/',
-        icon: React.createElement(HomeIcon),
-        metadata: { isHome: true },
-      });
-    }
-
-    // Procesar cada segmento de la ruta
-    let currentPath = '';
-    for (let index = 0; index < pathSegments.length; index++) {
-      const segment = pathSegments[index];
-      currentPath += `/${segment}`;
-
-      const config = ROUTE_CONFIG[currentPath];
-      const isLast = index === pathSegments.length - 1;
-
-      if (config && config.enabled !== false) {
-        const IconComponent = await loadIcon(config.icon);
+      // Incluir Home si está configurado y no estamos en la raíz
+      const isRoot = location.pathname === '/';
+      if (includeHome && !isRoot) {
+        const HomeIcon = await loadIcon('Home');
         items.push({
-          id: `route-${currentPath}`,
-          label: t(config.label),
-          path: isLast ? undefined : currentPath,
-          icon: React.createElement(IconComponent),
-          disabled: isLast,
-          metadata: {
-            routeConfig: config,
-            isLast,
-            segment,
-          },
-        });
-      } else {
-        // Fallback para rutas no configuradas
-        const FolderIcon = await loadIcon('Folder');
-        items.push({
-          id: `fallback-${currentPath}`,
-          label: segment.charAt(0).toUpperCase() + segment.slice(1),
-          path: isLast ? undefined : currentPath,
-          icon: React.createElement(FolderIcon),
-          disabled: isLast,
-          metadata: {
-            isFallback: true,
-            isLast,
-            segment,
-          },
+          id: 'home',
+          label: t('breadcrumbs.home'),
+          path: '/',
+          icon: React.createElement(HomeIcon),
+          metadata: { isHome: true },
         });
       }
-    }
 
-    return items;
-  }, [location.pathname, includeHome, t, loadIcon]);
+      // Procesar cada segmento de la ruta
+      let currentPath = '';
+      for (let index = 0; index < pathSegments.length; index++) {
+        const segment = pathSegments[index];
+        currentPath += `/${segment}`;
 
-  /**
-   * Breadcrumbs finales combinando automáticos y dinámicos
-   */
-  const breadcrumbItems = useMemo(async (): Promise<BreadcrumbItem[]> => {
-    const autoItems = await automaticBreadcrumbs;
+        const routeConfig = ROUTE_CONFIG[currentPath];
+        const isLast = index === pathSegments.length - 1;
 
-    if (!allowDynamic || dynamicBreadcrumbs.length === 0) {
-      return autoItems.slice(0, maxItems);
-    }
+        if (routeConfig && routeConfig.enabled !== false) {
+          const IconComponent = await loadIcon(routeConfig.icon);
+          items.push({
+            id: `route-${currentPath}`,
+            label: t(routeConfig.label),
+            path: isLast ? undefined : currentPath,
+            icon: React.createElement(IconComponent),
+            disabled: isLast,
+            metadata: {
+              routeConfig,
+              isLast,
+              segment,
+            },
+          });
+        } else {
+          // Fallback para rutas no configuradas
+          const FolderIcon = await loadIcon('Folder');
+          items.push({
+            id: `fallback-${currentPath}`,
+            label: segment.charAt(0).toUpperCase() + segment.slice(1),
+            path: isLast ? undefined : currentPath,
+            icon: React.createElement(FolderIcon),
+            disabled: isLast,
+            metadata: {
+              isFallback: true,
+              isLast,
+              segment,
+            },
+          });
+        }
+      }
 
-    // Combinar breadcrumbs automáticos y dinámicos
-    const combined = [...autoItems, ...dynamicBreadcrumbs];
-    return combined.slice(0, maxItems);
-  }, [automaticBreadcrumbs, dynamicBreadcrumbs, allowDynamic, maxItems]);
+      // Combinar con breadcrumbs dinámicos si están permitidos
+      if (allowDynamic && dynamicBreadcrumbs.length > 0) {
+        const combined = [...items, ...dynamicBreadcrumbs];
+        setBreadcrumbItems(combined.slice(0, maxItems));
+      } else {
+        setBreadcrumbItems(items.slice(0, maxItems));
+      }
+    };
+
+    generateBreadcrumbs();
+  }, [location.pathname, includeHome, t, loadIcon, allowDynamic, dynamicBreadcrumbs, maxItems]);
 
   /**
    * Agregar breadcrumb dinámico
@@ -307,9 +304,8 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
    * Obtener breadcrumb por path
    */
   const getBreadcrumbByPath = useCallback(
-    async (path: string): Promise<BreadcrumbItem | undefined> => {
-      const items = await breadcrumbItems;
-      return items.find(item => item.path === path);
+    (path: string): BreadcrumbItem | undefined => {
+      return breadcrumbItems.find(item => item.path === path);
     },
     [breadcrumbItems],
   );

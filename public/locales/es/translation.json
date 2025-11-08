@@ -123,7 +123,7 @@
   },
 
   "sessionsService": {
-   "success": {
+    "success": {
       "create": "Sesión iniciada correctamente",
       "delete": "Sesión cerrada correctamente"
     },
@@ -136,7 +136,7 @@
     }
   },
 
- "preferencesService": {
+  "preferencesService": {
     "success": {
       "create": "Preferencias creadas correctamente.",
       "update": "Preferencias actualizadas correctamente.",
@@ -253,7 +253,71 @@
     "title": "Panel de control",
     "welcome": "Bienvenido {{name}} ({{role}}) - Correo: {{email}}",
     "guest": "No has iniciado sesión. ¡Bienvenido invitado!",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "landing": {
+      "badge": "Plataforma de Accesibilidad Web",
+      "hero": {
+        "title": "Accesibilidad Web",
+        "subtitle": "Inteligente y Poderosa",
+        "description": "Analiza, mide y mejora la accesibilidad de tus sitios web con",
+        "aiHighlight": "IA avanzada",
+        "reportsHighlight": "reportes visuales",
+        "complianceText": "y cumplimiento",
+        "wcagText": "total de WCAG 2.0, 2.1 y 2.2"
+      },
+      "cta": {
+        "startAnalysis": "Iniciar Análisis",
+        "quickAnalysis": "Análisis Rápido",
+        "advancedAnalysis": "Análisis Avanzado",
+        "viewCriteria": "Ver Criterios WCAG",
+        "getStarted": "Comenzar Ahora",
+        "learnMore": "Saber Más"
+      },
+      "stats": {
+        "wcagVersions": "Versiones WCAG",
+        "criteriaEvaluated": "Criterios Evaluados",
+        "reportFormats": "Formatos de Reporte",
+        "intelligentAnalysis": "Análisis Inteligente"
+      },
+      "features": {
+        "title": "Características",
+        "titleHighlight": "Excepcionales",
+        "subtitle": "Todo lo que necesitas para garantizar una web accesible y conforme",
+        "wcagAnalysis": {
+          "title": "Análisis Completo WCAG",
+          "description": "Evalúa tu sitio web según estándares WCAG 2.0, 2.1 y 2.2"
+        },
+        "graphicalReports": {
+          "title": "Reportes Gráficos",
+          "description": "Visualiza métricas con gráficos interactivos y dashboards"
+        },
+        "intelligentAI": {
+          "title": "IA Inteligente",
+          "description": "Recomendaciones en lenguaje natural con inteligencia artificial"
+        },
+        "multipleFormats": {
+          "title": "Múltiples Formatos",
+          "description": "Exporta reportes en PDF, Excel, JSON y más"
+        },
+        "fastAnalysis": {
+          "title": "Análisis Rápido",
+          "description": "Resultados en tiempo real con tecnología de punta"
+        },
+        "guaranteedCompliance": {
+          "title": "Cumplimiento Garantizado",
+          "description": "Verifica niveles A, AA y AAA de conformidad"
+        }
+      },
+      "wcagLevels": {
+        "basic": "Básico",
+        "medium": "Medio",
+        "advanced": "Avanzado"
+      },
+      "finalCta": {
+        "title": "¿Listo para mejorar la accesibilidad?",
+        "description": "Únete a cientos de desarrolladores que confían en nuestra plataforma"
+      }
+    }
   },
 
   "login": {
@@ -268,6 +332,15 @@
     "serverError": "Error en el servidor.",
     "registerLink": "¿No tienes cuenta? Regístrate",
     "forgotLink": "¿Olvidaste tu contraseña?",
+    "validation": {
+      "email": {
+        "invalid": "Por favor, ingresa un correo electrónico válido."
+      },
+      "password": {
+        "required": "La contraseña es obligatoria.",
+        "minLength": "La contraseña debe tener al menos 6 caracteres."
+      }
+    },
     "errors": {
       "email": "Correo electrónico inválido.",
       "password": "La contraseña debe tener al menos 6 caracteres.",
@@ -278,24 +351,46 @@
   "register": {
     "title": "Registro de usuario",
     "subtitle": "Crea una nueva cuenta para comenzar",
-    "nickname": "Apodo",
+    "nickname": "Apodo (opcional)",
     "name": "Nombre",
     "lastname": "Apellido",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "confirm_password": "Confirmar contraseña",
+    "confirmPassword": "Confirmar contraseña",
     "submit": "Registrarse",
     "loading": "Registrando...",
-    "success": "Registro exitoso. Ahora puede iniciar sesión.",
-    "error": "Error al registrar. Por favor, intente nuevamente.",
+    "loginLink": "¿Ya tienes cuenta? Inicia sesión",
+    "success": {
+      "title": "Usuario creado exitosamente",
+      "message": "Tu cuenta ha sido creada. Por favor inicia sesión con tus credenciales"
+    },
+    "validation": {
+      "name": {
+        "min": "El nombre debe tener al menos 2 caracteres"
+      },
+      "lastname": {
+        "min": "El apellido debe tener al menos 2 caracteres"
+      },
+      "email": {
+        "invalid": "Por favor, ingresa un correo electrónico válido"
+      },
+      "password": {
+        "min": "La contraseña debe tener al menos 8 caracteres",
+        "uppercase": "La contraseña debe contener al menos una letra mayúscula",
+        "lowercase": "La contraseña debe contener al menos una letra minúscula",
+        "number": "La contraseña debe contener al menos un número",
+        "special": "La contraseña debe contener al menos un carácter especial"
+      },
+      "confirmPassword": {
+        "required": "Debes confirmar tu contraseña",
+        "match": "Las contraseñas no coinciden"
+      }
+    },
     "errors": {
-      "nickname": "El apodo debe tener al menos 3 caracteres",
-      "name": "El nombre es obligatorio",
-      "lastname": "El apellido es obligatorio",
-      "email": "Correo electrónico inválido",
-      "password": "La contraseña debe tener al menos 6 caracteres",
-      "confirm_password": "Confirme su contraseña",
-      "confirm_password_mismatch": "Las contraseñas no coinciden"
+      "title": "Error en el registro",
+      "generic": "Error al registrar. Por favor, intenta nuevamente",
+      "emailExists": "Este correo electrónico ya está registrado",
+      "serverError": "Error del servidor. Inténtalo más tarde"
     }
   },
   "forgot": {
@@ -326,6 +421,7 @@
   "preferences": {
     "title": "Preferencias de usuario",
     "subtitle": "Actualice sus datos personales y preferencias de accesibilidad",
+    "footer": "Los cambios se aplicarán inmediatamente y se guardarán en tu perfil",
     "name": "Nombre",
     "lastname": "Apellido",
     "email": "Correo electrónico",
@@ -342,6 +438,11 @@
     "save": "Guardar cambios",
     "saving": "Guardando...",
     "restore": "Restaurar valores por defecto",
+    "restoring": "Restaurando...",
+    "restoredMessage": "Todas las preferencias han sido restauradas",
+    "successMessage": "Tus preferencias se han guardado exitosamente",
+    "serverError": "Error de conexión con el servidor",
+    "restoreError": "Error al restaurar preferencias",
     "restored": "Preferencias restauradas a los valores predeterminados",
     "success": "Preferencias actualizadas correctamente",
     "error": "Error al actualizar las preferencias",
@@ -451,7 +552,7 @@
       "javascript": "JavaScript",
       "typescript": "TypeScript",
       "python": "Python",
-      "java": "Java", 
+      "java": "Java",
       "csharp": "C#",
       "cpp": "C++",
       "c": "C",
@@ -502,7 +603,7 @@
       "copy": "© 2025 Todos los derechos reservados"
     }
   },
-  
+
   "WcagResultsTable": {
     "noResults": "No se encontraron resultados de accesibilidad.",
     "filters": {
@@ -544,7 +645,6 @@
       "inapplicable": "No se aplica a este elemento o contenido"
     }
   },
-
 
   "home": {
     "title": "Bienvenido a AccessibilityApp",

@@ -216,8 +216,8 @@ export const usePreferencesStore = create<PreferencesState>()(
       }),
       {
         name: 'accessibility-preferences',
-        // 🔒 Usar sessionStorage para usuarios no autenticados (se borra al cerrar navegador)
-        storage: createJSONStorage(() => sessionStorage),
+        // � Usar localStorage para persistencia permanente (no se borra al recargar)
+        storage: createJSONStorage(() => localStorage),
         // Solo persistir userPreferences (NO preferences que viene del backend)
         partialize: state => ({
           userPreferences: state.userPreferences,

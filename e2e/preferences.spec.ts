@@ -9,6 +9,27 @@
  * - Persistencia en sessionStorage
  */
 
+// Tipo para los stores de Zustand expuestos en window
+interface ZustandStores {
+  auth?: {
+    getState?: () => {
+      preferences?: Record<string, unknown>;
+      updatePreferences?: (prefs: Record<string, unknown>) => void;
+    };
+  };
+  preferences?: {
+    getState?: () => {
+      userPreferences?: Record<string, unknown>;
+    };
+  };
+}
+
+declare global {
+  interface Window {
+    __ZUSTAND_STORES__?: ZustandStores;
+  }
+}
+
 import { test, expect, type Page } from '@playwright/test';
 
 // ============================================
@@ -46,7 +67,7 @@ async function getSessionStoragePreferences(page: Page) {
 /**
  * Esperar a que aparezca un log en la consola
  */
-async function waitForConsoleLog(page: Page, expectedText: string, timeout = 5000) {
+async function _waitForConsoleLog(page: Page, expectedText: string, timeout = 5000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`Timeout waiting for console log: "${expectedText}"`));
@@ -196,8 +217,8 @@ test.describe('Sistema de Preferencias - E2E', () => {
     // Verificar que authStore y preferencesStore tienen las mismas preferencias
     const storesComparison = await page.evaluate(() => {
       // Acceder a los stores (asumiendo que están expuestos para debugging)
-      const authStore = (window as any).__ZUSTAND_STORES__?.auth?.getState?.();
-      const prefsStore = (window as any).__ZUSTAND_STORES__?.preferences?.getState?.();
+      const authStore = window.__ZUSTAND_STORES__?.auth?.getState?.();
+      const prefsStore = window.__ZUSTAND_STORES__?.preferences?.getState?.();
 
       return {
         authLanguage: authStore?.preferences?.language,
@@ -237,7 +258,7 @@ test.describe('Sistema de Preferencias - E2E', () => {
     // Ejemplo: await page.click('[data-testid="theme-toggle"]');
     // O desde la consola:
     await page.evaluate(() => {
-      const authStore = (window as any).__ZUSTAND_STORES__?.auth?.getState?.();
+      const authStore = window.__ZUSTAND_STORES__?.auth?.getState?.();
       const currentPrefs = authStore?.preferences;
       if (currentPrefs && authStore?.updatePreferences) {
         authStore.updatePreferences({

@@ -4,7 +4,7 @@
  * de lo contrario permite acceso a rutas públicas como login y registro.
  *
  * @author AccessibilityApp Team
- * @version 2.0.0
+ * @version 1.0.0
  */
 
 import { memo, useMemo } from 'react';

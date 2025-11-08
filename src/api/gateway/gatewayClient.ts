@@ -100,13 +100,17 @@ class GatewayClient {
       }
 
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: { status?: number; data?: unknown };
+        message?: string;
+      };
       console.error('❌ Gateway Error:', {
         service,
         path,
-        error: error.message,
-        status: error.response?.status,
-        data: error.response?.data,
+        error: axiosError.message || 'Unknown error',
+        status: axiosError.response?.status,
+        data: axiosError.response?.data,
       });
       throw error;
     }

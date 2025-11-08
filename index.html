@@ -11,39 +11,61 @@
     content="Aplicación web profesional para análisis y mejora de accesibilidad web, cumpliendo con estándares WCAG." />
   <meta name="keywords" content="accesibilidad, web, WCAG, análisis, herramientas, ui, ux" />
   <meta name="author" content="Fredy Geovanny Camacho León" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://accessibility-ui.example.com/" />
+
+  <!-- Fallback for Safari (mask-icon) and Windows (msapplication-TileColor) -->
+  <link rel="mask-icon" href="/icons/safari-pinned-tab.svg" color="#1976d2" />
+  <meta name="msapplication-TileColor" content="#1976d2" />
 
   <!-- Security Headers (Note: frame-ancestors and X-Frame-Options should be set by server headers) -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net;
+    script-src 'self';
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     img-src 'self' data: https:;
     font-src 'self' https://fonts.gstatic.com;
     connect-src 'self' http://localhost:* ws://localhost:* wss://localhost:*;
     base-uri 'self';
     form-action 'self';
-  ">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+    frame-ancestors 'none';
+    upgrade-insecure-requests;
+  " />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
 
   <!-- Open Graph Meta Tags -->
   <meta property="og:title" content="Accessibility UI - Herramientas de Accesibilidad Web" />
   <meta property="og:description" content="Aplicación web profesional para análisis y mejora de accesibilidad web" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://github.com/magodeveloper/accessibility-ui" />
+  <meta property="og:site_name" content="Accessibility UI" />
+  <meta property="og:locale" content="es_ES" />
 
-  <!-- Favicon -->
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Accessibility UI - Herramientas de Accesibilidad Web" />
+  <meta name="twitter:description" content="Aplicación web profesional para análisis y mejora de accesibilidad web" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json" />
 
   <!-- Tile color for Microsoft browsers -->
   <meta name="msapplication-TileColor" content="#1976d2" />
+  <meta name="msapplication-config" content="/browserconfig.xml" />
 
   <!-- Preload Critical Resources -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 </head>
 
 <body>

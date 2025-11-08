@@ -1,12 +1,12 @@
 import js from '@eslint/js';
-import globals from 'globals';
-import react from 'eslint-plugin-react';
-import tseslint from 'typescript-eslint';
+import importPlugin from 'eslint-plugin-import';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettier from 'eslint-plugin-prettier';
+import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
-import importPlugin from 'eslint-plugin-import';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config([
   // Archivos ignorados globalmente
@@ -142,6 +142,48 @@ export default tseslint.config([
     rules: {
       // Reglas básicas para archivos de configuración JS
       'prettier/prettier': 'error',
+    },
+  },
+
+  // Configuración para archivos de test y setup
+  {
+    files: [
+      '**/__tests__/**/*.{ts,tsx}',
+      '**/*.test.{ts,tsx}',
+      '**/*.spec.{ts,tsx}',
+      'src/__tests__/setup.ts',
+      'e2e/**/*.{ts,tsx}',
+    ],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parser: tseslint.parser,
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.es2022,
+        global: 'readonly',
+        process: 'readonly',
+      },
+    },
+    rules: {
+      // Reglas relajadas para archivos de test
+      'no-undef': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+      'react-refresh/only-export-components': 'off',
+      'prettier/prettier': 'error',
+    },
+  },
+
+  // Configuración específica para hooks con efectos complejos (SEO, Meta tags, Breadcrumbs)
+  {
+    files: ['src/hooks/useMetaTags.ts', 'src/hooks/useBreadcrumbs.ts'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off', // Estos hooks requieren setState en effects
     },
   },
 

@@ -1,35 +1,38 @@
 import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/react';
-import { beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
 declare global {
   var IntersectionObserver: typeof globalThis.IntersectionObserver;
   var ResizeObserver: typeof globalThis.ResizeObserver;
-  var fetch: typeof globalThis.fetch;
   var Request: typeof globalThis.Request;
   var Response: typeof globalThis.Response;
   var Headers: typeof globalThis.Headers;
-  var process: {
-    env: Record<string, string | undefined>;
-  };
 }
 
 // Mock IntersectionObserver
-global.IntersectionObserver = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | null = null;
+  readonly rootMargin: string = '';
+  readonly thresholds: ReadonlyArray<number> = [];
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+  takeRecords = vi.fn(() => []);
+}
+(
+  globalThis as typeof globalThis & { IntersectionObserver: typeof IntersectionObserver }
+).IntersectionObserver = MockIntersectionObserver;
 
 // Mock ResizeObserver
-global.ResizeObserver = vi.fn(() => ({
+(globalThis as typeof globalThis & { ResizeObserver: unknown }).ResizeObserver = vi.fn(() => ({
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
 }));
 
 // Mock matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(globalThis, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
     matches: false,
@@ -44,30 +47,38 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock localStorage
-const localStorageMock = {
+const localStorageMock: Storage = {
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),
   clear: vi.fn(),
+  length: 0,
+  key: vi.fn(),
 };
-global.localStorage = localStorageMock;
+(globalThis as typeof globalThis & { localStorage: Storage }).localStorage = localStorageMock;
 
 // Mock sessionStorage
-const sessionStorageMock = {
+const sessionStorageMock: Storage = {
+  length: 0,
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),
   clear: vi.fn(),
+  key: vi.fn(),
 };
-global.sessionStorage = sessionStorageMock;
+(globalThis as typeof globalThis & { sessionStorage: Storage }).sessionStorage = sessionStorageMock;
 
 // Mock URL.createObjectURL
-global.URL.createObjectURL = vi.fn(() => 'http://localhost:3000/mockFile');
-global.URL.revokeObjectURL = vi.fn();
+(
+  globalThis as typeof globalThis & { URL: { createObjectURL: unknown; revokeObjectURL: unknown } }
+).URL.createObjectURL = vi.fn(() => 'http://localhost:3000/mockFile');
+(
+  globalThis as typeof globalThis & { URL: { createObjectURL: unknown; revokeObjectURL: unknown } }
+).URL.revokeObjectURL = vi.fn();
 
 // Mock console methods in test environment
-if (process.env.NODE_ENV === 'test') {
-  global.console = {
+if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') {
+  (globalThis as typeof globalThis & { console: unknown }).console = {
     ...console,
     warn: vi.fn(),
     error: vi.fn(),

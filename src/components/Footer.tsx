@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Footer optimizado con i18n, accesibilidad y enlaces sociales
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ */
+
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import Box from '@mui/material/Box';
@@ -9,51 +15,23 @@ import Typography from '@mui/material/Typography';
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Environment variables with better fallbacks
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || 'https://github.com';
 const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL || 'https://linkedin.com';
 
 interface FooterProps {
-  /**
-   * Mostrar en modo compacto
-   * @default false
-   */
   compact?: boolean;
-  /**
-   * Ocultar enlaces sociales
-   * @default false
-   */
   hideSocialLinks?: boolean;
-  /**
-   * Texto de copyright personalizado
-   */
   copyrightText?: string;
-  /**
-   * Año personalizado para copyright
-   */
   copyrightYear?: number;
-  /**
-   * Enlaces adicionales a mostrar
-   */
   additionalLinks?: Array<{
     label: string;
     href: string;
     external?: boolean;
   }>;
-  /**
-   * Contenido adicional a mostrar
-   */
   children?: ReactNode;
-  /**
-   * Clase CSS personalizada
-   */
   className?: string;
 }
 
-/**
- * Footer optimizado de la aplicación
- * Proporciona información de copyright, enlaces sociales y navegación adicional
- */
 const Footer = memo<FooterProps>(
   ({
     compact = false,
@@ -66,7 +44,6 @@ const Footer = memo<FooterProps>(
   }) => {
     const { t } = useTranslation();
 
-    // Callback memoizado para validar URLs
     const isValidUrl = useCallback((url: string): boolean => {
       try {
         new URL(url);
@@ -76,17 +53,13 @@ const Footer = memo<FooterProps>(
       }
     }, []);
 
-    // Año actual memoizado
-    const currentYear = useMemo(() => {
-      return copyrightYear || new Date().getFullYear();
-    }, [copyrightYear]);
+    const currentYear = useMemo(() => copyrightYear || new Date().getFullYear(), [copyrightYear]);
 
-    // Texto de copyright memoizado
-    const copyright = useMemo(() => {
-      return copyrightText || `${t('appName')} © ${currentYear}`;
-    }, [copyrightText, t, currentYear]);
+    const copyright = useMemo(
+      () => copyrightText || `${t('appName')} © ${currentYear}`,
+      [copyrightText, t, currentYear],
+    );
 
-    // Estilos memoizados del footer
     const footerStyles = useMemo(
       () => ({
         width: '100%',
@@ -96,12 +69,11 @@ const Footer = memo<FooterProps>(
         borderColor: 'divider',
         py: compact ? 1.5 : 2,
         px: 0,
-        mt: 'auto', // Push footer to bottom
+        mt: 'auto',
       }),
       [compact],
     );
 
-    // Estilos memoizados del contenedor principal
     const containerStyles = useMemo(
       () => ({
         display: 'flex',
@@ -114,7 +86,6 @@ const Footer = memo<FooterProps>(
       [compact],
     );
 
-    // Estilos memoizados para iconos sociales
     const socialIconStyles = useMemo(
       () => ({
         transition: 'all 0.3s ease-in-out',
@@ -132,14 +103,10 @@ const Footer = memo<FooterProps>(
       [compact],
     );
 
-    // Estilos específicos para LinkedIn
     const linkedinStyles = useMemo(
       () => ({
         ...socialIconStyles,
-        '&:hover': {
-          color: '#0A66C2',
-          transform: 'translateY(-2px)',
-        },
+        '&:hover': { color: '#0A66C2', transform: 'translateY(-2px)' },
         '&:focus-visible': {
           outline: '2px solid',
           outlineColor: '#0A66C2',
@@ -153,7 +120,6 @@ const Footer = memo<FooterProps>(
       <Box component="footer" sx={footerStyles} className={className}>
         <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 4 } }}>
           <Box sx={containerStyles}>
-            {/* Copyright Section */}
             <Box
               display="flex"
               flexDirection="column"
@@ -168,7 +134,6 @@ const Footer = memo<FooterProps>(
                 {copyright}
               </Typography>
 
-              {/* Additional Links */}
               {additionalLinks && additionalLinks.length > 0 && (
                 <Box
                   display="flex"
@@ -191,7 +156,7 @@ const Footer = memo<FooterProps>(
                           ? `${link.label} (${t('footer.opensNewTab', 'abre en nueva pestaña')})`
                           : link.label
                       }
-                      onClick={!isValidUrl(link.href) ? e => e.preventDefault() : undefined}
+                      onClick={isValidUrl(link.href) ? undefined : e => e.preventDefault()}
                     >
                       {link.label}
                     </Link>
@@ -200,7 +165,6 @@ const Footer = memo<FooterProps>(
               )}
             </Box>
 
-            {/* Social Links Section */}
             {!hideSocialLinks && (
               <Box
                 component="ul"
@@ -210,7 +174,6 @@ const Footer = memo<FooterProps>(
                 aria-label={t('footer.socialLinks', 'Enlaces de redes sociales')}
                 sx={{ listStyle: 'none', p: 0, m: 0 }}
               >
-                {/* GitHub */}
                 <Tooltip title={t('footer.github', 'Ver en GitHub')} arrow placement="top">
                   <Box component="li" sx={{ display: 'flex' }}>
                     <IconButton
@@ -221,14 +184,13 @@ const Footer = memo<FooterProps>(
                       aria-label={`${t('footer.githubAria', 'Visitar repositorio de GitHub')} (${t('footer.opensNewTab', 'abre en nueva pestaña')})`}
                       aria-describedby="footer-copyright"
                       sx={socialIconStyles}
-                      onClick={!isValidUrl(GITHUB_URL) ? e => e.preventDefault() : undefined}
+                      onClick={isValidUrl(GITHUB_URL) ? undefined : e => e.preventDefault()}
                     >
                       <GitHubIcon fontSize={compact ? 'small' : 'medium'} />
                     </IconButton>
                   </Box>
                 </Tooltip>
 
-                {/* LinkedIn */}
                 <Tooltip title={t('footer.linkedin', 'Ver en LinkedIn')} arrow placement="top">
                   <Box component="li" sx={{ display: 'flex' }}>
                     <IconButton
@@ -239,7 +201,7 @@ const Footer = memo<FooterProps>(
                       aria-label={`${t('footer.linkedinAria', 'Visitar perfil de LinkedIn')} (${t('footer.opensNewTab', 'abre en nueva pestaña')})`}
                       aria-describedby="footer-copyright"
                       sx={linkedinStyles}
-                      onClick={!isValidUrl(LINKEDIN_URL) ? e => e.preventDefault() : undefined}
+                      onClick={isValidUrl(LINKEDIN_URL) ? undefined : e => e.preventDefault()}
                     >
                       <LinkedInIcon fontSize={compact ? 'small' : 'medium'} />
                     </IconButton>
@@ -248,7 +210,6 @@ const Footer = memo<FooterProps>(
               </Box>
             )}
 
-            {/* Additional Content */}
             {children}
           </Box>
         </Container>

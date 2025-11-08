@@ -96,7 +96,7 @@ export const checkTreeShaking = () => {
   if (!import.meta.env.DEV) return;
 
   const recommendations = [
-    'Use import específicos: import { Button } from "@mui/material"',
+    "Use import específicos: import Button from '@mui/material/Button'",
     'Evita import *: import * as MUI from "@mui/material"',
     'Lazy load componentes pesados',
     'Separa vendors en chunks diferentes',

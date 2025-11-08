@@ -655,6 +655,22 @@ export const MetaTagsUtils = {
   }),
 
   /**
+   * Configuración para página de historial
+   */
+  historyPage: (): SEOConfig => ({
+    title: 'Historial de Análisis | Accessibility Platform',
+    description:
+      'Consulta el historial completo de análisis de accesibilidad realizados. Visualiza y compara resultados anteriores.',
+    keywords: [
+      'historial análisis',
+      'análisis anteriores',
+      'historial WCAG',
+      'seguimiento accesibilidad',
+    ],
+    ogType: 'website',
+  }),
+
+  /**
    * Configuración para página de usuario/perfil
    */
   userPage: (userName?: string): SEOConfig => ({

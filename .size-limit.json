@@ -1,0 +1,23 @@
+[
+  {
+    "name": "JavaScript Bundle",
+    "path": "dist/assets/*.js",
+    "limit": "1 MB",
+    "gzip": true,
+    "brotli": false
+  },
+  {
+    "name": "CSS Bundle",
+    "path": "dist/assets/*.css",
+    "limit": "200 KB",
+    "gzip": true,
+    "brotli": false
+  },
+  {
+    "name": "HTML Entry",
+    "path": "dist/index.html",
+    "limit": "50 KB",
+    "gzip": false,
+    "brotli": false
+  }
+]

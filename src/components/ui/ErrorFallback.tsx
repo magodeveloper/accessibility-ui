@@ -1,5 +1,8 @@
-import { Home, Refresh } from '@mui/icons-material';
-import { Box, Typography, Button } from '@mui/material';
+import Home from '@mui/icons-material/Home';
+import Refresh from '@mui/icons-material/Refresh';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';

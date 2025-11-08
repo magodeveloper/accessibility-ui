@@ -1,15 +1,14 @@
-import { AccessibilityNew, FilterAlt } from '@mui/icons-material';
-import {
-  Box,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Typography,
-  Paper,
-} from '@mui/material';
+import AccessibilityNew from '@mui/icons-material/AccessibilityNew';
+import FilterAlt from '@mui/icons-material/FilterAlt';
+import Box from '@mui/material/Box';
+import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Paper from '@mui/material/Paper';
+import Select from '@mui/material/Select';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

@@ -1,32 +1,32 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from '@mui/icons-material';
 import CodeIcon from '@mui/icons-material/Code';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  InputAdornment,
-  MenuItem,
-  Radio,
-  RadioGroup,
-  Select,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { useForm, Controller, useWatch } from 'react-hook-form';
+import Link from '@mui/icons-material/Link';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormLabel from '@mui/material/FormLabel';
+import InputAdornment from '@mui/material/InputAdornment';
+import MenuItem from '@mui/material/MenuItem';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import Select from '@mui/material/Select';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { useMemo } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { CodeViewer } from '@/components/shared/CodeViewer';
-import { usePreferences } from '@/hooks/usePreferences';
-import { useUsers } from '@/hooks/useUsers';
+import { useAuth } from '@/hooks/useAuth';
+import { usePreferencesStore } from '@/store/preferencesStore';
+import { useUsersStore } from '@/store/usersStore';
 
 const schema = z
   .object({
@@ -65,8 +65,28 @@ export type AnalysisFormData = z.infer<typeof schema>;
 export const AnalysisForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { currentUser } = useUsers();
-  const { preferences } = usePreferences();
+  const { isAuthenticated } = useAuth();
+
+  // Solo obtener valores si está autenticado, no llamar hooks
+  const usersStore = useUsersStore();
+  const preferencesStore = usePreferencesStore();
+
+  const currentUser = isAuthenticated ? usersStore.currentUser : null;
+  const preferences = isAuthenticated ? preferencesStore.preferences : null;
+
+  // 🔥 CRÍTICO: Memoizar defaultValues para evitar re-renders infinitos
+  const defaultValues = useMemo(
+    () => ({
+      content_type: 'URL' as const,
+      tool_used: 'both' as const,
+      wcag_version:
+        (isAuthenticated && (preferences?.wcagVersion as '2.0' | '2.1' | '2.2')) ||
+        ('2.1' as const),
+      wcag_level:
+        (isAuthenticated && (preferences?.wcagLevel as 'A' | 'AA' | 'AAA')) || ('AA' as const),
+    }),
+    [isAuthenticated, preferences?.wcagVersion, preferences?.wcagLevel],
+  );
 
   const {
     control,
@@ -74,12 +94,7 @@ export const AnalysisForm = () => {
     formState: { errors, isSubmitting },
   } = useForm<AnalysisFormData>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      content_type: 'URL',
-      tool_used: 'both', // Valor por defecto válido
-      wcag_version: currentUser ? (preferences?.wcagVersion as '2.0' | '2.1' | '2.2') : '2.1',
-      wcag_level: currentUser ? (preferences?.wcagLevel as 'A' | 'AA' | 'AAA') : 'AA',
-    },
+    defaultValues,
   });
 
   const contentType = useWatch({ control, name: 'content_type' });
@@ -93,7 +108,7 @@ export const AnalysisForm = () => {
       console.log('Análisis iniciado:', data);
 
       // Redirigir a la página de resultados con ID simulado
-      const analysisId = Date.now().toString();
+      const analysisId = crypto.randomUUID();
       navigate(`/analysis/results/${analysisId}`);
     } catch {
       console.error('Error al iniciar el análisis');

@@ -1,54 +1,39 @@
 /// <reference types="vitest" />
-import { fileURLToPath } from 'node:url';
-
 import react from '@vitejs/plugin-react-swc';
-import { defineConfig } from 'vite';
+import { defineConfig, mergeConfig } from 'vitest/config';
 
-export default defineConfig({
-  plugins: [react()],
+import { sharedCoverageExclude, sharedTestConfig, sharedViteConfig } from './vitest.shared';
 
-  test: {
-    name: 'integration',
-    globals: true,
-    environment: 'happy-dom',
-    setupFiles: ['./src/__tests__/setup.ts'],
+export default defineConfig(
+  mergeConfig(sharedViteConfig, {
+    plugins: [react()],
 
-    // Solo archivos que contengan "integration" en el nombre
-    include: ['src/**/*.integration.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    test: {
+      ...sharedTestConfig,
+      name: 'integration',
 
-    // Coverage configuration
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html', 'lcov'],
-      reportsDirectory: './coverage/integration',
-      exclude: [
-        'node_modules/',
-        'src/__tests__/',
-        'src/**/*.{test,spec}.{js,ts,jsx,tsx}',
-        '!src/**/*.integration.{test,spec}.{js,ts,jsx,tsx}',
-        'src/**/*.stories.{js,ts,jsx,tsx}',
-        'src/**/*.d.ts',
-        'src/main.tsx',
-        'src/vite-env.d.ts',
-        'dist/',
-        'coverage/',
-        '**/*.config.{js,ts}',
-        '**/types/**',
-      ],
+      // Solo archivos que contengan "integration" en el nombre
+      include: ['src/**/*.integration.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+
+      // Coverage configuration
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'json', 'html', 'lcov'],
+        reportsDirectory: './coverage/integration',
+        exclude: [
+          ...sharedCoverageExclude,
+          'src/**/*.{test,spec}.{js,ts,jsx,tsx}',
+          '!src/**/*.integration.{test,spec}.{js,ts,jsx,tsx}',
+        ],
+      },
+
+      // Performance - integration tests pueden tomar más tiempo
+      testTimeout: 30000,
+      hookTimeout: 30000,
+
+      // UI
+      ui: false,
+      open: false,
     },
-
-    // Performance - integration tests pueden tomar más tiempo
-    testTimeout: 30000,
-    hookTimeout: 30000,
-
-    // UI
-    ui: false,
-    open: false,
-  },
-
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-});
+  }),
+);

@@ -65,11 +65,14 @@ const customRender = (
   },
 ) => {
   const { queryClient, initialEntries, ...renderOptions } = options || {};
-  const Wrapper = ({ children }: { children: React.ReactNode }) =>
-    React.createElement(AllTheProviders, { queryClient, initialEntries }, children);
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
+    <AllTheProviders queryClient={queryClient} initialEntries={initialEntries}>
+      {children}
+    </AllTheProviders>
+  );
 
   return render(ui, { wrapper: Wrapper, ...renderOptions });
 };
 
-export { customRender as render };
 export * from '@testing-library/react';
+export { customRender as render };

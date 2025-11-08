@@ -1,4 +1,4 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig, type AxiosResponse } from 'axios';
+import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 
 import type { ApiError, ApiResponse } from '@/types/common.types';
@@ -150,25 +150,17 @@ apiClient.interceptors.response.use(
       });
     }
 
-    // Determinar si mostrar notificación automática
-    const shouldShowNotification = (status: number, url?: string): boolean => {
-      // Configuración de rutas silenciosas para carga automática
-      const silentRoutes = [
-        { path: '/users', statuses: [404, 403] },
-        { path: '/auth/me', statuses: [401, 403] },
-        { path: '/analysis', statuses: [404] },
-        { path: '/preferences', statuses: [404] },
-        { path: '/sessions', statuses: [404] },
-      ];
+    // ===================================================================
+    // POLÍTICA DE NOTIFICACIONES SIMPLIFICADA
+    // ===================================================================
+    // Solo mostramos notificaciones automáticas para errores CRÍTICOS del servidor (500+)
+    // Los componentes son responsables de manejar sus propios errores (4xx)
+    // Esto reduce significativamente el ruido de notificaciones
+    // ===================================================================
 
-      // Verificar si la ruta debe ser silenciosa
-      for (const route of silentRoutes) {
-        if (url?.includes(route.path) && route.statuses.includes(status)) {
-          return false;
-        }
-      }
-
-      return true;
+    // Verificar si es una petición de login
+    const isLoginRequest = (url?: string): boolean => {
+      return url?.includes('/Auth/login') || url?.includes('/api/Auth/login') || false;
     };
 
     // Manejar diferentes tipos de errores
@@ -177,37 +169,22 @@ apiClient.interceptors.response.use(
       const { status, data } = error.response;
       const url = error.config?.url;
 
-      if (shouldShowNotification(status, url)) {
+      // Manejar 401 ÚNICAMENTE para limpiar sesión (sin notificaciones)
+      if (status === 401) {
+        // Solo limpiar token y disparar evento si NO es la ruta de login Y había un token
+        const hadToken = SecureStorage.getToken() !== null;
+        if (!isLoginRequest(url) && hadToken) {
+          console.warn('⚠️ 401 Unauthorized - Limpiando sesión');
+          SecureStorage.clearToken();
+          window.dispatchEvent(new CustomEvent('auth_expired'));
+          // NO mostrar toast aquí - el componente SessionLogic lo maneja
+        }
+        // Si es login request o no había token, no hacer nada
+      }
+
+      // Solo mostrar notificaciones para errores críticos del servidor (500+)
+      if (status >= 500) {
         switch (status) {
-          case 400:
-            toast.error(data?.message ?? 'Datos inválidos en la petición');
-            break;
-          case 401:
-            toast.error('No autorizado - Por favor inicia sesión nuevamente');
-            // Limpiar almacenamiento seguro
-            SecureStorage.clearToken();
-            // Disparar evento para que el app maneje el logout
-            window.dispatchEvent(new CustomEvent('auth_expired'));
-            break;
-          case 403:
-            toast.error('No tienes permisos para realizar esta acción');
-            break;
-          case 404:
-            toast.error('Recurso no encontrado');
-            break;
-          case 422:
-            // Errores de validación
-            if (data?.details) {
-              Object.values(data.details).forEach(msg => {
-                if (typeof msg === 'string') toast.error(msg);
-              });
-            } else {
-              toast.error(data?.message ?? 'Error de validación');
-            }
-            break;
-          case 429:
-            toast.error('Demasiadas peticiones - Intenta más tarde');
-            break;
           case 500:
             toast.error('Error interno del servidor');
             break;

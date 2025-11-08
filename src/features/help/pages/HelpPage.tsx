@@ -1,13 +1,11 @@
 // src/features/help/pages/HelpPage.tsx
-import { ExpandMore } from '@mui/icons-material';
-import {
-  Box,
-  Typography,
-  Container,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-} from '@mui/material';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 import { MainLayout } from '../../../components/layout/MainLayout';

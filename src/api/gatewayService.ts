@@ -67,9 +67,8 @@ export const gatewayService = {
     gatewayRequest: GatewayRequest,
     options?: AxiosRequestConfig,
   ): Promise<GatewayResponse<T>> {
+    const startTime = Date.now();
     try {
-      const startTime = Date.now();
-
       // Construir la URL del gateway
       const gatewayUrl = '/api/gateway/process';
 
@@ -107,20 +106,33 @@ export const gatewayService = {
         ...response.data,
         executionTime,
       };
-    } catch (error: any) {
-      const executionTime = Date.now() - Date.now();
+    } catch (error: unknown) {
+      const executionTime = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+      // Type guard para AxiosError
+      const isAxiosError = (
+        err: unknown,
+      ): err is {
+        response?: { data?: { message?: string }; status?: number };
+        message?: string;
+      } => {
+        return typeof err === 'object' && err !== null && ('response' in err || 'message' in err);
+      };
+
+      const axiosError = isAxiosError(error) ? error : null;
 
       console.error('❌ Gateway Error:', {
         service: gatewayRequest.service,
-        error: error.message,
-        response: error.response?.data,
+        error: errorMessage,
+        response: axiosError?.response?.data,
         executionTime: `${executionTime}ms`,
       });
 
       return {
         success: false,
-        error: error.response?.data?.message || error.message || 'Error en el gateway',
-        statusCode: error.response?.status || 500,
+        error: axiosError?.response?.data?.message || axiosError?.message || 'Error en el gateway',
+        statusCode: axiosError?.response?.status || 500,
         executionTime,
       };
     }

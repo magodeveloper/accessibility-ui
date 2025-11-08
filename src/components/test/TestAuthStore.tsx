@@ -1,5 +1,14 @@
-import { AccountCircle, ExitToApp, Login, Security } from '@mui/icons-material';
-import { Button, Card, CardContent, Typography, Box, Alert, Chip } from '@mui/material';
+import AccountCircle from '@mui/icons-material/AccountCircle';
+import ExitToApp from '@mui/icons-material/ExitToApp';
+import Login from '@mui/icons-material/Login';
+import Security from '@mui/icons-material/Security';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Chip from '@mui/material/Chip';
+import Typography from '@mui/material/Typography';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 

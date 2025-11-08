@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
+// import { toast } from 'sonner'; // No usado - notificaciones simplificadas
 
 import { useNotify } from '@/hooks/useNotify';
 import { useAuthStore } from '@/store/authStore';
@@ -13,7 +13,7 @@ import { useAuthStore } from '@/store/authStore';
 export function useAuth() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { showSuccess, showError, showWarning } = useNotify();
+  const { showSuccess } = useNotify(); // showError y showWarning desactivados - notificaciones simplificadas
 
   const {
     isAuthenticated,
@@ -75,39 +75,39 @@ export function useAuth() {
           navigate(redirectUrl, { replace: true });
           return true;
         }
+        // Si el login falló pero no lanzó error, devolver false sin mostrar notificación
+        // El componente mostrará el mensaje apropiado
         return false;
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Error al iniciar sesión';
-        showError('Error de autenticación', errorMessage);
-        toast.error(errorMessage);
+        // Relanzar el error para que el componente lo maneje
         console.error('Login error:', error);
-        return false;
+        throw error;
       }
     },
-    [loginAction, navigate, showSuccess, showError, getRedirectUrl, user?.name],
+    [loginAction, navigate, showSuccess, getRedirectUrl, user?.name],
   );
 
   /**
    * Logout con limpieza completa y navegación
+   * Por defecto es silencioso (sin notificaciones) para una mejor UX
    */
   const logout = useCallback(
-    async (showNotification = true): Promise<void> => {
+    async (showNotification = false): Promise<void> => {
       try {
         await logoutAction();
         if (showNotification) {
+          // Solo UNA notificación si se solicita explícitamente
           showSuccess('Sesión cerrada', 'Has cerrado sesión correctamente');
-          toast.success('Sesión cerrada exitosamente');
         }
         navigate('/login', { replace: true });
       } catch (error) {
         console.error('Error during logout:', error);
-        showError('Error al cerrar sesión', 'Ocurrió un problema al cerrar la sesión');
-        toast.error('Error al cerrar sesión');
+        // NO mostrar error - logout siempre debe completarse
         // Forzar navegación incluso si hay error
         navigate('/login', { replace: true });
       }
     },
-    [logoutAction, navigate, showSuccess, showError],
+    [logoutAction, navigate, showSuccess],
   );
 
   /**
@@ -158,10 +158,10 @@ export function useAuth() {
       return false;
     } catch (error) {
       console.error('Error renewing session:', error);
-      showWarning('Advertencia', 'No se pudo renovar la sesión automáticamente');
+      // NO mostrar warning - demasiado agresivo
       return false;
     }
-  }, [refreshSession, showSuccess, showWarning]);
+  }, [refreshSession, showSuccess]);
 
   /**
    * Verificar protección automática de rutas
@@ -181,24 +181,29 @@ export function useAuth() {
 
   /**
    * Monitoreo automático de expiración de sesión
+   * SIMPLIFICADO: Solo hace logout silencioso, sin notificaciones agresivas
    */
   useEffect(() => {
     if (!isAuthenticated || !session) return;
 
     const checkSessionStatus = () => {
       if (isSessionExpired()) {
-        showError('Sesión expirada', 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
-        logout(false); // No mostrar notificación de logout ya que mostramos la de expiración
+        console.warn('⚠️ Sesión expirada - haciendo logout silencioso');
+        // NO mostrar notificación - demasiado agresivo
+        logout(false); // Logout silencioso
         return;
       }
 
+      // DESACTIVADO: Warning de sesión por expirar
+      // Es demasiado intrusivo y molesto para el usuario
+      /*
       if (isSessionExpiringSoon(10)) {
-        // 10 minutos de advertencia
         showWarning(
           'Sesión por expirar',
           `Tu sesión expirará en ${getTimeUntilExpirationFormatted()}. ¿Deseas renovarla?`,
         );
       }
+      */
     };
 
     // Verificar inmediatamente
@@ -212,11 +217,11 @@ export function useAuth() {
     isAuthenticated,
     session,
     isSessionExpired,
-    isSessionExpiringSoon,
-    getTimeUntilExpirationFormatted,
+    // isSessionExpiringSoon, // No usado
+    // getTimeUntilExpirationFormatted, // No usado
     logout,
-    showError,
-    showWarning,
+    // showError, // No usado
+    // showWarning, // No usado
   ]);
 
   /**

@@ -136,7 +136,7 @@
     }
   },
 
- "preferencesService": {
+  "preferencesService": {
     "success": {
       "create": "Preferences created successfully.",
       "update": "Preferences updated successfully.",
@@ -218,7 +218,7 @@
     "socialLinks": "Social media links"
   },
 
- "header": {
+  "header": {
     "nav": "Main navigation menu",
     "logout": "Log out",
     "login": "Log in",
@@ -251,7 +251,71 @@
     "title": "Dashboard",
     "welcome": "Welcome {{name}} ({{role}}) - Email: {{email}}",
     "guest": "You are not logged in. Welcome guest!",
-    "logout": "Log out"
+    "logout": "Log out",
+    "landing": {
+      "badge": "Web Accessibility Platform",
+      "hero": {
+        "title": "Web Accessibility",
+        "subtitle": "Smart and Powerful",
+        "description": "Analyze, measure and improve your website accessibility with",
+        "aiHighlight": "advanced AI",
+        "reportsHighlight": "visual reports",
+        "complianceText": "and full compliance with",
+        "wcagText": "WCAG 2.0, 2.1 and 2.2"
+      },
+      "cta": {
+        "startAnalysis": "Start Analysis",
+        "quickAnalysis": "Quick Analysis",
+        "advancedAnalysis": "Advanced Analysis",
+        "viewCriteria": "View WCAG Criteria",
+        "getStarted": "Get Started",
+        "learnMore": "Learn More"
+      },
+      "stats": {
+        "wcagVersions": "WCAG Versions",
+        "criteriaEvaluated": "Evaluated Criteria",
+        "reportFormats": "Report Formats",
+        "intelligentAnalysis": "Intelligent Analysis"
+      },
+      "features": {
+        "title": "Features",
+        "titleHighlight": "Exceptional",
+        "subtitle": "Everything you need to ensure an accessible and compliant web",
+        "wcagAnalysis": {
+          "title": "Complete WCAG Analysis",
+          "description": "Evaluate your website according to WCAG 2.0, 2.1 and 2.2 standards"
+        },
+        "graphicalReports": {
+          "title": "Graphical Reports",
+          "description": "Visualize metrics with interactive charts and dashboards"
+        },
+        "intelligentAI": {
+          "title": "Intelligent AI",
+          "description": "Natural language recommendations with artificial intelligence"
+        },
+        "multipleFormats": {
+          "title": "Multiple Formats",
+          "description": "Export reports in PDF, Excel, JSON and more"
+        },
+        "fastAnalysis": {
+          "title": "Fast Analysis",
+          "description": "Real-time results with cutting-edge technology"
+        },
+        "guaranteedCompliance": {
+          "title": "Guaranteed Compliance",
+          "description": "Verify A, AA and AAA conformance levels"
+        }
+      },
+      "wcagLevels": {
+        "basic": "Basic",
+        "medium": "Medium",
+        "advanced": "Advanced"
+      },
+      "finalCta": {
+        "title": "Ready to improve accessibility?",
+        "description": "Join hundreds of developers who trust our platform"
+      }
+    }
   },
 
   "login": {
@@ -266,6 +330,15 @@
     "serverError": "Server error.",
     "registerLink": "Don't have an account? Sign up",
     "forgotLink": "Forgot your password?",
+    "validation": {
+      "email": {
+        "invalid": "Please enter a valid email address."
+      },
+      "password": {
+        "required": "Password is required.",
+        "minLength": "Password must be at least 6 characters long."
+      }
+    },
     "errors": {
       "email": "Invalid email address.",
       "password": "Password must be at least 6 characters long.",
@@ -276,24 +349,46 @@
   "register": {
     "title": "User Registration",
     "subtitle": "Create a new account to get started",
-    "nickname": "Nickname",
+    "nickname": "Nickname (optional)",
     "name": "First Name",
     "lastname": "Last Name",
     "email": "Email",
     "password": "Password",
-    "confirm_password": "Confirm password",
+    "confirmPassword": "Confirm password",
     "submit": "Register",
     "loading": "Registering...",
-    "success": "Registration successful. You can now log in.",
-    "error": "Registration failed. Please try again.",
+    "loginLink": "Already have an account? Sign in",
+    "success": {
+      "title": "User created successfully",
+      "message": "Your account has been created. Please sign in with your credentials"
+    },
+    "validation": {
+      "name": {
+        "min": "Name must be at least 2 characters long"
+      },
+      "lastname": {
+        "min": "Last name must be at least 2 characters long"
+      },
+      "email": {
+        "invalid": "Please enter a valid email address"
+      },
+      "password": {
+        "min": "Password must be at least 8 characters long",
+        "uppercase": "Password must contain at least one uppercase letter",
+        "lowercase": "Password must contain at least one lowercase letter",
+        "number": "Password must contain at least one number",
+        "special": "Password must contain at least one special character"
+      },
+      "confirmPassword": {
+        "required": "You must confirm your password",
+        "match": "Passwords do not match"
+      }
+    },
     "errors": {
-      "nickname": "Nickname must be at least 3 characters",
-      "name": "First name is required",
-      "lastname": "Last name is required",
-      "email": "Invalid email",
-      "password": "Password must be at least 6 characters",
-      "confirm_password": "Please confirm your password",
-      "confirm_password_mismatch": "Passwords do not match"
+      "title": "Registration error",
+      "generic": "Registration failed. Please try again",
+      "emailExists": "This email address is already registered",
+      "serverError": "Server error. Please try again later"
     }
   },
   "forgot": {
@@ -324,6 +419,7 @@
   "preferences": {
     "title": "User Preferences",
     "subtitle": "Update your personal information and accessibility preferences",
+    "footer": "Changes will be applied immediately and saved to your profile",
     "name": "First Name",
     "lastname": "Last Name",
     "email": "Email Address",
@@ -340,6 +436,11 @@
     "save": "Save Changes",
     "saving": "Saving...",
     "restore": "Restore Defaults",
+    "restoring": "Restoring...",
+    "restoredMessage": "All preferences have been restored",
+    "successMessage": "Your preferences have been saved successfully",
+    "serverError": "Server connection error",
+    "restoreError": "Error restoring preferences",
     "restored": "Preferences restored to default values",
     "success": "Preferences updated successfully",
     "error": "Failed to update preferences",
@@ -368,7 +469,7 @@
     }
   },
 
- "wcag": {
+  "wcag": {
     "title": "Accessibility Criteria",
     "subtitle": "Explore and filter the Web Content Accessibility Guidelines (WCAG).",
     "loading": "Loading WCAG criteria...",
@@ -385,7 +486,7 @@
       "perceivable": "Perceivable",
       "operable": "Operable",
       "understandable": "Understandable",
-      "robust": "Robust" 
+      "robust": "Robust"
     },
     "filters": {
       "search": "Search by name or description...",
@@ -396,7 +497,7 @@
     }
   },
 
- "analysis": {
+  "analysis": {
     "title": "New Accessibility Analysis",
     "subtitle": "Complete the form below to start an automatic web accessibility analysis.",
     "success_analysis": "Accessibility analysis completed successfully.",
@@ -444,7 +545,7 @@
     "hideLines": "Hide line numbers",
     "language": {
       "javascript": "JavaScript",
-      "typescript": "TypeScript", 
+      "typescript": "TypeScript",
       "python": "Python",
       "java": "Java",
       "csharp": "C#",
@@ -539,8 +640,6 @@
       "inapplicable": "Not applicable to this element or content"
     }
   },
-
-  
 
   "home": {
     "title": "Welcome to AccessibilityApp",

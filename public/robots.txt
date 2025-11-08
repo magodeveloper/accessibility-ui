@@ -1,0 +1,12 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Disallow private routes
+Disallow: /dashboard/
+Disallow: /analysis/
+Disallow: /history/
+Disallow: /wcag-reference/
+
+# Sitemap
+Sitemap: https://accessibility-ui.example.com/sitemap.xml

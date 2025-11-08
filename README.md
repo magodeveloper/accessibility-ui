@@ -668,7 +668,7 @@ La aplicación implementa una **pirámide de testing balanceada** con múltiples
      ╱                      ╲
     ╱     Unit Tests (70%)    ╲
 
-╱**********\_\_\_\_**********╲
+╱\***\*\*\*\*\***\_\_\_\_\***\*\*\*\*\***╲
 
 ````
 

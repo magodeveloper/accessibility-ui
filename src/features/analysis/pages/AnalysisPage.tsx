@@ -1,23 +1,25 @@
-import { Container, Box, Typography, Paper } from '@mui/material';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageMetaTags } from '@/components/seo/PageMetaTags';
 import { AnalysisForm } from '@/features/analysis/components/AnalysisForm';
 
 export const AnalysisPage = () => {
   const { t } = useTranslation();
 
+  useEffect(() => {
+    console.log('📄 [DEBUG] AnalysisPage montado');
+    return () => {
+      console.log('📄 [DEBUG] AnalysisPage desmontado');
+    };
+  }, []);
+
   return (
     <MainLayout>
-      {/* Meta tags SEO para análisis */}
-      <PageMetaTags
-        pageKey="analysisPage"
-        title={t('analysis.title')}
-        description={t('analysis.subtitle')}
-        keywords={['análisis accesibilidad', 'WCAG evaluation', 'web accessibility audit']}
-      />
-
       <Container maxWidth="md" sx={{ py: 5 }} component="main">
         <Box
           aria-labelledby="analysis-title"
