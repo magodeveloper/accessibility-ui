@@ -1,3 +1,21 @@
+/**
+ * @fileoverview Página de inicio de sesión con formulario de autenticación
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Vista principal de login que contiene el formulario de autenticación de usuarios.
+ * Incluye diseño centrado, animaciones y feedback visual.
+ *
+ * @features
+ * - Formulario de autenticación integrado
+ * - Diseño responsive y centrado
+ * - Animaciones y transiciones suaves
+ * - Tema adaptable (claro/oscuro)
+ * - Internacionalización completa (i18n)
+ * - Accesibilidad WCAG 2.1 AA
+ * - Sin breadcrumbs para experiencia limpia
+ */
+
 import LockPerson from '@mui/icons-material/LockPerson';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
@@ -9,6 +27,10 @@ import { useTranslation } from 'react-i18next';
 import LoginForm from '@/components/LoginForm';
 import { MainLayout } from '@/components/MainLayout';
 
+/**
+ * Componente de página de login
+ * @returns {JSX.Element} Vista completa de inicio de sesión
+ */
 export const Login = () => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -20,13 +42,14 @@ export const Login = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: 'calc(100vh - 64px - 80px)', // 100vh - header - footer aproximado
-          py: 2,
+          minHeight: 'calc(100vh - 64px - 80px)',
+          pt: 0,
+          pb: 2,
         }}
       >
         <Container maxWidth="sm">
           <Box
-            role="main"
+            component="main"
             aria-labelledby="login-title"
             sx={{
               display: 'flex',

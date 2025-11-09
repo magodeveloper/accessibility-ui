@@ -154,8 +154,8 @@ const AppBreadcrumbs = memo<BreadcrumbsProps>(
     // Estilos memoizados para el contenedor
     const containerStyles = useMemo(
       () => ({
-        py: compact ? 1 : 1.5,
-        px: { xs: 0, sm: 0 },
+        py: compact ? 0.5 : 1,
+        px: { xs: 2, sm: 4 },
         borderBottom: '1px solid',
         borderBottomColor: 'divider',
         backgroundColor: 'background.paper',

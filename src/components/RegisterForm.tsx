@@ -1,3 +1,22 @@
+/**
+ * @fileoverview Formulario de registro de usuarios con validación completa
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Componente de formulario para registro de nuevos usuarios.
+ * Incluye validación robusta con Zod, manejo de errores y feedback visual.
+ *
+ * @features
+ * - Validación completa con Zod y React Hook Form
+ * - Requisitos de contraseña segura (8+ caracteres, mayúsculas, minúsculas, números, caracteres especiales)
+ * - Confirmación de contraseña
+ * - Campos opcionales (nickname)
+ * - Manejo de errores con notificaciones
+ * - Internacionalización completa (i18n)
+ * - Redirección automática a login tras registro exitoso
+ * - Accesibilidad WCAG 2.1 AA
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import Badge from '@mui/icons-material/Badge';
@@ -15,16 +34,24 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
-import { authService } from '@/api/services/authService';
 import { useNotify } from '@/hooks/useNotify';
+import { useUsers } from '@/hooks/useUsers';
 
-// Schema de validación
+/**
+ * Schema de validación para el formulario de registro
+ * @description Valida todos los campos incluyendo requisitos de contraseña segura
+ */
 const registerSchema = z
   .object({
     name: z.string().min(2, 'register.validation.name.min'),
     lastname: z.string().min(2, 'register.validation.lastname.min'),
     nickname: z.string().optional(),
-    email: z.string().email({ message: 'register.validation.email.invalid' }),
+    email: z
+      .string()
+      .min(1, 'register.validation.email.invalid')
+      .refine(val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+        message: 'register.validation.email.invalid',
+      }),
     password: z
       .string()
       .min(8, 'register.validation.password.min')
@@ -41,11 +68,16 @@ const registerSchema = z
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
+/**
+ * Formulario de registro de usuarios
+ * @returns {JSX.Element} Formulario completo con validación y manejo de errores
+ */
 export const RegisterForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { showSuccess, showError } = useNotify();
-  const [isLoading, setIsLoading] = useState(false);
+  const { register: registerUser, isRegisterLoading } = useUsers();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
@@ -55,43 +87,49 @@ export const RegisterForm = () => {
     resolver: zodResolver(registerSchema),
   });
 
+  /**
+   * Maneja el envío del formulario de registro
+   * @param {RegisterFormData} formData - Datos del formulario validados
+   */
   const onSubmit = async (formData: RegisterFormData) => {
-    setIsLoading(true);
+    setIsSubmitting(true);
 
     try {
-      console.log('🔵 RegisterForm: Iniciando registro con', formData.email);
+      // Registrar el usuario usando el hook
+      registerUser(
+        {
+          name: formData.name,
+          lastname: formData.lastname,
+          nickname: formData.nickname,
+          email: formData.email,
+          password: formData.password,
+        },
+        {
+          onSuccess: () => {
+            // Mostrar notificación de éxito
+            showSuccess(t('register.success.title'), t('register.success.message'));
 
-      // 1. Registrar el usuario (solo crea el usuario, no devuelve token)
-      await authService.register({
-        name: formData.name,
-        lastname: formData.lastname,
-        nickname: formData.nickname,
-        email: formData.email,
-        password: formData.password,
-      });
-
-      console.log('✅ RegisterForm: Usuario registrado exitosamente');
-
-      // 2. Mostrar notificación de éxito
-      showSuccess(t('register.success.title'), t('register.success.message'));
-
-      // 3. Redirigir al login para que el usuario inicie sesión
-      setTimeout(() => {
-        navigate('/login', { replace: true });
-      }, 1500);
-    } catch (error: unknown) {
-      console.error('❌ RegisterForm: Error en registro:', error);
-
-      // Mostrar error al usuario
-      const errorMessage = error instanceof Error ? error.message : t('register.errors.generic');
-      showError(t('register.errors.title'), errorMessage);
+            // Redirigir al login para que el usuario inicie sesión
+            setTimeout(() => {
+              navigate('/login', { replace: true });
+            }, 1500);
+          },
+          onError: (error: Error) => {
+            // Mostrar error al usuario
+            const errorMessage = error.message || t('register.errors.generic');
+            showError(t('register.errors.title'), errorMessage);
+          },
+        },
+      );
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
+  const isLoading = isRegisterLoading || isSubmitting;
+
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%' }}>
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', mt: 0, pt: 0 }}>
       {/* Name Field */}
       <TextField
         {...register('name')}
@@ -99,7 +137,7 @@ export const RegisterForm = () => {
         label={t('register.name')}
         type="text"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.name}
         helperText={errors.name?.message && t(errors.name.message)}
         slotProps={{
@@ -120,7 +158,7 @@ export const RegisterForm = () => {
         label={t('register.lastname')}
         type="text"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.lastname}
         helperText={errors.lastname?.message && t(errors.lastname.message)}
         slotProps={{
@@ -132,6 +170,7 @@ export const RegisterForm = () => {
             ),
           },
         }}
+        sx={{ mt: 2 }}
       />
 
       {/* Nickname Field (Optional) */}
@@ -141,7 +180,7 @@ export const RegisterForm = () => {
         label={t('register.nickname')}
         type="text"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.nickname}
         helperText={errors.nickname?.message && t(errors.nickname.message)}
         slotProps={{
@@ -153,6 +192,7 @@ export const RegisterForm = () => {
             ),
           },
         }}
+        sx={{ mt: 2 }}
       />
 
       {/* Email Field */}
@@ -162,7 +202,7 @@ export const RegisterForm = () => {
         label={t('register.email')}
         type="email"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.email}
         helperText={errors.email?.message && t(errors.email.message)}
         slotProps={{
@@ -174,6 +214,7 @@ export const RegisterForm = () => {
             ),
           },
         }}
+        sx={{ mt: 2 }}
       />
 
       {/* Password Field */}
@@ -183,7 +224,7 @@ export const RegisterForm = () => {
         label={t('register.password')}
         type="password"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.password}
         helperText={errors.password?.message && t(errors.password.message)}
         slotProps={{
@@ -195,6 +236,7 @@ export const RegisterForm = () => {
             ),
           },
         }}
+        sx={{ mt: 2 }}
       />
 
       {/* Confirm Password Field */}
@@ -204,7 +246,7 @@ export const RegisterForm = () => {
         label={t('register.confirmPassword')}
         type="password"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.confirmPassword}
         helperText={errors.confirmPassword?.message && t(errors.confirmPassword.message)}
         slotProps={{
@@ -216,6 +258,7 @@ export const RegisterForm = () => {
             ),
           },
         }}
+        sx={{ mt: 2 }}
       />
 
       {/* Submit Button */}
@@ -224,7 +267,7 @@ export const RegisterForm = () => {
         fullWidth
         disabled={isLoading}
         variant="contained"
-        sx={{ mt: 3, mb: 2 }}
+        sx={{ mt: 2, mb: 0 }}
         startIcon={<PersonAdd />}
       >
         {isLoading ? t('common.loading') : t('register.submit')}

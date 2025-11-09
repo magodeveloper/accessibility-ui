@@ -48,7 +48,8 @@ const MainLayout = memo<MainLayoutProps>(
 
     const mainContentStyles = useMemo(
       () => ({
-        pt: { xs: '64px', sm: '64px' },
+        pt: { xs: '56px', sm: '64px' },
+        pb: 2,
       }),
       [],
     );
@@ -56,7 +57,8 @@ const MainLayout = memo<MainLayoutProps>(
     const containerStyles = useMemo(
       () => ({
         px: containerPadding ?? { xs: 2, sm: 4 },
-        py: 2,
+        py: 0,
+        mt: 0,
       }),
       [containerPadding],
     );

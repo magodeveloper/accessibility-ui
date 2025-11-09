@@ -77,6 +77,14 @@
     "sessionExpired": "Your session has expired. Please log in again.",
     "accessDenied": "Access denied",
     "authenticationRequired": "Authentication required",
+    "notifications": {
+      "loginSuccess": "Welcome",
+      "loginSuccessMessage": "Logged in as {{name}}",
+      "logoutSuccess": "Session closed",
+      "logoutSuccessMessage": "You have successfully logged out",
+      "sessionRenewed": "Session renewed",
+      "sessionRenewedMessage": "Your session has been automatically extended"
+    },
     "routes": {
       "loginRequired": "You must log in to access this page",
       "alreadyAuthenticated": "You are already logged in",

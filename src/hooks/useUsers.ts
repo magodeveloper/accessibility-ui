@@ -1,5 +1,30 @@
+/**
+ * @fileoverview Hook de gestión de usuarios con React Query y mutations
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Hook personalizado para gestión completa de usuarios utilizando React Query.
+ * Proporciona mutations y queries para operaciones CRUD de usuarios, autenticación
+ * y gestión de preferencias. Integrado con Zustand store y React Query cache.
+ *
+ * @features
+ * - Gestión de usuarios (CRUD completo)
+ * - Registro de usuarios con validación
+ * - Login/Logout con gestión de sesión
+ * - Actualización de preferencias de usuario
+ * - Reset de contraseña
+ * - Auto-refresh opcional de datos
+ * - Cache optimizado con React Query
+ * - Estados de loading y error por operación
+ * - Verificación de roles y permisos
+ *
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+
+import type { RegisterRequest, RegisterResponse } from '@/api/services/authService';
+import { authService } from '@/api/services/authService';
 
 import { usersService } from '../api/usersService';
 import { useUsersStore } from '../store/usersStore';
@@ -16,21 +41,35 @@ import type {
   ResetPasswordRequest,
 } from '../types/user.types';
 
+/**
+ * Opciones de configuración para el hook useUsers
+ */
 interface UserHookOptions {
+  /** Habilitar auto-refresh de usuarios */
   enableAutoRefresh?: boolean;
+  /** Intervalo de refresh en milisegundos */
   refreshInterval?: number;
+  /** Callback al actualizar usuario */
   onUserUpdated?: (user: User) => void;
+  /** Habilitar notificaciones en consola */
   enableNotifications?: boolean;
 }
 
+/**
+ * Opciones por defecto del hook
+ */
 const DEFAULT_OPTIONS: Required<UserHookOptions> = {
   enableAutoRefresh: false,
-  refreshInterval: 5 * 60 * 1000, // 5 minutos
+  refreshInterval: 5 * 60 * 1000,
   onUserUpdated: () => {},
   enableNotifications: true,
 };
 
-// Hook principal para gestión de usuarios
+/**
+ * Hook de gestión de usuarios
+ * @param {UserHookOptions} options - Opciones de configuración
+ * @returns {object} Funciones y estados de gestión de usuarios
+ */
 export const useUsers = (options: UserHookOptions = {}) => {
   const queryClient = useQueryClient();
   const {
@@ -62,52 +101,49 @@ export const useUsers = (options: UserHookOptions = {}) => {
   // MUTATIONS
   // ===============================
 
-  // Mutation para crear usuario
+  /**
+   * Mutation para crear usuario
+   */
   const createUserMutation = useMutation({
     mutationFn: (data: CreateUserDTO) => usersService.create(data),
     onSuccess: response => {
       if (response) {
         queryClient.invalidateQueries({ queryKey: ['users'] });
-        if (mergedOptions.enableNotifications) {
-          console.log('User created successfully');
-        }
       }
     },
-    onError: error => {
-      console.error('Create user failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
-  // Mutation para crear usuario con preferencias
+  /**
+   * Mutation para crear usuario con preferencias
+   */
   const createUserWithPreferencesMutation = useMutation({
     mutationFn: (data: CreateUserWithPreferencesDTO) => usersService.createWithPreferences(data),
     onSuccess: response => {
       if (response) {
         queryClient.invalidateQueries({ queryKey: ['users'] });
-        if (mergedOptions.enableNotifications) {
-          console.log('User with preferences created successfully');
-        }
       }
     },
-    onError: error => {
-      console.error('Create user with preferences failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
-  // Mutation para actualizar usuario con preferencias
+  /**
+   * Mutation para actualizar usuario con preferencias
+   */
   const updateUserWithPreferencesMutation = useMutation({
     mutationFn: ({ email, data }: { email: string; data: UpdateUserWithPreferencesDTO }) =>
       usersService.updateWithPreferences(email, data),
     onSuccess: response => {
       if (response) {
         queryClient.invalidateQueries({ queryKey: ['users'] });
-        if (mergedOptions.enableNotifications) {
-          console.log('User with preferences updated successfully');
-        }
       }
     },
-    onError: error => {
-      console.error('Update user with preferences failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
@@ -149,43 +185,54 @@ export const useUsers = (options: UserHookOptions = {}) => {
         };
         setCurrentUser(authenticatedUser);
         queryClient.invalidateQueries({ queryKey: ['user', 'current'] });
-        if (mergedOptions.enableNotifications) {
-          console.log('Login successful');
-        }
       }
     },
-    onError: error => {
-      console.error('Login failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
-  // Mutation para logout
+  /**
+   * Mutation para logout
+   */
   const logoutMutation = useMutation({
     mutationFn: (email: string) => usersService.logout(email),
     onSuccess: (response: LogoutResponse) => {
       if (response) {
         logout();
         queryClient.clear();
-        if (mergedOptions.enableNotifications) {
-          console.log('Logout successful');
-        }
       }
     },
-    onError: error => {
-      console.error('Logout failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
-  // Mutation para resetear contraseña
+  /**
+   * Mutation para resetear contraseña
+   */
   const resetPasswordMutation = useMutation({
     mutationFn: (data: ResetPasswordRequest) => usersService.resetPassword(data),
     onSuccess: () => {
-      if (mergedOptions.enableNotifications) {
-        console.log('Password reset email sent');
+      // Reset exitoso
+    },
+    onError: () => {
+      // Error manejado por React Query
+    },
+  });
+
+  /**
+   * Mutation para registro de usuario
+   */
+  const registerMutation = useMutation({
+    mutationFn: (data: RegisterRequest) => authService.register(data),
+    onSuccess: (response: RegisterResponse) => {
+      if (response) {
+        queryClient.invalidateQueries({ queryKey: ['users'] });
       }
     },
-    onError: error => {
-      console.error('Reset password failed:', error);
+    onError: () => {
+      // Error manejado por React Query
     },
   });
 
@@ -247,6 +294,7 @@ export const useUsers = (options: UserHookOptions = {}) => {
     login: loginMutation.mutate,
     logout: logoutMutation.mutate,
     resetPassword: resetPasswordMutation.mutate,
+    register: registerMutation.mutate,
 
     // Estados de mutations
     isCreateLoading: createUserMutation.isPending,
@@ -255,6 +303,7 @@ export const useUsers = (options: UserHookOptions = {}) => {
     isLoginLoading: loginMutation.isPending,
     isLogoutLoading: logoutMutation.isPending,
     isResetPasswordLoading: resetPasswordMutation.isPending,
+    isRegisterLoading: registerMutation.isPending,
 
     // Errores de mutations
     createError: createUserMutation.error,
@@ -263,6 +312,7 @@ export const useUsers = (options: UserHookOptions = {}) => {
     loginError: loginMutation.error,
     logoutError: logoutMutation.error,
     resetPasswordError: resetPasswordMutation.error,
+    registerError: registerMutation.error,
 
     // Utilidades
     hasRole,

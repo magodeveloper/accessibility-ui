@@ -1,3 +1,21 @@
+/**
+ * @fileoverview Formulario de inicio de sesión con validación y manejo de errores
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Componente de formulario para autenticación de usuarios.
+ * Incluye validación con Zod, manejo de estados y feedback visual.
+ *
+ * @features
+ * - Validación de formulario con Zod y React Hook Form
+ * - Manejo de errores con feedback visual
+ * - Internacionalización completa (i18n)
+ * - Estados de carga y error
+ * - Links a recuperación de contraseña y registro
+ * - Animaciones y transiciones suaves
+ * - Accesibilidad WCAG 2.1 AA
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import Email from '@mui/icons-material/Email';
 import Lock from '@mui/icons-material/Lock';
@@ -18,18 +36,30 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { z } from 'zod';
 
-const LoginIcon = LoginIconMui; // Rename for consistency
-
 import { useAuth } from '@/hooks/useAuth';
 
-// Schema de validación
+const LoginIcon = LoginIconMui;
+
+/**
+ * Schema de validación para el formulario de login
+ * @description Valida email y contraseña usando Zod
+ */
 const loginSchema = z.object({
-  email: z.string().email({ message: 'login.validation.email.invalid' }),
+  email: z
+    .string()
+    .min(1, 'login.validation.email.invalid')
+    .refine(val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+      message: 'login.validation.email.invalid',
+    }),
   password: z.string().min(1, 'login.validation.password.required'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+/**
+ * Formulario de inicio de sesión
+ * @returns {JSX.Element} Formulario completo con validación y manejo de errores
+ */
 const LoginForm = () => {
   const { t } = useTranslation();
   const { login } = useAuth();
@@ -45,24 +75,26 @@ const LoginForm = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  /**
+   * Maneja el envío del formulario de login
+   * @param {LoginFormData} formData - Datos del formulario validados
+   */
   const onSubmit = async (formData: LoginFormData) => {
     setIsLoading(true);
     setError('');
 
     try {
-      console.log('🔐 LoginForm: Intentando login con', formData.email);
       const result = await login(formData.email, formData.password);
 
       if (!result) {
         // Login falló - el error ya fue manejado por useAuth
-        console.warn('⚠️ LoginForm: Login falló');
       }
     } catch (error: unknown) {
-      // Extraer el mensaje de error del backend
+      // Extraer y traducir el mensaje de error
       let errorMessage = t('login.errors.generic');
 
       if (error && typeof error === 'object') {
-        // Caso 1: Error de Axios con response.data.message
+        // Error de Axios con response.data
         if ('response' in error && error.response && typeof error.response === 'object') {
           const response = error.response as { data?: { message?: string; error?: string } };
           if (response.data?.message) {
@@ -71,13 +103,12 @@ const LoginForm = () => {
             errorMessage = response.data.error;
           }
         }
-        // Caso 2: Error estándar con message
+        // Error estándar con message
         else if ('message' in error && typeof error.message === 'string') {
           errorMessage = error.message;
         }
       }
 
-      console.error('❌ LoginForm: Error en login:', errorMessage);
       setError(errorMessage);
     } finally {
       setIsLoading(false);
@@ -85,7 +116,7 @@ const LoginForm = () => {
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%' }}>
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', mt: 0, pt: 0 }}>
       {/* Error Message */}
       <Fade in={!!error}>
         <Box sx={{ mb: 2 }}>
@@ -112,7 +143,7 @@ const LoginForm = () => {
         label={t('login.email')}
         type="email"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.email}
         helperText={errors.email?.message && t(errors.email.message)}
         slotProps={{
@@ -145,7 +176,7 @@ const LoginForm = () => {
         label={t('login.password')}
         type="password"
         variant="outlined"
-        margin="normal"
+        margin="none"
         error={!!errors.password}
         helperText={errors.password?.message && t(errors.password.message)}
         autoComplete="off"
@@ -160,6 +191,7 @@ const LoginForm = () => {
           },
         }}
         sx={{
+          mt: 2,
           '& .MuiOutlinedInput-root': {
             borderRadius: 2,
             transition: 'all 0.3s ease',
@@ -182,8 +214,8 @@ const LoginForm = () => {
         size="large"
         startIcon={<LoginIcon />}
         sx={{
-          mt: 3,
-          mb: 2,
+          mt: 2,
+          mb: 0,
           py: 1.5,
           borderRadius: 2,
           textTransform: 'none',

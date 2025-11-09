@@ -1,19 +1,39 @@
+/**
+ * @fileoverview Hook de autenticación centralizado con gestión de sesión
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Hook personalizado que unifica toda la lógica de autenticación, gestión de sesión,
+ * navegación y utilidades relacionadas. Integrado con Zustand store y sistema de notificaciones.
+ *
+ * @features
+ * - Login/Logout con navegación automática
+ * - Gestión de sesión con monitoreo de expiración
+ * - Renovación automática de sesión
+ * - Rutas protegidas y públicas
+ * - Información computada del usuario y sesión
+ * - Notificaciones contextuales
+ * - Redirección inteligente post-login
+ * - Integración con React Router y Zustand
+ *
+ */
+
 import { useCallback, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-// import { toast } from 'sonner'; // No usado - notificaciones simplificadas
 
 import { useNotify } from '@/hooks/useNotify';
 import { useAuthStore } from '@/store/authStore';
 
 /**
- * Hook personalizado para gestión completa de autenticación
- * Unifica la lógica de autenticación, navegación, sesión y utilidades avanzadas
- * Integrado con store global y sistema de notificaciones
+ * Hook de autenticación con gestión completa de sesión
+ * @returns {object} Funciones y estados de autenticación
  */
 export function useAuth() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { showSuccess } = useNotify(); // showError y showWarning desactivados - notificaciones simplificadas
+  const { t } = useTranslation();
+  const { showSuccess } = useNotify();
 
   const {
     isAuthenticated,
@@ -34,21 +54,23 @@ export function useAuth() {
   } = useAuthStore();
 
   /**
-   * Configuración de rutas - usando useMemo para optimizar
-   * NOTA: Autenticación opcional - solo /settings y /profile requieren login
+   * Configuración de rutas protegidas y públicas
+   * @description Rutas protegidas requieren autenticación, públicas son accesibles sin login
    */
   const routeConfig = useMemo(
     () => ({
-      protected: ['/settings', '/profile', '/history'],
+      protected: ['/preferences', '/history'],
       public: [
         '/login',
         '/register',
-        '/forgot-password',
-        '/reset-password',
+        '/forgotpassword',
+        '/resetpassword',
         '/',
         '/dashboard',
         '/analysis',
-        '/reports',
+        '/wcag',
+        '/info',
+        '/help',
       ],
     }),
     [],
@@ -73,51 +95,49 @@ export function useAuth() {
   }, [location.state, isPublicRoute]);
 
   /**
-   * Login con navegación automática y notificaciones mejoradas
+   * Login con navegación automática y notificaciones
+   * @param {string} email - Email del usuario
+   * @param {string} password - Contraseña del usuario
+   * @returns {Promise<boolean>} true si el login fue exitoso
    */
   const login = useCallback(
     async (email: string, password: string): Promise<boolean> => {
-      try {
-        const success = await loginAction(email, password);
-        if (success) {
-          const redirectUrl = getRedirectUrl();
-          showSuccess('Bienvenido', `Sesión iniciada como ${user?.name || email}`);
-          navigate(redirectUrl, { replace: true });
-          return true;
-        }
-        // Si el login falló pero no lanzó error, devolver false sin mostrar notificación
-        // El componente mostrará el mensaje apropiado
-        return false;
-      } catch (error) {
-        // Relanzar el error para que el componente lo maneje
-        console.error('Login error:', error);
-        throw error;
+      const success = await loginAction(email, password);
+      if (success) {
+        const redirectUrl = getRedirectUrl();
+        showSuccess(
+          t('auth.notifications.loginSuccess'),
+          t('auth.notifications.loginSuccessMessage', { name: user?.name || email }),
+        );
+        navigate(redirectUrl, { replace: true });
+        return true;
       }
+      return false;
     },
-    [loginAction, navigate, showSuccess, getRedirectUrl, user?.name],
+    [loginAction, navigate, showSuccess, t, getRedirectUrl, user?.name],
   );
 
   /**
    * Logout con limpieza completa y navegación
-   * Por defecto es silencioso (sin notificaciones) para una mejor UX
+   * @param {boolean} showNotification - Mostrar notificación de cierre de sesión (por defecto false)
    */
   const logout = useCallback(
     async (showNotification = false): Promise<void> => {
       try {
         await logoutAction();
         if (showNotification) {
-          // Solo UNA notificación si se solicita explícitamente
-          showSuccess('Sesión cerrada', 'Has cerrado sesión correctamente');
+          showSuccess(
+            t('auth.notifications.logoutSuccess'),
+            t('auth.notifications.logoutSuccessMessage'),
+          );
         }
         navigate('/login', { replace: true });
-      } catch (error) {
-        console.error('Error during logout:', error);
-        // NO mostrar error - logout siempre debe completarse
+      } catch {
         // Forzar navegación incluso si hay error
         navigate('/login', { replace: true });
       }
     },
-    [logoutAction, navigate, showSuccess],
+    [logoutAction, navigate, showSuccess, t],
   );
 
   /**
@@ -157,51 +177,35 @@ export function useAuth() {
 
   /**
    * Renovar sesión automáticamente
+   * @returns {Promise<boolean>} true si la renovación fue exitosa
    */
   const renewSession = useCallback(async (): Promise<boolean> => {
     try {
       const success = await refreshSession();
       if (success) {
-        showSuccess('Sesión renovada', 'Tu sesión ha sido extendida automáticamente');
+        showSuccess(
+          t('auth.notifications.sessionRenewed'),
+          t('auth.notifications.sessionRenewedMessage'),
+        );
         return true;
       }
       return false;
-    } catch (error) {
-      console.error('Error renewing session:', error);
-      // NO mostrar warning - demasiado agresivo
+    } catch {
       return false;
     }
-  }, [refreshSession, showSuccess]);
-
-  /**
-   * NOTA: La verificación de rutas protegidas se maneja en ProtectedRoute y PublicRoute
-   * No se hace aquí para evitar verificaciones redundantes y re-renders innecesarios
-   */
+  }, [refreshSession, showSuccess, t]);
 
   /**
    * Monitoreo automático de expiración de sesión
-   * SIMPLIFICADO: Solo hace logout silencioso, sin notificaciones agresivas
+   * @description Verifica cada minuto si la sesión ha expirado y realiza logout automático
    */
   useEffect(() => {
     if (!isAuthenticated || !session) return;
 
     const checkSessionStatus = () => {
       if (isSessionExpired()) {
-        console.warn('⚠️ Sesión expirada - haciendo logout silencioso');
-        // NO mostrar notificación - demasiado agresivo
-        logout(false); // Logout silencioso
+        logout(false);
       }
-
-      // DESACTIVADO: Warning de sesión por expirar
-      // Es demasiado intrusivo y molesto para el usuario
-      /*
-      if (isSessionExpiringSoon(10)) {
-        showWarning(
-          'Sesión por expirar',
-          `Tu sesión expirará en ${getTimeUntilExpirationFormatted()}. ¿Deseas renovarla?`,
-        );
-      }
-      */
     };
 
     // Verificar inmediatamente
@@ -211,16 +215,7 @@ export function useAuth() {
     const interval = setInterval(checkSessionStatus, 60000);
 
     return () => clearInterval(interval);
-  }, [
-    isAuthenticated,
-    session,
-    isSessionExpired,
-    // isSessionExpiringSoon, // No usado
-    // getTimeUntilExpirationFormatted, // No usado
-    logout,
-    // showError, // No usado
-    // showWarning, // No usado
-  ]);
+  }, [isAuthenticated, session, isSessionExpired, logout]);
 
   /**
    * Información del usuario computada
