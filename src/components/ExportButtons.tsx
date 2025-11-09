@@ -1,3 +1,242 @@
+/**
+ * @fileoverview Componente ExportButtons para exportación multi-formato de reportes de accesibilidad
+ * @module components/ExportButtons
+ * @description
+ * Componente avanzado y altamente configurable para exportar datos de análisis de
+ * accesibilidad web en múltiples formatos (JSON, Excel, HTML, PDF). Incluye selector
+ * de columnas personalizable, notificaciones integradas, manejo robusto de errores,
+ * y soporte completo de internacionalización. Optimizado con React.memo y hooks
+ * memoizados para máximo rendimiento en listas grandes de datos.
+ *
+ * @version 2.0.0
+ * @since 1.0.0
+ *
+ * @author Fredy Geovanny Camacho León
+ * @copyright © 2025 AccessibilityApp Team
+ * @license MIT - Uso educativo y académico
+ *
+ * @features
+ * **Múltiples Formatos de Exportación:**
+ * - JSON: Estructura completa con metadatos
+ * - Excel: Workbook con encabezados y pie de página
+ * - HTML: Reporte estilizado con CSS embebido
+ * - PDF: Documento profesional con jsPDF
+ *
+ * **Selector de Columnas Flexible:**
+ * - Checkboxes para selección individual
+ * - Ocultable mediante prop hideColumnSelector
+ * - Columnas por defecto configurables
+ * - Traducciones automáticas de nombres
+ *
+ * **Sistema de Notificaciones:**
+ * - Snackbar integrado (MUI)
+ * - Hook useNotify para notificaciones globales
+ * - Mensajes de éxito/error traducidos
+ * - Callbacks onExportSuccess/onExportError
+ *
+ * **Optimización de Rendimiento:**
+ * - React.memo para prevenir re-renders
+ * - useCallback en todos los handlers
+ * - useMemo para datos computados pesados
+ * - Lazy evaluation de exports
+ *
+ * **Accesibilidad WCAG AA:**
+ * - aria-label en todos los botones
+ * - Tooltips descriptivos
+ * - Estados disabled claros
+ * - Keyboard navigation completo
+ *
+ * **Internacionalización:**
+ * - react-i18next integration
+ * - Soporte ES/EN completo
+ * - Traducciones en metadatos de exportación
+ * - Fallbacks robustos
+ *
+ * @architecture
+ * ```
+ * ExportButtons (memo)
+ * ├── Estado Local
+ * │   ├── selectedColumns (useState)
+ * │   └── snackbar (useState)
+ * ├── Datos Computados (useMemo)
+ * │   ├── exportMetadata (timestamp, filePrefix, resultsToExport, hasData)
+ * │   ├── footerText (traducido)
+ * │   └── computedFilteredData (filtrado por columnas)
+ * ├── Handlers (useCallback)
+ * │   ├── exportToJSON → Blob + saveAs
+ * │   ├── exportToExcel → ExcelJS Workbook
+ * │   ├── exportToHTML → Template string + CSS
+ * │   ├── exportToPDF → jsPDF document
+ * │   ├── handleSnackbar → Notificaciones
+ * │   └── handleColumnChange → Toggle columnas
+ * └── UI Memoizado (useMemo)
+ *     ├── renderColumnSelector → FormGroup con Checkboxes
+ *     └── renderExportButtons → Stack de Buttons
+ * ```
+ *
+ * @usage
+ * **Uso básico con datos:**
+ * ```tsx
+ * import { ExportButtons } from '@/components/ExportButtons';
+ *
+ * function ResultsPage() {
+ *   const results = useAccessibilityResults();
+ *
+ *   return (
+ *     <ExportButtons
+ *       data={results}
+ *       onExportSuccess={(format, filename) => {
+ *         console.log(`Exported ${format}: ${filename}`);
+ *       }}
+ *     />
+ *   );
+ * }
+ * ```
+ *
+ * **Con datos filtrados:**
+ * ```tsx
+ * <ExportButtons
+ *   data={allResults}
+ *   filteredData={filteredResults}
+ *   defaultColumns={['ruleId', 'message', 'level']}
+ * />
+ * ```
+ *
+ * **Configuración avanzada:**
+ * ```tsx
+ * <ExportButtons
+ *   data={results}
+ *   filteredData={visibleResults}
+ *   enabledFormats={['json', 'excel']}
+ *   hideColumnSelector={false}
+ *   orientation="column"
+ *   size="large"
+ *   variant="outlined"
+ *   onExportSuccess={(format, filename) => {
+ *     analytics.track('export_completed', { format, filename });
+ *   }}
+ *   onExportError={(format, error) => {
+ *     errorReporting.log(error, { format });
+ *   }}
+ *   emptyStateComponent={
+ *     <Typography>No hay datos para exportar</Typography>
+ *   }
+ * />
+ * ```
+ *
+ * **Columnas personalizadas:**
+ * ```tsx
+ * <ExportButtons
+ *   data={results}
+ *   defaultColumns={['ruleId', 'message', 'wcagLevel']}
+ *   hideColumnSelector={false} // Mostrar selector
+ * />
+ * ```
+ *
+ * @props ExportButtonsProps
+ * **data** (required): Array de resultados completos de accesibilidad
+ * **filteredData**: Array de resultados filtrados (tiene prioridad sobre data)
+ * **defaultColumns**: Columnas seleccionadas por defecto (default: todas)
+ * **hideColumnSelector**: Ocultar selector de columnas (default: false)
+ * **enabledFormats**: Formatos habilitados para exportación (default: todos)
+ * **onExportSuccess**: Callback ejecutado tras exportación exitosa
+ * **onExportError**: Callback ejecutado en caso de error
+ * **orientation**: Dirección del stack de botones (default: 'row')
+ * **size**: Tamaño de los botones (default: 'medium')
+ * **variant**: Variante de los botones (default: 'contained')
+ * **emptyStateComponent**: Elemento a renderizar cuando no hay datos
+ * **className**: Clase CSS personalizada para el stack
+ *
+ * @i18n Traducciones requeridas
+ * **export.json** - Tooltip botón JSON
+ * **export.excel** - Tooltip botón Excel
+ * **export.pdf** - Tooltip botón PDF
+ * **export.html** - Tooltip botón HTML
+ * **export.success.{format}** - Mensajes de éxito por formato
+ * **export.error.{format}** - Mensajes de error por formato
+ * **export.success.title** - Título notificación éxito
+ * **export.error.title** - Título notificación error
+ * **export.reportTitle** - Título del reporte exportado
+ * **export.generatedAt** - Etiqueta de fecha de generación
+ * **export.footer.author** - Etiqueta de autor
+ * **export.footer.license** - Etiqueta de licencia
+ * **export.footer.licenseText** - Texto de licencia
+ * **export.footer.copy** - Etiqueta de copyright
+ * **export.columns.{columnKey}** - Nombres traducidos de columnas
+ *
+ * @dependencies
+ * - @mui/material: UI components (Button, Alert, Snackbar, etc.)
+ * - @mui/icons-material: FileDownloadIcon
+ * - exceljs: Generación de archivos Excel (.xlsx)
+ * - file-saver: Descarga de archivos en navegador
+ * - jspdf: Generación de archivos PDF
+ * - react-i18next: Internacionalización
+ *
+ * @styling Tokens de diseño
+ * **Stack:**
+ * - direction: orientation prop ('row' o 'column')
+ * - spacing: 2 (16px entre botones)
+ *
+ * **Buttons:**
+ * - variant: prop variant ('contained', 'outlined', 'text')
+ * - size: prop size ('small', 'medium', 'large')
+ * - startIcon: FileDownloadIcon
+ * - disabled: cuando !hasData
+ *
+ * **FormGroup (selector):**
+ * - row: true (horizontal)
+ * - mb: 2 (margin-bottom: 16px)
+ *
+ * **Checkboxes:**
+ * - size: small
+ * - mr: 2 en FormControlLabel (margin-right: 16px)
+ *
+ * **Snackbar:**
+ * - anchorOrigin: { vertical: 'bottom', horizontal: 'center' }
+ * - autoHideDuration: 4000ms
+ * - Alert variant: filled
+ *
+ * @performance
+ * - React.memo: Componente memoizado, solo re-renderiza si props cambian
+ * - useCallback: 7 handlers memoizados (exportTo*, handleSnackbar, handleColumnChange)
+ * - useMemo: 5 valores computados cacheados (exportMetadata, footerText, computedFilteredData, render*)
+ * - Lazy evaluation: Exports solo se ejecutan al hacer click
+ * - Blob optimization: Uso eficiente de Blob para grandes datasets
+ *
+ * @accessibility
+ * - Todos los botones tienen aria-label traducidos
+ * - Tooltips descriptivos en cada botón
+ * - Checkboxes asociados a labels (FormControlLabel)
+ * - Estados disabled claros cuando no hay datos
+ * - Focus visible en todos los elementos interactivos
+ * - Keyboard navigation: Tab + Enter/Space
+ * - Snackbar announce automático para lectores de pantalla
+ *
+ * @errorHandling
+ * - Try-catch en cada handler de exportación
+ * - Conversión de errores desconocidos a Error instances
+ * - Notificaciones duales: Snackbar + useNotify hook
+ * - Callbacks opcionales para manejo externo de errores
+ * - Console.error condicionado a DEV environment
+ *
+ * @exports
+ * - **ExportButtons**: Componente memoizado con React.memo
+ * - **EXPORT_FORMATS**: Constante con configuración de formatos (type-safe)
+ * - **DEFAULT_COLUMNS**: Columnas disponibles por defecto (readonly)
+ *
+ * @notes
+ * - Los datos filtrados tienen prioridad sobre data completo
+ * - Si no hay datos y existe emptyStateComponent, se renderiza en su lugar
+ * - El selector de columnas es opcional y configurable
+ * - Metadatos incluyen timestamp ISO y total de registros
+ * - Footer con información de autor y licencia en todos los formatos
+ * - Excel soporta múltiples hojas si se extiende en el futuro
+ * - PDF usa jsPDF con configuración básica (extensible)
+ * - HTML genera documento standalone con CSS embebido
+ * - JSON incluye estructura completa con metadatos detallados
+ *
+ */
+
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -141,7 +380,7 @@ const ExportButtons = memo<ExportButtonsProps>(
 
     // Datos y metadatos computados memoizados
     const exportMetadata = useMemo(() => {
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const timestamp = new Date().toISOString().replaceAll(/[:.]/g, '-');
       const filePrefix = `accessibility-report-${timestamp}`;
       const resultsToExport = filteredData?.length ? filteredData : data;
 
@@ -192,9 +431,9 @@ const ExportButtons = memo<ExportButtonsProps>(
           ColumnKey,
           EnrichedAccessibilityResult[ColumnKey]
         >;
-        selectedColumns.forEach(key => {
+        for (const key of selectedColumns) {
           filtered[key] = item[key];
-        });
+        }
         return filtered;
       });
     }, [exportMetadata.resultsToExport, selectedColumns]);
@@ -224,7 +463,9 @@ const ExportButtons = memo<ExportButtonsProps>(
         handleSnackbar(t('export.success.json'), 'success');
         onExportSuccess?.('json', filename);
       } catch (err) {
-        console.error('JSON Export Error:', err);
+        if (import.meta.env.DEV) {
+          console.error('❌ JSON Export Error:', err);
+        }
         const error = err instanceof Error ? err : new Error('Unknown error');
         handleSnackbar(t('export.error.json'), 'error');
         onExportError?.('json', error);
@@ -257,10 +498,10 @@ const ExportButtons = memo<ExportButtonsProps>(
           worksheet.addRow(headers);
 
           // Agregar datos
-          computedFilteredData.forEach(item => {
+          for (const item of computedFilteredData) {
             const row = headers.map(header => item[header as keyof typeof item]);
             worksheet.addRow(row);
-          });
+          }
         }
 
         // Agregar pie de página
@@ -281,7 +522,9 @@ const ExportButtons = memo<ExportButtonsProps>(
         handleSnackbar(t('export.success.excel'), 'success');
         onExportSuccess?.('excel', filename);
       } catch (err) {
-        console.error('Excel Export Error:', err);
+        if (import.meta.env.DEV) {
+          console.error('❌ Excel Export Error:', err);
+        }
         const error = err instanceof Error ? err : new Error('Unknown error');
         handleSnackbar(t('export.error.excel'), 'error');
         onExportError?.('excel', error);
@@ -318,7 +561,7 @@ const ExportButtons = memo<ExportButtonsProps>(
                                 <p><strong>Total Records:</strong> ${computedFilteredData.length}</p>
                                 <pre>${JSON.stringify(computedFilteredData, null, 2)}</pre>
                                 <footer>
-                                  <p>${footerText.replace(/\n/g, '<br/>')}</p>
+                                  <p>${footerText.replaceAll('\n', '<br/>')}</p>
                                 </footer>
                               </body>
                               </html>`;
@@ -330,7 +573,9 @@ const ExportButtons = memo<ExportButtonsProps>(
         handleSnackbar(t('export.success.html'), 'success');
         onExportSuccess?.('html', filename);
       } catch (err) {
-        console.error('HTML Export Error:', err);
+        if (import.meta.env.DEV) {
+          console.error('❌ HTML Export Error:', err);
+        }
         const error = err instanceof Error ? err : new Error('Unknown error');
         handleSnackbar(t('export.error.html'), 'error');
         onExportError?.('html', error);
@@ -380,7 +625,9 @@ const ExportButtons = memo<ExportButtonsProps>(
         handleSnackbar(t('export.success.pdf'), 'success');
         onExportSuccess?.('pdf', filename);
       } catch (err) {
-        console.error('PDF Export Error:', err);
+        if (import.meta.env.DEV) {
+          console.error('❌ PDF Export Error:', err);
+        }
         const error = err instanceof Error ? err : new Error('Unknown error');
         handleSnackbar(t('export.error.pdf'), 'error');
         onExportError?.('pdf', error);

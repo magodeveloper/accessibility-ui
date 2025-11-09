@@ -30,12 +30,12 @@
 
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal",
-    "message": "Ha ocurrido un error inesperado. Puedes intentar recargar la página o volver a intentarlo.",
+    "message": "Ha ocurrido un error inesperado. Por favor, recarga la página para continuar.",
+    "reload": "Recargar página",
+    "reloadLabel": "Recargar la página",
     "errorLabel": "Error",
     "retry": "Reintentar",
     "retryLabel": "Reintentar la operación",
-    "reload": "Recargar Página",
-    "reloadLabel": "Recargar la página completa",
     "debugInfo": "Información de Debug",
     "stackTrace": "Traza del error"
   },
@@ -68,7 +68,12 @@
   },
 
   "session": {
-    "expired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente."
+    "expired": "Tu sesión ha expirado. Por favor inicia sesión nuevamente.",
+    "validation": {
+      "expiryInPast": "La fecha de expiración debe ser futura",
+      "exceedsMaxDuration": "La duración de la sesión no puede exceder 7 días",
+      "invalidIpFormat": "Formato de dirección IP inválido"
+    }
   },
 
   "auth": {
@@ -197,6 +202,18 @@
       "create": "Criterio WCAG creado exitosamente.",
       "update": "Criterio WCAG actualizado correctamente.",
       "delete": "Criterio WCAG eliminado correctamente."
+    }
+  },
+
+  "useWcagCriteria": {
+    "errors": {
+      "loadCriteria": "Error al cargar criterios WCAG",
+      "saveValidation": "Error al guardar validación"
+    },
+    "success": {
+      "validationSaved": "Validación guardada correctamente",
+      "reportExported": "Reporte de auditoría exportado exitosamente",
+      "validationsCleared": "Validaciones eliminadas"
     }
   },
 
@@ -471,6 +488,13 @@
     "success": "Preferencias actualizadas correctamente",
     "error": "Error al actualizar las preferencias",
 
+    "validation": {
+      "invalidWcagVersion": "Versión WCAG inválida. Debe ser 2.0, 2.1 o 2.2",
+      "invalidWcagLevel": "Nivel WCAG inválido. Debe ser A, AA o AAA",
+      "invalidAiLevel": "Nivel de IA inválido. Debe ser básico, intermedio o avanzado",
+      "fontSizeOutOfRange": "El tamaño de fuente debe estar entre 10 y 24 píxeles"
+    },
+
     "languages": {
       "es": "Español",
       "en": "Inglés"
@@ -564,15 +588,24 @@
   "codeViewer": {
     "default_title": "Fragmento de código",
     "empty": "No hay código para mostrar.",
-    "copy": "Copiar código",
-    "copied": "¡Código copiado!",
-    "expand": "Expandir a pantalla completa",
-    "collapse": "Salir de pantalla completa",
+    "languageLabel": "Lenguaje",
+    "expand": "Expandir código",
+    "collapse": "Colapsar código",
+    "fullscreen": "Abrir en pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "fullscreenTitle": "Visor de Código",
+    "copy": {
+      "title": "Copiar código",
+      "success": "Código copiado",
+      "successMessage": "El código se ha copiado al portapapeles correctamente",
+      "error": "Error al copiar",
+      "errorMessage": "No se pudo copiar el código al portapapeles"
+    },
     "selectLanguage": "Seleccionar idioma",
     "autoDetected": "Detectado automáticamente",
     "showLines": "Mostrar números de línea",
     "hideLines": "Ocultar números de línea",
-    "language": {
+    "languages": {
       "javascript": "JavaScript",
       "typescript": "TypeScript",
       "python": "Python",
@@ -606,12 +639,14 @@
     "html": "Exportar como HTML",
 
     "success": {
+      "title": "Exportación Exitosa",
       "json": "Exportación a JSON completada",
       "excel": "Exportación a Excel completada",
       "pdf": "Exportación a PDF completada",
       "html": "Exportación a HTML completada"
     },
     "error": {
+      "title": "Error de Exportación",
       "json": "Error al exportar a JSON",
       "excel": "Error al exportar a Excel",
       "pdf": "Error al exportar a PDF",
@@ -622,9 +657,22 @@
     "generatedAt": "Generado el",
 
     "footer": {
-      "author": "Autor: Fredy Geovanny Camacho León",
-      "license": "Licencia: Uso educativo y académico únicamente",
-      "copy": "© 2025 Todos los derechos reservados"
+      "author": "Autor",
+      "license": "Licencia",
+      "licenseText": "Uso educativo y académico únicamente",
+      "copy": "Copyright"
+    },
+
+    "columns": {
+      "ruleId": "ID de Regla",
+      "message": "Mensaje",
+      "level": "Nivel",
+      "snippet": "Fragmento HTML",
+      "path": "Ruta del Elemento",
+      "wcagLevel": "Nivel WCAG",
+      "wcagCriteria": "Criterios WCAG",
+      "wcagVersions": "Versiones WCAG",
+      "tool": "Herramienta"
     }
   },
 
@@ -638,7 +686,8 @@
     },
     "tools": {
       "axe-core": "Axe Core",
-      "equal-access": "Equal Access"
+      "equal-access": "Equal Access",
+      "accessibility_mw": "Accessibility Middleware"
     },
     "table": {
       "rule": "Regla",

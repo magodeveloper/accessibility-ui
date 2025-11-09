@@ -1,3 +1,153 @@
+/**
+ * @fileoverview Hook personalizado para gestión avanzada de breadcrumbs (migas de pan)
+ * @module hooks/useBreadcrumbs
+ * @description
+ * Hook de React que proporciona funcionalidad completa para breadcrumbs con:
+ * - Generación automática basada en rutas
+ * - Breadcrumbs dinámicos programáticos
+ * - Integración con react-router-dom y react-i18next
+ * - Cache de iconos para optimización de rendimiento
+ * - Navegación inteligente con historial
+ * - Precarga de iconos comunes
+ *
+ * @version 1.0.0
+ * @since 1.0.0
+ *
+ * @author AccessibilityApp Team
+ * @see {@link https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/}
+ *
+ * @features
+ * **Breadcrumbs Automáticos:**
+ * - Generación basada en pathname actual
+ * - Configuración centralizada de rutas (ROUTE_CONFIG)
+ * - Iconos Material-UI con lazy loading
+ * - Traducción automática de labels
+ * - Fallback para rutas no configuradas
+ *
+ * **Breadcrumbs Dinámicos:**
+ * - Agregar breadcrumbs programáticamente
+ * - Establecer conjunto completo de breadcrumbs
+ * - Remover breadcrumbs individuales
+ * - Limpiar todos los dinámicos
+ * - Metadatos personalizados por breadcrumb
+ *
+ * **Navegación Inteligente:**
+ * - 3 modos: 'auto', 'manual', 'disabled'
+ * - Historial de navegación (últimas 10 rutas)
+ * - Navegación con state y replace options
+ * - Verificación de rutas disponibles
+ *
+ * **Optimizaciones:**
+ * - Cache de iconos cargados
+ * - Lazy loading de iconos Material-UI
+ * - Precarga de iconos comunes
+ * - Control de máximo de items
+ * - Cache opcional de breadcrumbs dinámicos
+ *
+ * @architecture
+ * ```
+ * useBreadcrumbs
+ * ├── ROUTE_CONFIG (11 rutas configuradas)
+ * ├── Icon Cache System
+ * │   ├── Lazy Imports (12 iconos MUI)
+ * │   ├── Load & Cache Icon
+ * │   └── Preload Common Icons
+ * ├── Breadcrumb Generation
+ * │   ├── Auto from pathname
+ * │   ├── Dynamic additions
+ * │   └── Combined & Sliced
+ * ├── Navigation System
+ * │   ├── Navigate to Breadcrumb
+ * │   ├── Navigation History (max 10)
+ * │   └── Mode Control
+ * └── Public API (14 exports)
+ *
+ * @options BreadcrumbsConfig
+ * @property {boolean} [includeHome=true] - Incluir breadcrumb "Home" automáticamente
+ * @property {number} [maxItems=5] - Máximo número de breadcrumbs a mostrar
+ * @property {string} [navigationMode='auto'] - Modo de navegación ('auto' | 'manual' | 'disabled')
+ * @property {string} [separator] - Separador visual (no usado internamente, para referencia)
+ * @property {boolean} [allowDynamic=true] - Permitir breadcrumbs dinámicos programáticos
+ * @property {boolean} [enableCache=true] - Cache de breadcrumbs dinámicos entre navegaciones
+ *
+ * @returns {UseBreadcrumbsReturn} API pública del hook
+ *
+ * @property {BreadcrumbItem[]} breadcrumbItems - Array de breadcrumbs actual
+ * @property {Function} addBreadcrumb - Agregar breadcrumb dinámico
+ * @property {Function} setBreadcrumbs - Establecer array completo de dinámicos
+ * @property {Function} removeBreadcrumb - Remover breadcrumb por ID
+ * @property {Function} clearDynamicBreadcrumbs - Limpiar todos los dinámicos
+ * @property {Function} navigateToBreadcrumb - Navegar a breadcrumb con historial
+ * @property {Function} getBreadcrumbByPath - Obtener breadcrumb por path
+ * @property {Function} getBreadcrumbsForRoute - Obtener breadcrumbs para ruta específica
+ * @property {Function} hasRouteBreadcrumb - Verificar si ruta tiene config
+ * @property {Object} breadcrumbState - Estado computado del sistema
+ * @property {string[]} breadcrumbHistory - Historial de navegación (últimas 10)
+ * @property {BreadcrumbsConfig} config - Configuración activa
+ *
+ * @routes Rutas configuradas (ROUTE_CONFIG)
+ * | Ruta | Label | Icon | Parent | Enabled |
+ * |------|-------|------|--------|---------|
+ * | / | dashboard.title | Dashboard | - | ✓ |
+ * | /dashboard | dashboard.title | Dashboard | - | ✓ |
+ * | /settings | settings.title | Settings | - | ✓ |
+ * | /preferences | preferences.title | Settings | /settings | ✓ |
+ * | /history | history.title | History | - | ✓ |
+ * | /help | help.title | Help | - | ✓ |
+ * | /info | info.title | Info | - | ✓ |
+ * | /analysis | analysis.title | BarChart | - | ✓ |
+ * | /wcag | wcag.title | Checklist | - | ✓ |
+ * | /login | auth.login | Login | - | ✗ |
+ * | /register | auth.register | PersonAdd | - | ✗ |
+ * | /forgotpassword | auth.forgotPassword | AccountCircle | - | ✗ |
+ * | /resetpassword | auth.resetPassword | AccountCircle | - | ✗ |
+ *
+ * @icons Iconos Material-UI disponibles (lazy loading)
+ * - AccountCircle - Cuenta de usuario
+ * - BarChart - Análisis estadísticos
+ * - Checklist - Criterios WCAG
+ * - Dashboard - Panel principal
+ * - Help - Ayuda
+ * - History - Historial
+ * - Home - Inicio (precargado)
+ * - Info - Información
+ * - Login - Inicio de sesión
+ * - PersonAdd - Registro
+ * - Preferences - Configuración (precargado)
+ * - Folder - Fallback genérico
+ * - Article - Documentos
+ *
+ * @i18n Traducciones requeridas
+ * **breadcrumbs.home** - Label para breadcrumb Home
+ * **breadcrumbs.navigation** - Aria-label para navegación
+ * **breadcrumbs.navigateTo** - Template con {{page}}
+ *
+ * Además, se requieren traducciones para todos los labels en ROUTE_CONFIG:
+ * - dashboard.title, settings.title, preferences.title, etc.
+ *
+ * @performance
+ * - Lazy loading de iconos (solo se cargan cuando se usan)
+ * - Cache de iconos en memoria (evita reimportaciones)
+ * - Precarga de iconos comunes al montar
+ * - useEffect para operaciones async (no bloquea render)
+ * - useMemo para estado computado
+ * - useCallback para funciones estables
+ *
+ * @accessibility
+ * - Compatible con ARIA breadcrumb pattern
+ * - Uso de aria-label en navegación
+ * - Breadcrumb actual marcado como disabled
+ * - Soporte para navegación por teclado (implementación del consumidor)
+ *
+ * @notes
+ * - Los iconos se cargan asincrónicamente (puede haber render sin icono inicial)
+ * - El último breadcrumb siempre tiene disabled=true y path=undefined
+ * - Los breadcrumbs dinámicos se limpian al cambiar de ruta (si enableCache=false)
+ * - El historial mantiene solo las últimas 10 navegaciones
+ * - Los console.warn solo aparecen en desarrollo (import.meta.env.DEV)
+ *
+ */
+
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,13 +203,13 @@ const ROUTE_CONFIG: Record<string, BreadcrumbRoute> = {
   '/wcag': { label: 'wcag.title', icon: 'Checklist', order: 8 },
   '/login': { label: 'auth.login', icon: 'Login', enabled: false, order: 9 },
   '/register': { label: 'auth.register', icon: 'PersonAdd', enabled: false, order: 10 },
-  '/forgot-password': {
+  '/forgotpassword': {
     label: 'auth.forgotPassword',
     icon: 'AccountCircle',
     enabled: false,
     order: 11,
   },
-  '/reset-password': {
+  '/resetpassword': {
     label: 'auth.resetPassword',
     icon: 'AccountCircle',
     enabled: false,
@@ -122,7 +272,9 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
         setCachedIcons(prev => ({ ...prev, [iconName]: IconComponent }));
         return IconComponent;
       } catch (error) {
-        console.warn(`Failed to load icon: ${iconName}`, error);
+        if (import.meta.env.DEV) {
+          console.warn(`Failed to load icon: ${iconName}`, error);
+        }
         // Fallback al icono de carpeta
         const FolderIcon = await lazyIcons.Folder();
         return FolderIcon;
@@ -137,7 +289,7 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
    */
   useEffect(() => {
     const generateBreadcrumbs = async () => {
-      const pathSegments = location.pathname.split('/').filter(segment => segment);
+      const pathSegments = location.pathname.split('/').filter(Boolean);
       const items: BreadcrumbItem[] = [];
 
       // Incluir Home si está configurado y no estamos en la raíz
@@ -212,7 +364,9 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
   const addBreadcrumb = useCallback(
     (item: Omit<BreadcrumbItem, 'id'>) => {
       if (!allowDynamic) {
-        console.warn('Dynamic breadcrumbs are disabled');
+        if (import.meta.env.DEV) {
+          console.warn('Dynamic breadcrumbs are disabled');
+        }
         return;
       }
 
@@ -241,7 +395,9 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
   const setBreadcrumbs = useCallback(
     (items: BreadcrumbItem[]) => {
       if (!allowDynamic) {
-        console.warn('Dynamic breadcrumbs are disabled');
+        if (import.meta.env.DEV) {
+          console.warn('Dynamic breadcrumbs are disabled');
+        }
         return;
       }
 
@@ -280,7 +436,9 @@ export const useBreadcrumbs = (config: BreadcrumbsConfig = {}) => {
   const navigateToBreadcrumb = useCallback(
     (path: string, options?: { replace?: boolean; state?: unknown }) => {
       if (navigationMode === 'disabled') {
-        console.warn('Navigation is disabled');
+        if (import.meta.env.DEV) {
+          console.warn('Navigation is disabled');
+        }
         return;
       }
 

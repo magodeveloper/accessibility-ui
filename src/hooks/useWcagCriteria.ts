@@ -1,5 +1,405 @@
+/**
+ * @fileoverview Hook personalizado useWcagCriteria para gestión avanzada de Criterios WCAG
+ * @module hooks/useWcagCriteria
+ * @description
+ * Hook React personalizado altamente optimizado que proporciona una API completa para
+ * gestionar, filtrar, buscar y validar criterios WCAG (Pautas de Accesibilidad para el
+ * Contenido Web). Integra React Query para caching inteligente, Zustand para state global,
+ * Sonner para notificaciones, y ofrece funcionalidades avanzadas como auditorías de
+ * compliance, exportación de reportes, y sistema de validaciones. Diseñado para ser la
+ * única fuente de verdad en toda la aplicación para criterios WCAG.
+ *
+ * @version 2.1.0
+ * @since 1.0.0
+ *
+ * @author Fredy Geovanny Camacho León
+ * @email fgiocl@outlook.com
+ * @copyright © 2025 AccessibilityApp Team
+ * @license MIT - Uso educativo y académico
+ *
+ * @overview
+ * Este hook centraliza toda la lógica relacionada con criterios WCAG, eliminando la
+ * necesidad de implementar la misma lógica en múltiples componentes. Proporciona:
+ * - Carga y caching automático de criterios desde API
+ * - Sincronización bidireccional con Zustand store
+ * - Sistema de filtrado avanzado (nivel, principio, guideline, búsqueda)
+ * - Sistema de validaciones para auditorías de compliance
+ * - Cálculo automático de estadísticas y métricas
+ * - Generación de reportes de auditoría exportables
+ * - Notificaciones toast integradas
+ * - TypeScript estricto para type-safety completo
+ *
+ * @features
+ * **Gestión de Datos:**
+ * - ✅ Carga automática desde API con React Query
+ * - ✅ Caching inteligente (15 minutos por defecto)
+ * - ✅ Sincronización con Zustand store global
+ * - ✅ Auto-refresh opcional (30 minutos)
+ * - ✅ Refetch manual disponible
+ * - ✅ Reset de criterios
+ *
+ * **Filtrado y Búsqueda:**
+ * - ✅ Filtro por nivel WCAG (A, AA, AAA)
+ * - ✅ Filtro por principio (Perceptible, Operable, Comprensible, Robusto)
+ * - ✅ Filtro por guideline específica
+ * - ✅ Búsqueda de texto libre (código, guideline, descripción)
+ * - ✅ Filtros combinables con operador AND
+ * - ✅ Clear filters función
+ *
+ * **Sistema de Validaciones:**
+ * - ✅ Agregar validaciones por criterio
+ * - ✅ Estados: pass, fail, partial, not_tested
+ * - ✅ Notas opcionales por validación
+ * - ✅ Timestamp automático
+ * - ✅ Persistencia en memoria (extensible a API)
+ * - ✅ Obtener validación por ID de criterio
+ * - ✅ Limpiar todas las validaciones
+ *
+ * **Auditoría y Compliance:**
+ * - ✅ Cálculo de score general de auditoría
+ * - ✅ Compliance por nivel (A, AA, AAA)
+ * - ✅ Generación de recomendaciones automáticas
+ * - ✅ Exportación de reportes en JSON
+ * - ✅ Estadísticas completas (total, niveles, principios)
+ * - ✅ Rates de compliance y validación
+ *
+ * **Notificaciones:**
+ * - ✅ Toast de éxito/error con Sonner
+ * - ✅ Configurable mediante options
+ * - ✅ Mensajes traducidos
+ *
+ * **Performance:**
+ * - ✅ useMemo para datos derivados pesados
+ * - ✅ useCallback para funciones estables
+ * - ✅ React Query stale/cache time optimizado
+ * - ✅ Selectores específicos recomendados
+ *
+ * @architecture
+ * ```
+ * useWcagCriteria Hook
+ * ├── React Query
+ * │   ├── criteriaQuery (fetch + cache)
+ * │   └── saveValidationMutation
+ * ├── Zustand Store
+ * │   ├── criteria (state global)
+ * │   ├── setCriteria (sync)
+ * │   └── resetCriteria
+ * ├── Local State
+ * │   ├── validations (array)
+ * │   └── activeFilters (object)
+ * ├── Computed Values (useMemo)
+ * │   ├── wcagStats
+ * │   └── filteredCriteria
+ * └── Functions (useCallback)
+ *     ├── getCriterionById
+ *     ├── getCriteriaByLevel
+ *     ├── getCriteriaByPrinciple
+ *     ├── searchCriteria
+ *     ├── applyFilters
+ *     ├── clearFilters
+ *     ├── addValidation
+ *     ├── getValidation
+ *     ├── calculateAuditScore
+ *     ├── exportAuditReport
+ *     ├── refreshCriteria
+ *     ├── clearAllValidations
+ *     └── getCriteriaStats
+ * ```
+ *
+ * @usage
+ * **Uso básico - Listar criterios:**
+ * ```typescript
+ * import { useWcagCriteria } from '@/hooks/useWcagCriteria';
+ *
+ * function WcagList() {
+ *   const { criteria, isLoading, isError } = useWcagCriteria();
+ *
+ *   if (isLoading) return <Spinner />;
+ *   if (isError) return <ErrorMessage />;
+ *
+ *   return (
+ *     <ul>
+ *       {criteria.map(c => (
+ *         <li key={c.id}>{c.guideline} - {c.level}</li>
+ *       ))}
+ *     </ul>
+ *   );
+ * }
+ * ```
+ *
+ * **Uso con filtros:**
+ * ```typescript
+ * function WcagFiltered() {
+ *   const { filteredCriteria, applyFilters, clearFilters } = useWcagCriteria();
+ *
+ *   return (
+ *     <div>
+ *       <button onClick={() => applyFilters({ level: 'AA' })}>
+ *         Solo nivel AA
+ *       </button>
+ *       <button onClick={() => applyFilters({ principle: 'operable' })}>
+ *         Solo operables
+ *       </button>
+ *       <button onClick={clearFilters}>Limpiar filtros</button>
+ *       <CriteriaTable data={filteredCriteria} />
+ *     </div>
+ *   );
+ * }
+ * ```
+ *
+ * **Uso con validaciones:**
+ * ```typescript
+ * function WcagAuditor() {
+ *   const {
+ *     criteria,
+ *     addValidation,
+ *     getValidation,
+ *     calculateAuditScore,
+ *     exportAuditReport
+ *   } = useWcagCriteria();
+ *
+ *   const handleValidate = async (criterionId: number) => {
+ *     await addValidation(criterionId, 'pass', 'Cumple correctamente');
+ *   };
+ *
+ *   const auditResult = calculateAuditScore();
+ *
+ *   return (
+ *     <div>
+ *       <h2>Score: {auditResult.overallScore.toFixed(2)}%</h2>
+ *       <button onClick={exportAuditReport}>Exportar Reporte</button>
+ *       {criteria.map(c => (
+ *         <CriterionRow
+ *           key={c.id}
+ *           criterion={c}
+ *           validation={getValidation(c.id)}
+ *           onValidate={() => handleValidate(c.id)}
+ *         />
+ *       ))}
+ *     </div>
+ *   );
+ * }
+ * ```
+ *
+ * **Uso con opciones personalizadas:**
+ * ```typescript
+ * function WcagAdvanced() {
+ *   const { criteria, wcagStats } = useWcagCriteria({
+ *     enableCache: true,
+ *     enableNotifications: false,
+ *     autoRefresh: true,
+ *     cacheTime: 30 * 60 * 1000, // 30 minutos
+ *     language: 'es'
+ *   });
+ *
+ *   return (
+ *     <div>
+ *       <StatsDashboard stats={wcagStats} />
+ *       <CriteriaGrid criteria={criteria} />
+ *     </div>
+ *   );
+ * }
+ * ```
+ *
+ * **Uso de estadísticas:**
+ * ```typescript
+ * function WcagDashboard() {
+ *   const { wcagStats, getCriteriaStats } = useWcagCriteria();
+ *   const extendedStats = getCriteriaStats();
+ *
+ *   return (
+ *     <div>
+ *       <Card>
+ *         <h3>Total: {wcagStats.totalCriteria}</h3>
+ *         <p>Nivel A: {wcagStats.levelA}</p>
+ *         <p>Nivel AA: {wcagStats.levelAA}</p>
+ *         <p>Nivel AAA: {wcagStats.levelAAA}</p>
+ *       </Card>
+ *       <Card>
+ *         <h3>Compliance Rate: {extendedStats.complianceRate.toFixed(2)}%</h3>
+ *         <h3>Validation Rate: {extendedStats.validationRate.toFixed(2)}%</h3>
+ *       </Card>
+ *     </div>
+ *   );
+ * }
+ * ```
+ *
+ * @params WcagHookOptions
+ * **enableCache** (boolean, default: true)
+ * - Habilita caching de criterios con React Query
+ *
+ * **enableNotifications** (boolean, default: true)
+ * - Muestra toast notifications de éxito/error
+ *
+ * **autoRefresh** (boolean, default: false)
+ * - Refresca automáticamente cada 30 minutos
+ *
+ * **cacheTime** (number, default: 15 * 60 * 1000)
+ * - Tiempo de cache en milisegundos
+ *
+ * **language** (string, default: 'en' o preferencia de usuario)
+ * - Idioma para criterios (si API soporta i18n)
+ *
+ * @returns Objeto con propiedades y métodos del hook
+ *
+ * **Datos Principales:**
+ * - criteria: WCAGCriterion[] - Todos los criterios cargados
+ * - filteredCriteria: WCAGCriterion[] - Criterios después de filtros
+ * - wcagStats: WcagStats - Estadísticas calculadas
+ * - validations: WcagValidation[] - Validaciones guardadas
+ *
+ * **Estados de Carga:**
+ * - isLoading: boolean - Cargando criterios
+ * - isError: boolean - Error en carga
+ * - error: Error | null - Objeto de error
+ * - isSavingValidation: boolean - Guardando validación
+ *
+ * **Funciones de Búsqueda y Filtrado:**
+ * - getCriterionById(id) - Obtiene criterio por ID
+ * - getCriteriaByLevel(level) - Filtra por nivel WCAG
+ * - getCriteriaByPrinciple(principle) - Filtra por principio
+ * - searchCriteria(searchTerm) - Búsqueda de texto libre
+ * - applyFilters(filters) - Aplica filtros combinados
+ * - clearFilters() - Limpia todos los filtros
+ * - activeFilters: WcagFilters - Filtros actualmente aplicados
+ *
+ * **Validaciones:**
+ * - addValidation(criterionId, level, notes?) - Agrega validación
+ * - getValidation(criterionId) - Obtiene validación existente
+ * - clearAllValidations() - Elimina todas las validaciones
+ *
+ * **Auditoría:**
+ * - calculateAuditScore() - Calcula score de auditoría completo
+ * - exportAuditReport() - Exporta reporte JSON descargable
+ * - getCriteriaStats() - Estadísticas extendidas con rates
+ *
+ * **Utilidades:**
+ * - refreshCriteria() - Refresca datos desde API
+ * - resetCriteria() - Limpia store de criterios
+ * - refetchCriteria() - Alias de refreshCriteria
+ * - options: WcagHookOptions - Opciones merged
+ *
+ * **Constantes Útiles:**
+ * - WCAG_LEVELS: ['A', 'AA', 'AAA']
+ * - WCAG_PRINCIPLES: { perceptible, operable, comprensible, robusto }
+ *
+ * @dependencies
+ * - @tanstack/react-query: Data fetching y caching
+ * - zustand: State management global
+ * - sonner: Toast notifications
+ * - @/api/wcagCriteriaService: Servicio API
+ * - @/hooks/usePreferences: Preferencias de usuario
+ *
+ * @relatedFiles
+ * - api/wcagCriteriaService.ts: API service
+ * - store/wcagCriteriaStore.ts: Zustand store
+ * - types/wcagCriteria.types.ts: Type definitions
+ * - components/WcagCriteriaForm.tsx: Componente consumidor
+ * - components/WcagResultsTable.tsx: Otro consumidor
+ *
+ * @performance
+ * - useMemo para wcagStats (evita recálculo en cada render)
+ * - useMemo para filteredCriteria (eficiente con filtros complejos)
+ * - useCallback para todas las funciones (estabilidad de referencia)
+ * - React Query staleTime: 15 min (reduce llamadas API)
+ * - React Query cacheTime configurable
+ * - Shallow comparison en store sync
+ *
+ * @testing
+ * ```typescript
+ * import { renderHook, waitFor } from '@testing-library/react';
+ * import { useWcagCriteria } from './useWcagCriteria';
+ *
+ * describe('useWcagCriteria', () => {
+ *   it('should load criteria', async () => {
+ *     const { result } = renderHook(() => useWcagCriteria());
+ *
+ *     await waitFor(() => {
+ *       expect(result.current.isLoading).toBe(false);
+ *     });
+ *
+ *     expect(result.current.criteria.length).toBeGreaterThan(0);
+ *   });
+ *
+ *   it('should filter by level', async () => {
+ *     const { result } = renderHook(() => useWcagCriteria());
+ *
+ *     await waitFor(() => {
+ *       expect(result.current.isLoading).toBe(false);
+ *     });
+ *
+ *     act(() => {
+ *       result.current.applyFilters({ level: 'AA' });
+ *     });
+ *
+ *     expect(
+ *       result.current.filteredCriteria.every(c => c.level === 'AA')
+ *     ).toBe(true);
+ *   });
+ * });
+ * ```
+ *
+ * @i18n Internacionalización
+ * ✅ Este hook tiene soporte completo de internacionalización (ES/EN).
+ * ✅ Las notificaciones toast usan react-i18next con las siguientes keys:
+ *
+ * **Errores:**
+ * - useWcagCriteria.errors.loadCriteria: Error al cargar criterios
+ * - useWcagCriteria.errors.saveValidation: Error al guardar validación
+ *
+ * **Éxito:**
+ * - useWcagCriteria.success.validationSaved: Validación guardada
+ * - useWcagCriteria.success.reportExported: Reporte exportado
+ * - useWcagCriteria.success.validationsCleared: Validaciones eliminadas
+ *
+ * Las traducciones están ubicadas en:
+ * - public/locales/es/translation.json
+ * - public/locales/en/translation.json
+ *
+ * El parámetro `language` en las opciones afecta los datos si la API soporta i18n.
+ *
+ * @futureEnhancements
+ * - Agregar persist middleware para validations (localStorage)
+ * - Soportar paginación en criterios grandes
+ * - Agregar sorting (por código, nivel, principio)
+ * - WebSocket para real-time sync entre usuarios
+ * - Exportar reportes en PDF/Excel además de JSON
+ * - Agregar undo/redo para validations
+ * - Histórico de validaciones con timestamps
+ * - Comparación de auditorías entre fechas
+ * - Integración con GitHub Issues para tracking
+ * - Sugerencias automáticas de mejora con IA
+ *
+ * @bestPractices
+ * - ✅ Un hook por componente (no compartir instancias)
+ * - ✅ Usar selectores específicos si solo necesitas parte del return
+ * - ✅ Destructurar solo lo que necesitas del return
+ * - ✅ Usar opciones para personalizar comportamiento
+ * - ✅ Manejar estados isLoading e isError en UI
+ * - ✅ Limpiar validations al desmontar si es temporal
+ * - ✅ Usar WCAG_LEVELS y WCAG_PRINCIPLES constants exportadas
+ * - ✅ Llamar refreshCriteria después de CRUD en API
+ *
+ * @changelog
+ * - v2.1.0: Internacionalización completa (ES/EN) con react-i18next
+ * - v2.0.0: JSDoc extensivo, documentación completa del hook
+ * - v1.5.0: Sistema de validaciones y auditorías agregado
+ * - v1.0.0: Implementación inicial con React Query y Zustand
+ *
+ * @notes
+ * - Hook complejo con muchas responsabilidades (considerar split)
+ * - Validations en memoria (no persisten entre sesiones)
+ * - Console.log condicionado a DEV para debugging
+ * - Auto-refresh deshabilitado por defecto (performance)
+ * - React Query cache compartido entre instancias del hook
+ * - Store sync automático vía useEffect
+ * - Toast notifications con i18n completo (ES/EN)
+ * - Export audit descarga archivo JSON automáticamente
+ */
+
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { wcagCriteriaService } from '@/api/wcagCriteriaService';
@@ -113,7 +513,7 @@ const calculateWcagStats = (criteria: WCAGCriterion[]): WcagStats => {
     guidelines: {},
   };
 
-  criteria.forEach(criterion => {
+  for (const criterion of criteria) {
     // Contar por niveles
     switch (criterion.level) {
       case 'A':
@@ -148,7 +548,7 @@ const calculateWcagStats = (criteria: WCAGCriterion[]): WcagStats => {
     if (parsed) {
       stats.guidelines[parsed.guideline] = (stats.guidelines[parsed.guideline] || 0) + 1;
     }
-  });
+  }
 
   return stats;
 };
@@ -190,6 +590,7 @@ const filterWcagCriteria = (criteria: WCAGCriterion[], filters: WcagFilters): WC
 
 // Hook principal optimizado
 export function useWcagCriteria(options: WcagHookOptions = {}) {
+  const { t } = useTranslation();
   const { preferences } = usePreferences();
   const mergedOptions = useMemo(
     () => ({
@@ -213,13 +614,13 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
         const data = await wcagCriteriaService.getAll();
         if (isDev) {
           console.log(
-            `WCAG Criteria loaded: ${data?.length} criteria in ${mergedOptions.language}`,
+            `✅ WCAG Criteria loaded: ${data?.length} criteria in ${mergedOptions.language}`,
           );
         }
         return data;
       } catch (error) {
         if (mergedOptions.enableNotifications) {
-          toast.error('Error al cargar criterios WCAG');
+          toast.error(t('useWcagCriteria.errors.loadCriteria'));
         }
         throw error;
       }
@@ -266,12 +667,12 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
       });
 
       if (mergedOptions.enableNotifications) {
-        toast.success('Validación guardada correctamente');
+        toast.success(t('useWcagCriteria.success.validationSaved'));
       }
     },
     onError: () => {
       if (mergedOptions.enableNotifications) {
-        toast.error('Error al guardar validación');
+        toast.error(t('useWcagCriteria.errors.saveValidation'));
       }
     },
   });
@@ -432,11 +833,11 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
     a.download = `wcag-audit-report-${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+    a.remove();
     URL.revokeObjectURL(url);
 
     if (mergedOptions.enableNotifications) {
-      toast.success('Reporte de auditoría exportado exitosamente');
+      toast.success(t('useWcagCriteria.success.reportExported'));
     }
   }, [
     calculateAuditScore,
@@ -445,6 +846,7 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
     validations,
     getValidation,
     mergedOptions.enableNotifications,
+    t,
   ]);
 
   const refreshCriteria = useCallback(async () => {
@@ -454,9 +856,9 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
   const clearAllValidations = useCallback(() => {
     setValidations([]);
     if (mergedOptions.enableNotifications) {
-      toast.success('Validaciones eliminadas');
+      toast.success(t('useWcagCriteria.success.validationsCleared'));
     }
-  }, [mergedOptions.enableNotifications]);
+  }, [mergedOptions.enableNotifications, t]);
 
   const getCriteriaStats = useCallback(() => {
     return {

@@ -68,7 +68,12 @@
   },
 
   "session": {
-    "expired": "Your session has expired. Please log in again."
+    "expired": "Your session has expired. Please log in again.",
+    "validation": {
+      "expiryInPast": "Session expiry date must be in the future",
+      "exceedsMaxDuration": "Session duration cannot exceed 7 days",
+      "invalidIpFormat": "Invalid IP address format"
+    }
   },
 
   "auth": {
@@ -197,6 +202,18 @@
       "create": "WCAG criterion created successfully.",
       "update": "WCAG criterion updated successfully.",
       "delete": "WCAG criterion deleted successfully."
+    }
+  },
+
+  "useWcagCriteria": {
+    "errors": {
+      "loadCriteria": "Error loading WCAG criteria",
+      "saveValidation": "Error saving validation"
+    },
+    "success": {
+      "validationSaved": "Validation saved successfully",
+      "reportExported": "Audit report exported successfully",
+      "validationsCleared": "Validations cleared"
     }
   },
 
@@ -470,6 +487,13 @@
     "success": "Preferences updated successfully",
     "error": "Failed to update preferences",
 
+    "validation": {
+      "invalidWcagVersion": "Invalid WCAG version. Must be 2.0, 2.1 or 2.2",
+      "invalidWcagLevel": "Invalid WCAG level. Must be A, AA or AAA",
+      "invalidAiLevel": "Invalid AI level. Must be basic, intermediate or advanced",
+      "fontSizeOutOfRange": "Font size must be between 10 and 24 pixels"
+    },
+
     "languages": {
       "es": "Spanish",
       "en": "English"
@@ -560,15 +584,24 @@
   "codeViewer": {
     "default_title": "Code snippet",
     "empty": "No code to display.",
-    "copy": "Copy code",
-    "copied": "Code copied!",
-    "expand": "Expand to full screen",
-    "collapse": "Exit full screen",
+    "languageLabel": "Language",
+    "expand": "Expand code",
+    "collapse": "Collapse code",
+    "fullscreen": "Open in fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "fullscreenTitle": "Code Viewer",
+    "copy": {
+      "title": "Copy code",
+      "success": "Code copied",
+      "successMessage": "The code has been copied to clipboard successfully",
+      "error": "Copy error",
+      "errorMessage": "Could not copy code to clipboard"
+    },
     "selectLanguage": "Select language",
     "autoDetected": "Auto-detected",
     "showLines": "Show line numbers",
     "hideLines": "Hide line numbers",
-    "language": {
+    "languages": {
       "javascript": "JavaScript",
       "typescript": "TypeScript",
       "python": "Python",
@@ -602,12 +635,14 @@
     "html": "Export as HTML",
 
     "success": {
+      "title": "Export Successful",
       "json": "JSON export completed",
       "excel": "Excel export completed",
       "pdf": "PDF export completed",
       "html": "HTML export completed"
     },
     "error": {
+      "title": "Export Error",
       "json": "Failed to export JSON",
       "excel": "Failed to export Excel",
       "pdf": "Failed to export PDF",
@@ -618,9 +653,22 @@
     "generatedAt": "Generated on",
 
     "footer": {
-      "author": "Author: Fredy Geovanny Camacho León",
-      "license": "License: Educational and academic use only",
-      "copy": "© 2025 All rights reserved"
+      "author": "Author",
+      "license": "License",
+      "licenseText": "Educational and academic use only",
+      "copy": "Copyright"
+    },
+
+    "columns": {
+      "ruleId": "Rule ID",
+      "message": "Message",
+      "level": "Level",
+      "snippet": "HTML Snippet",
+      "path": "Element Path",
+      "wcagLevel": "WCAG Level",
+      "wcagCriteria": "WCAG Criteria",
+      "wcagVersions": "WCAG Versions",
+      "tool": "Tool"
     }
   },
 
@@ -634,7 +682,8 @@
     },
     "tools": {
       "axe-core": "Axe Core",
-      "equal-access": "Equal Access"
+      "equal-access": "Equal Access",
+      "accessibility_mw": "Accessibility Middleware"
     },
     "table": {
       "rule": "Rule",

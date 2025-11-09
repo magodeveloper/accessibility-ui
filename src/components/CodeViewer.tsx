@@ -1,3 +1,178 @@
+/**
+ * @fileoverview Componente CodeViewer avanzado con resaltado de sintaxis
+ * @module components/CodeViewer
+ * @description
+ * Componente React altamente optimizado para visualización de código con resaltado
+ * de sintaxis, soporte multi-lenguaje, temas personalizables, y funcionalidades
+ * avanzadas como copia al portapapeles, vista fullscreen, colapso/expansión,
+ * y detección automática de lenguaje.
+ *
+ * @version 1.0.0
+ * @since 1.0.0
+ *
+ * @author AccessibilityApp Team
+ *
+ * @features
+ * **Resaltado de Sintaxis:**
+ * - Powered by react-syntax-highlighter (Prism)
+ * - 17 lenguajes soportados (HTML, CSS, JS, TS, Python, etc.)
+ * - Detección automática de lenguaje
+ * - Resaltado de líneas específicas
+ * - Números de línea configurables
+ *
+ * **Temas:**
+ * - Tema dark (oneDark) y light (oneLight)
+ * - Sincronización automática con tema MUI
+ * - Estilos personalizables vía sx prop
+ * - Fuentes monoespaciadas profesionales
+ *
+ * **Funcionalidades Avanzadas:**
+ * - Copia al portapapeles con notificaciones
+ * - Vista fullscreen con dialog
+ * - Colapso/expansión del código
+ * - Selector de lenguaje manual
+ * - Altura máxima configurable
+ * - Scroll automático para código largo
+ *
+ * **Accesibilidad:**
+ * - Tooltips en todos los botones
+ * - aria-label en acciones importantes
+ * - Keyboard navigation completa
+ * - Responsive design (móvil/desktop)
+ * - Estados vacíos personalizables
+ *
+ * **Performance:**
+ * - React.memo para prevenir re-renders
+ * - useCallback para handlers estables
+ * - useMemo para cálculos costosos
+ * - Renderizado condicional optimizado
+ *
+ * @architecture
+ * ```
+ * CodeViewer (React.memo)
+ * ├── Props Processing
+ * │   ├── code → processedCode (trim)
+ * │   ├── language → detectedLanguage (auto-detect)
+ * │   └── theme → syntaxTheme (dark/light)
+ * ├── State Management
+ * │   ├── isCollapsed (collapse state)
+ * │   ├── isFullscreen (dialog state)
+ * │   └── selectedLanguage (manual override)
+ * ├── Toolbar (optional)
+ * │   ├── Title + Language Selector
+ * │   ├── Collapse Toggle
+ * │   ├── Copy Button
+ * │   └── Fullscreen Button
+ * ├── Syntax Highlighter
+ * │   ├── Prism highlighting
+ * │   ├── Line numbers
+ * │   ├── Line highlighting
+ * │   └── Custom styling
+ * └── Fullscreen Dialog
+ *     ├── Header with actions
+ *     └── Full syntax highlighter
+ *
+ * @props CodeViewerProps
+ * @property {string} code - Código a mostrar (requerido)
+ * @property {SupportedLanguage} [language='text'] - Lenguaje para sintaxis
+ * @property {number} [maxHeight=400] - Altura máxima en píxeles
+ * @property {boolean} [showLineNumbers=true] - Mostrar números de línea
+ * @property {CodeViewerTheme} [theme='dark'] - Tema (dark|light)
+ * @property {string} [title] - Título del bloque de código
+ * @property {boolean} [enableCopy=true] - Permitir copiar código
+ * @property {boolean} [enableFullscreen=true] - Permitir vista fullscreen
+ * @property {boolean} [enableLanguageSwitch=false] - Selector de lenguaje
+ * @property {boolean} [initiallyCollapsed=false] - Iniciar colapsado
+ * @property {number[]} [highlightLines=[]] - Líneas a resaltar (1-indexed)
+ * @property {Function} [onCopy] - Callback al copiar código
+ * @property {Function} [onLanguageChange] - Callback al cambiar lenguaje
+ * @property {SxProps} [sx] - Estilos MUI adicionales
+ * @property {ReactNode} [emptyStateComponent] - Componente para estado vacío
+ * @property {string} [className] - Clase CSS personalizada
+ *
+ * @languages Lenguajes soportados (17)
+ * | Lenguaje | Value | Extensiones |
+ * |----------|-------|-------------|
+ * | HTML | html | .html, .htm |
+ * | CSS | css | .css |
+ * | JavaScript | javascript | .js, .mjs |
+ * | TypeScript | typescript | .ts |
+ * | JSX | jsx | .jsx |
+ * | TSX | tsx | .tsx |
+ * | JSON | json | .json |
+ * | XML | xml | .xml |
+ * | Markdown | markdown | .md |
+ * | YAML | yaml | .yml, .yaml |
+ * | Bash | bash | .sh |
+ * | Python | python | .py |
+ * | SQL | sql | .sql |
+ * | PHP | php | .php |
+ * | Java | java | .java |
+ * | C# | csharp | .cs |
+ * | Plain Text | text | .txt |
+ *
+ * @i18n Traducciones requeridas
+ * **codeViewer.language** - Label del selector de lenguaje
+ * **codeViewer.expand** - Tooltip expandir código
+ * **codeViewer.collapse** - Tooltip colapsar código
+ * **codeViewer.copy.title** - Tooltip copiar código
+ * **codeViewer.copy.success** - Título notificación éxito
+ * **codeViewer.copy.successMessage** - Mensaje notificación éxito
+ * **codeViewer.copy.error** - Título notificación error
+ * **codeViewer.copy.errorMessage** - Mensaje notificación error
+ * **codeViewer.fullscreen** - Tooltip abrir fullscreen
+ * **codeViewer.exitFullscreen** - Tooltip cerrar fullscreen
+ * **codeViewer.fullscreenTitle** - Título dialog fullscreen
+ * **codeViewer.empty** - Mensaje estado vacío
+ *
+ * @styling Tokens de diseño
+ * **Contenedor:**
+ * - border: 1px solid divider
+ * - borderRadius: 1 (4px)
+ * - backgroundColor: dark=#1e1e1e, light=#fafafa
+ *
+ * **Toolbar:**
+ * - backgroundColor: dark=#2d2d30, light=#f5f5f5
+ * - minHeight: 48px
+ * - padding: 8px 16px
+ * - borderBottom: 1px solid divider
+ *
+ * **Syntax Highlighter:**
+ * - fontSize: 14px
+ * - lineHeight: 1.4
+ * - fontFamily: JetBrains Mono, Fira Code, Consolas
+ * - highlightColor: dark=#404040, light=#f0f8ff
+ *
+ * **Fullscreen Dialog:**
+ * - height: 90vh
+ * - maxWidth: lg (1280px)
+ *
+ * @accessibility
+ * - Tooltips informativos en todos los iconos
+ * - aria-label en botón de copiar
+ * - Keyboard navigation (Tab, Enter, Esc)
+ * - Dialog fullscreen con manejo de foco
+ * - Estados visuales claros (hover, focus)
+ * - Responsive design para móviles
+ *
+ * @performance
+ * - React.memo previene re-renders innecesarios
+ * - useMemo para processedCode, detectedLanguage, syntaxTheme
+ * - useCallback para todos los handlers
+ * - Renderizado condicional (toolbar, empty state)
+ * - Lazy rendering de syntax highlighter
+ *
+ * @notes
+ * - Detección automática de lenguaje es básica (patrones simples)
+ * - Para mejor detección, especificar language prop explícitamente
+ * - fullscreen deshabilitado en móvil (mejora UX)
+ * - Copiar al portapapeles requiere HTTPS o localhost
+ * - Líneas resaltadas usan 1-indexed (primera línea = 1)
+ * - oneDark y oneLight son temas de Prism incluidos
+ *
+ * />
+ */
+
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -206,7 +381,9 @@ const CodeViewer = memo<CodeViewerProps>(
         notify.showSuccess(t('codeViewer.copy.success'), t('codeViewer.copy.successMessage'));
         onCopy?.(processedCode);
       } catch (error) {
-        console.error('Copy failed:', error);
+        if (import.meta.env.DEV) {
+          console.error('❌ Copy failed:', error);
+        }
         notify.showError(t('codeViewer.copy.error'), t('codeViewer.copy.errorMessage'));
       }
     }, [processedCode, notify, t, onCopy]);
@@ -231,13 +408,19 @@ const CodeViewer = memo<CodeViewerProps>(
       [onLanguageChange],
     );
 
-    // Estilos del contenedor memoizados
+    // Estilos del contenedor memoizados con diseño elegante y profesional
     const containerSx = useMemo(
       () => ({
         border: `1px solid ${muiTheme.palette.divider}`,
-        borderRadius: 1,
+        borderRadius: 2,
         overflow: 'hidden',
         backgroundColor: theme === 'dark' ? '#1e1e1e' : '#fafafa',
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        '&:hover': {
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.12)',
+          transform: 'translateY(-2px)',
+        },
         ...sx,
       }),
       [muiTheme.palette.divider, theme, sx],
@@ -261,26 +444,39 @@ const CodeViewer = memo<CodeViewerProps>(
             justifyContent: 'space-between',
             px: 2,
             py: 1,
-            backgroundColor: theme === 'dark' ? '#2d2d30' : '#f5f5f5',
+            background:
+              theme === 'dark'
+                ? 'linear-gradient(135deg, #2d2d30 0%, #252526 100%)'
+                : 'linear-gradient(135deg, #f8f9fa 0%, #f5f5f5 100%)',
             borderBottom: `1px solid ${muiTheme.palette.divider}`,
             minHeight: 48,
+            backdropFilter: 'blur(8px)',
+            transition: 'background 0.3s ease',
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
             {title && (
-              <Typography variant="subtitle2" noWrap>
+              <Typography
+                variant="subtitle2"
+                noWrap
+                sx={{
+                  fontWeight: 600,
+                  letterSpacing: 0.5,
+                  color: theme === 'dark' ? '#e0e0e0' : '#424242',
+                }}
+              >
                 {title}
               </Typography>
             )}
 
             {enableLanguageSwitch && (
               <FormControl size="small" sx={{ minWidth: 120 }}>
-                <InputLabel id="language-select-label">{t('codeViewer.language')}</InputLabel>
+                <InputLabel id="language-select-label">{t('codeViewer.languageLabel')}</InputLabel>
                 <Select
                   labelId="language-select-label"
                   value={selectedLanguage}
                   onChange={handleLanguageChange}
-                  label={t('codeViewer.language')}
+                  label={t('codeViewer.languageLabel')}
                 >
                   {SUPPORTED_LANGUAGES.map(lang => (
                     <MenuItem key={lang.value} value={lang.value}>
@@ -295,7 +491,18 @@ const CodeViewer = memo<CodeViewerProps>(
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {title && (
               <Tooltip title={isCollapsed ? t('codeViewer.expand') : t('codeViewer.collapse')}>
-                <IconButton onClick={handleToggleCollapse} size="small">
+                <IconButton
+                  onClick={handleToggleCollapse}
+                  size="small"
+                  sx={{
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      backgroundColor:
+                        theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
+                      transform: 'scale(1.1)',
+                    },
+                  }}
+                >
                   {isCollapsed ? <ExpandMoreIcon /> : <ExpandLessIcon />}
                 </IconButton>
               </Tooltip>
@@ -307,6 +514,14 @@ const CodeViewer = memo<CodeViewerProps>(
                   onClick={handleCopy}
                   size="small"
                   aria-label={t('codeViewer.copy.title')}
+                  sx={{
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      backgroundColor:
+                        theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
+                      transform: 'scale(1.1)',
+                    },
+                  }}
                 >
                   <ContentCopyIcon />
                 </IconButton>
@@ -315,7 +530,18 @@ const CodeViewer = memo<CodeViewerProps>(
 
             {enableFullscreen && !isMobile && (
               <Tooltip title={t('codeViewer.fullscreen')}>
-                <IconButton onClick={handleToggleFullscreen} size="small">
+                <IconButton
+                  onClick={handleToggleFullscreen}
+                  size="small"
+                  sx={{
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      backgroundColor:
+                        theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
+                      transform: 'scale(1.1)',
+                    },
+                  }}
+                >
                   <FullscreenIcon />
                 </IconButton>
               </Tooltip>

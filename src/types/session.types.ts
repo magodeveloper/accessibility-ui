@@ -1,3 +1,72 @@
+/**
+ * @fileoverview Session Types - Tipos y definiciones para gestión de sesiones de usuario
+ * @description
+ * Definiciones de tipos TypeScript para el sistema de gestión de sesiones incluyendo:
+ * - Entidades de sesión alineadas con el backend
+ * - Tipos de request/response para operaciones CRUD
+ * - Configuración de sesiones y umbrales de tiempo
+ * - Tipos para validación y métricas de sesión
+ * - Eventos de sesión para sistema reactivo
+ * - Validadores y utilidades para manejo de sesiones
+ *
+ * @module types/session.types
+ * @version 1.0.0
+ * @since 1.0.0
+ * @see {@link @/types/base.types} - Tipos base (BaseEntity, BaseResponse)
+ * @see {@link @/store/sessionStore} - Store de gestión de sesiones
+ *
+ * @architecture
+ * Estructura de tipos organizada en 7 secciones:
+ *
+ * 1. **Entidad Session**: Modelo principal de sesión
+ * 2. **Request/Response Types**: DTOs para API
+ * 3. **Token y Sesión Simplificada**: Tipos para UI
+ * 4. **Configuración**: Constantes de tiempo y límites
+ * 5. **Gestión de Sesión**: Validación y métricas
+ * 6. **Validadores**: Funciones de validación
+ * 7. **Eventos**: Constantes para sistema reactivo
+ *
+ * @entities
+ * **Session (Entidad Principal):**
+ * ```typescript
+ * interface Session extends BaseEntity {
+ *   userId: number;                  // ID del usuario propietario
+ *   tokenHash: string;               // Hash del token JWT
+ *   ipAddress?: string | null;       // IP de origen
+ *   userAgent?: string | null;       // Navegador/dispositivo
+ *   expiresAt: string;               // Fecha de expiración (ISO)
+ *   isActive: boolean;               // Estado activo/inactivo
+ *   lastActivity?: string | null;    // Última actividad (ISO)
+ * }
+ * ```
+ *
+ * @configuration
+ * **Configuración de Sesiones (SESSION_CONFIG):**
+ * - `defaultDuration`: 86400000ms (24 horas) - Duración por defecto
+ * - `maxDuration`: 604800000ms (7 días) - Duración máxima
+ * - `refreshThreshold`: 900000ms (15 minutos) - Umbral para refresh
+ * - `warningThreshold`: 300000ms (5 minutos) - Umbral para alerta
+ * - `maxActiveSessions`: 5 - Sesiones activas máximas por usuario
+ *
+ * @validation
+ * **Validación de Sesiones:**
+ * - Fecha de expiración debe ser futura
+ * - Duración no puede exceder maxDuration (7 días)
+ * - Formato de IP address (IPv4 o IPv6)
+ * - Estado de actividad
+ * - Tiempo restante antes de expiración
+ *
+ * @events
+ * **Eventos de Sesión (SESSION_EVENTS):**
+ * - `session:created` - Sesión creada
+ * - `session:updated` - Sesión actualizada
+ * - `session:expired` - Sesión expirada
+ * - `session:refreshed` - Sesión renovada
+ * - `session:deleted` - Sesión eliminada
+ * - `session:warning` - Alerta de expiración próxima
+ *
+ */
+
 import type { BaseEntity, BaseResponse } from './base.types';
 
 // ===============================
@@ -111,22 +180,52 @@ export interface SessionMetrics {
 // VALIDADORES Y UTILIDADES
 // ===============================
 
-export const validateSessionData = (session: Partial<Session>): string[] => {
-  const errors: string[] = [];
+/**
+ * Códigos de error de validación de sesión
+ * Para usar con i18n: t(`session.validation.${errorCode}`)
+ */
+export const SESSION_VALIDATION_ERRORS = {
+  EXPIRY_IN_PAST: 'expiryInPast',
+  EXCEEDS_MAX_DURATION: 'exceedsMaxDuration',
+  INVALID_IP_FORMAT: 'invalidIpFormat',
+} as const;
+
+export type SessionValidationError =
+  (typeof SESSION_VALIDATION_ERRORS)[keyof typeof SESSION_VALIDATION_ERRORS];
+
+/**
+ * Interfaz para resultado de validación con código de error
+ */
+export interface SessionValidationErrorDetail {
+  code: SessionValidationError;
+  params?: Record<string, unknown>;
+}
+
+/**
+ * Valida datos de sesión y devuelve códigos de error para i18n
+ * @param session - Datos parciales de sesión a validar
+ * @returns Array de códigos de error (usar con i18n)
+ *
+ * @example
+ * const errors = validateSessionData(session);
+ * errors.forEach(error => {
+ *   console.error(t(`session.validation.${error}`));
+ * });
+ */
+export const validateSessionData = (session: Partial<Session>): SessionValidationError[] => {
+  const errors: SessionValidationError[] = [];
 
   if (session.expiresAt) {
     const expiryDate = new Date(session.expiresAt);
     const now = new Date();
 
     if (expiryDate <= now) {
-      errors.push('Session expiry date must be in the future');
+      errors.push(SESSION_VALIDATION_ERRORS.EXPIRY_IN_PAST);
     }
 
     const maxExpiry = new Date(now.getTime() + SESSION_CONFIG.maxDuration);
     if (expiryDate > maxExpiry) {
-      errors.push(
-        `Session duration cannot exceed ${SESSION_CONFIG.maxDuration / (24 * 60 * 60 * 1000)} days`,
-      );
+      errors.push(SESSION_VALIDATION_ERRORS.EXCEEDS_MAX_DURATION);
     }
   }
 
@@ -134,14 +233,14 @@ export const validateSessionData = (session: Partial<Session>): string[] => {
     session.ipAddress &&
     !/^(?:\d{1,3}\.){3}\d{1,3}$|^([\da-fA-F]{1,4}:){7}[\da-fA-F]{1,4}$/.test(session.ipAddress)
   ) {
-    errors.push('Invalid IP address format');
+    errors.push(SESSION_VALIDATION_ERRORS.INVALID_IP_FORMAT);
   }
 
   return errors;
 };
 
 export const calculateSessionRemaining = (session: Session): SessionValidationResult => {
-  const now = new Date().getTime();
+  const now = Date.now();
   const expiryTime = new Date(session.expiresAt).getTime();
   const timeUntilExpiry = Math.max(0, expiryTime - now);
 

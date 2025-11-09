@@ -1,3 +1,77 @@
+/**
+ * @fileoverview UsersStore - Gestión centralizada de usuarios y sesión de usuario
+ * @description
+ * Store de Zustand que maneja la gestión de usuarios del sistema incluyendo:
+ * - CRUD completo de usuarios (Create, Read, Update, Delete)
+ * - Gestión de sesión y autenticación de usuario actual
+ * - Persistencia de datos de autenticación en sessionStorage
+ * - Validación de expiración de tokens
+ * - Estado de carga para operaciones asíncronas
+ * - Sincronización entre usuario actual y lista de usuarios
+ *
+ * @module store/usersStore
+ * @version 2.0.0
+ * @since 1.0.0
+ * @see {@link https://github.com/pmndrs/zustand Zustand Documentation}
+ * @see {@link @/types/user.types} - Tipos de usuario
+ * @see {@link @/types/common.types} - Tipos comunes (roles, estados)
+ *
+ * @architecture
+ * El store utiliza dos niveles de almacenamiento:
+ *
+ * 1. **Memoria (Zustand State)**:
+ *    - Estado reactivo para componentes React
+ *    - Lista completa de usuarios del sistema
+ *    - Usuario autenticado actual
+ *    - Token JWT y metadatos de sesión
+ *
+ * 2. **SessionStorage (Zustand Persist)**:
+ *    - Persistencia solo de datos de autenticación
+ *    - currentUser, isAuthenticated, token, tokenExpiresAt
+ *    - NO persiste la lista de usuarios (se carga desde API)
+ *    - Se limpia al cerrar navegador/pestaña
+ *
+ * @security
+ * **Consideraciones de Seguridad:**
+ * - Token JWT persistido en sessionStorage (no localStorage)
+ * - Validación automática de expiración de token
+ * - Limpieza automática al eliminar usuario actual
+ * - Type casting seguro de roles y estados desde backend
+ * - Sincronización entre currentUser y lista users
+ *
+ * @state
+ * **Estado del Store:**
+ * ```typescript
+ * {
+ *   users: User[];                      // Lista de usuarios del sistema
+ *   currentUser: AuthenticatedUser | null; // Usuario autenticado
+ *   isAuthenticated: boolean;           // Estado de autenticación
+ *   token: string | null;               // Token JWT
+ *   tokenExpiresAt: string | null;      // Fecha de expiración ISO
+ *   isLoading: boolean;                 // Estado de carga
+ * }
+ * ```
+ *
+ * @methods
+ * **Métodos de Usuarios:**
+ * - `setUsers()` - Establecer lista completa de usuarios
+ * - `addUser()` - Agregar nuevo usuario
+ * - `updateUser()` - Actualizar usuario existente
+ * - `deleteUser()` - Eliminar usuario (y logout si es el actual)
+ *
+ * **Métodos de Autenticación:**
+ * - `setCurrentUser()` - Establecer usuario actual
+ * - `setAuthData()` - Establecer datos completos de autenticación
+ * - `logout()` - Cerrar sesión y limpiar storage
+ * - `clearSession()` - Alias de logout
+ *
+ * **Métodos de Utilidades:**
+ * - `getUserProfile()` - Obtener copia del perfil del usuario actual
+ * - `isTokenExpired()` - Verificar si el token ha expirado
+ * - `setLoading()` - Establecer estado de carga
+ *
+ */
+
 import { create } from 'zustand';
 import { persist, devtools } from 'zustand/middleware';
 
@@ -80,7 +154,7 @@ export const useUsersStore = create<UsersState>()(
 
           // Actualizar currentUser si es el mismo
           const currentUser = get().currentUser;
-          if (currentUser && currentUser.id === id) {
+          if (currentUser?.id === id) {
             set({
               currentUser: {
                 ...currentUser,
@@ -98,7 +172,7 @@ export const useUsersStore = create<UsersState>()(
 
           // Si es el usuario actual, cerrar sesión
           const currentUser = get().currentUser;
-          if (currentUser && currentUser.id === id) {
+          if (currentUser?.id === id) {
             get().logout();
           }
         },
@@ -137,7 +211,7 @@ export const useUsersStore = create<UsersState>()(
           });
 
           // Limpiar sessionStorage y localStorage relacionados con auth
-          if (typeof window !== 'undefined') {
+          if (globalThis.window !== undefined) {
             sessionStorage.removeItem('auth-token');
             sessionStorage.removeItem('user-session');
           }

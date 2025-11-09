@@ -168,6 +168,7 @@ export const authService = {
    *
    * @param credentials - Email y password del usuario
    * @returns Datos del usuario, token JWT y fecha de expiración
+   * @throws Error si las credenciales son inválidas o hay error en el servidor
    *
    * @example
    * const response = await authService.login({
@@ -185,6 +186,7 @@ export const authService = {
    *
    * @param email - Email del usuario para cerrar sesión
    * @returns void
+   * @throws Error si falla el logout en el servidor
    */
   async logout(email: string): Promise<void> {
     return gateway.post<void>('users', '/api/Auth/logout', { email });
@@ -196,6 +198,7 @@ export const authService = {
    *
    * @param userData - Datos del nuevo usuario
    * @returns Datos del usuario creado con preferencias por defecto
+   * @throws Error si el email ya existe o fallan las validaciones
    * @note NO devuelve token JWT. El usuario debe hacer login después del registro.
    */
   async register(userData: RegisterRequest): Promise<RegisterResponse> {
@@ -207,6 +210,7 @@ export const authService = {
    * GET /api/Auth/me
    *
    * @returns Datos del usuario actual
+   * @throws Error si el token no es válido o expiró
    */
   async getCurrentUser(): Promise<User> {
     return gateway.get<User>('users', '/api/Auth/me');
@@ -217,6 +221,7 @@ export const authService = {
    * POST /api/Auth/refresh
    *
    * @returns Nuevo token y fecha de expiración
+   * @throws Error si el token actual no es válido o no puede renovarse
    */
   async refreshToken(): Promise<RefreshTokenResponse> {
     return gateway.post<RefreshTokenResponse>('users', '/api/Auth/refresh', {});
@@ -227,6 +232,7 @@ export const authService = {
    * GET /api/Auth/validate
    *
    * @returns Si el token es válido y opcionalmente datos del usuario
+   * @throws Error si falla la validación en el servidor
    */
   async validateToken(): Promise<ValidateTokenResponse> {
     return gateway.get<ValidateTokenResponse>('users', '/api/Auth/validate');
@@ -238,6 +244,7 @@ export const authService = {
    *
    * @param resetData - Email y nueva contraseña
    * @returns Mensaje de confirmación
+   * @throws Error si el email no existe o falla la operación
    *
    * @example
    * const response = await authService.resetPassword({
@@ -256,6 +263,7 @@ export const authService = {
    *
    * @param changeData - Contraseña actual y nueva contraseña
    * @returns Mensaje de confirmación
+   * @throws Error si la contraseña actual es incorrecta o falla la operación
    *
    * @example
    * const response = await authService.changePassword({
@@ -273,6 +281,7 @@ export const authService = {
    *
    * @param userId - ID del usuario a confirmar
    * @returns Mensaje de confirmación
+   * @throws Error si el usuario no existe o ya está confirmado
    */
   async confirmEmail(userId: number): Promise<MessageResponse> {
     return gateway.post<MessageResponse>('users', `/api/Auth/confirm-email/${userId}`, {});

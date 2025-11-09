@@ -1,3 +1,92 @@
+/**
+ * @fileoverview SessionStore - Gestión centralizada de sesiones de usuario
+ * @description
+ * Store de Zustand que maneja el ciclo completo de sesiones de usuario incluyendo:
+ * - Gestión de sesión actual y múltiples sesiones por usuario
+ * - Validación automática de expiración de sesiones
+ * - Sistema de alertas para sesiones próximas a expirar
+ * - Extensión de tiempo de sesión (renovación)
+ * - Actualización de actividad de sesión
+ * - Métricas y estadísticas de sesiones
+ * - Persistencia en sessionStorage con Zustand persist
+ *
+ * @module store/sessionStore
+ * @version 2.0.0
+ * @since 1.0.0
+ * @see {@link https://github.com/pmndrs/zustand Zustand Documentation}
+ * @see {@link @/types/session.types} - Tipos de sesión
+ *
+ * @architecture
+ * El store utiliza una arquitectura de sesión con las siguientes características:
+ *
+ * 1. **Sesión Actual (currentSession)**:
+ *    - Sesión activa del usuario autenticado
+ *    - Validación automática de expiración
+ *    - Sistema de alertas para renovación
+ *
+ * 2. **Múltiples Sesiones (userSessions)**:
+ *    - Lista de todas las sesiones del usuario
+ *    - Soporte para sesiones en múltiples dispositivos
+ *    - Límite configurable por usuario (5 por defecto)
+ *
+ * 3. **Información de Sesión (sessionInfo)**:
+ *    - Estado de autenticación
+ *    - Última actividad registrada
+ *    - Control de alertas mostradas
+ *
+ * @configuration
+ * **Configuración de Sesión (SESSION_CONFIG):**
+ * - `maxSessionsPerUser`: 5 sesiones máximas por usuario
+ * - `defaultExpirationMinutes`: 1440 minutos (24 horas)
+ * - `warningMinutes`: 5 minutos antes de expirar (alerta)
+ * - `refreshThresholdMinutes`: 15 minutos (auto-refresh sugerido)
+ *
+ * @state
+ * **Estado del Store:**
+ * ```typescript
+ * {
+ *   currentSession: Session | null;        // Sesión activa actual
+ *   userSessions: Session[];               // Todas las sesiones del usuario
+ *   sessionInfo: {
+ *     isAuthenticated: boolean;            // Usuario autenticado
+ *     lastActivity: string | null;         // Última actividad (ISO)
+ *     expiryWarningShown: boolean;         // Alerta mostrada
+ *   };
+ *   isLoading: boolean;                    // Estado de carga
+ * }
+ * ```
+ *
+ * @methods
+ * **Métodos Básicos:**
+ * - `setCurrentSession()` - Establecer sesión actual
+ * - `setUserSessions()` - Establecer lista de sesiones
+ * - `clearSession()` - Limpiar sesión actual
+ * - `clearAllSessions()` - Limpiar todas las sesiones
+ * - `setLoading()` - Establecer estado de carga
+ *
+ * **Métodos de Gestión de Sesión:**
+ * - `updateSessionActivity()` - Actualizar actividad de sesión
+ * - `extendSession()` - Extender tiempo de sesión (renovar)
+ * - `removeSession()` - Eliminar sesión específica
+ * - `validateCurrentSession()` - Validar sesión actual
+ * - `isSessionExpiring()` - Verificar si está expirando
+ * - `getSessionById()` - Obtener sesión por ID
+ * - `getActiveSessionsCount()` - Contar sesiones activas
+ * - `hasValidSession()` - Verificar si hay sesión válida
+ * - `markExpiryWarningShown()` - Marcar alerta como mostrada
+ *
+ * @utilities
+ * **Funciones de Utilidad:**
+ * - `calculateSessionRemaining()` - Calcular tiempo restante (ms)
+ * - `isSessionValid()` - Validar si sesión está activa y no expirada
+ *
+ * **Selectores (useSessionSelectors):**
+ * - Selectores básicos: isAuthenticated, currentSession, userSessions
+ * - Selectores computados: activeSessions, expiredSessions, counts
+ * - Métricas: totalSessions, oldestActiveSession, newestSession
+ *
+ */
+
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
@@ -53,7 +142,7 @@ interface SessionState {
 // ===============================
 
 const calculateSessionRemaining = (expiresAt: string): number => {
-  const now = new Date().getTime();
+  const now = Date.now();
   const expiry = new Date(expiresAt).getTime();
   return Math.max(0, expiry - now);
 };
@@ -237,7 +326,7 @@ export const useSessionStore = create<SessionState>()(
           const { currentSession } = get();
           if (!currentSession) return null;
 
-          const now = new Date().getTime();
+          const now = Date.now();
           const expiryTime = new Date(currentSession.expiresAt).getTime();
           const timeUntilExpiry = Math.max(0, expiryTime - now);
           const remainingMinutes = Math.ceil(timeUntilExpiry / (60 * 1000));
@@ -339,7 +428,7 @@ export const useSessionSelectors = () => {
         inactiveSessions: store.userSessions.filter(s => !s.isActive).length,
         expiredSessions: store.userSessions.filter(s => !isSessionValid(s)).length,
         averageSessionDuration: 0, // Se calcula en el hook
-        oldestActiveSession: sortedByCreation.filter(isSessionValid)[0],
+        oldestActiveSession: sortedByCreation.find(isSessionValid),
         newestSession: sortedByCreationDesc[0],
       } as SessionMetrics;
     })(),

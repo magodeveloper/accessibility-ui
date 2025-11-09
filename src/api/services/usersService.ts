@@ -1,7 +1,7 @@
 /**
  * @fileoverview Servicio de gestión de usuarios con integración al API Gateway
  * @author AccessibilityApp Team
- * @version 2.1.0
+ * @version 1.0.0
  * @description
  * Servicio centralizado para operaciones de gestión de usuarios y preferencias.
  * Se comunica con el API Gateway que redirige al microservicio ms-users.
@@ -53,12 +53,17 @@ export const usersService = {
   /**
    * Obtener todos los usuarios - GET /api/users
    * @returns Array de usuarios o array vacío si hay error
+   * @note Nunca lanza error, retorna [] en caso de fallo
    */
   getAll: async (): Promise<User[]> => {
     try {
       const response = await apiClient.get<ApiResponse<User[]>>('/api/users');
       return response.data.data ?? [];
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error('Error fetching all users:', error);
+      }
       return [];
     }
   },
@@ -67,12 +72,17 @@ export const usersService = {
    * Obtener usuario por ID - GET /api/users/{id}
    * @param id - ID del usuario
    * @returns Usuario encontrado o null si hay error
+   * @note Nunca lanza error, retorna null en caso de fallo
    */
   getById: async (id: number): Promise<User | null> => {
     try {
       const response = await apiClient.get<ApiResponse<User>>(`/api/users/${id}`);
       return response.data.data ?? null;
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error(`Error fetching user ${id}:`, error);
+      }
       return null;
     }
   },
@@ -81,6 +91,7 @@ export const usersService = {
    * Obtener usuario por email - GET /api/users/by-email
    * @param email - Email del usuario
    * @returns Usuario encontrado o null si hay error
+   * @note Nunca lanza error, retorna null en caso de fallo
    */
   getByEmail: async (email: string): Promise<User | null> => {
     try {
@@ -88,7 +99,11 @@ export const usersService = {
         params: { email },
       });
       return response.data.data ?? null;
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error(`Error fetching user by email ${email}:`, error);
+      }
       return null;
     }
   },
@@ -97,7 +112,8 @@ export const usersService = {
    * Crear usuario simple - POST /api/users
    * @param userData - Datos del usuario a crear
    * @returns Usuario creado o null si hay error
-   * @throws Error si falla la creación
+   * @throws Error si falla la creación y se requiere manejar el error
+   * @note Método sin try-catch: propaga errores al llamador
    */
   create: async (userData: CreateUserDTO): Promise<User | null> => {
     const response = await apiClient.post<ApiResponse<User>>('/api/users', userData);
@@ -108,12 +124,17 @@ export const usersService = {
    * Eliminar usuario por ID - DELETE /api/users/{id}
    * @param id - ID del usuario a eliminar
    * @returns true si se eliminó correctamente, false si hubo error
+   * @note Nunca lanza error, retorna false en caso de fallo
    */
   deleteById: async (id: number): Promise<boolean> => {
     try {
       await apiClient.delete(`/api/users/${id}`);
       return true;
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error(`Error deleting user ${id}:`, error);
+      }
       return false;
     }
   },
@@ -122,12 +143,17 @@ export const usersService = {
    * Eliminar usuario por email - DELETE /api/users/by-email/{email}
    * @param email - Email del usuario a eliminar
    * @returns true si se eliminó correctamente, false si hubo error
+   * @note Nunca lanza error, retorna false en caso de fallo
    */
   deleteByEmail: async (email: string): Promise<boolean> => {
     try {
       await apiClient.delete(`/api/users/by-email/${email}`);
       return true;
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error(`Error deleting user by email ${email}:`, error);
+      }
       return false;
     }
   },
@@ -135,12 +161,18 @@ export const usersService = {
   /**
    * Eliminar todos los datos - DELETE /api/users/all-data
    * @returns true si se eliminaron correctamente, false si hubo error
+   * @note Nunca lanza error, retorna false en caso de fallo
+   * @warning Operación destructiva - usar con precaución
    */
   deleteAllData: async (): Promise<boolean> => {
     try {
       await apiClient.delete('/api/users/all-data');
       return true;
-    } catch {
+    } catch (error) {
+      // Log error solo en desarrollo
+      if (import.meta.env.DEV) {
+        console.error('Error deleting all data:', error);
+      }
       return false;
     }
   },
@@ -151,6 +183,9 @@ export const usersService = {
    * Actualizar usuario y preferencias - PATCH /api/users-with-preferences/by-email/{email}
    * @param email - Email del usuario
    * @param data - Datos de usuario y preferencias a actualizar
+   * @returns Respuesta con usuario y preferencias actualizados
+   * @throws Error si falla la actualización
+   * @note Método sin try-catch: propaga errores al llamador para manejo específico
    */
   updateWithPreferences: async (
     email: string,

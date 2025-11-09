@@ -1,7 +1,160 @@
+/**
+ * @fileoverview Hook personalizado para gestión completa de preferencias de usuario
+ * @module hooks/usePreferences
+ * @description
+ * Hook de React que proporciona una API completa para operaciones CRUD de preferencias
+ * con integración a react-query para caching, react-i18next para traducciones y
+ * Zustand store para estado global. Combina operaciones del backend con gestión local.
+ *
+ * @version 1.0.0
+ * @since 1.0.0
+ *
+ * @author AccessibilityApp Team
+ *
+ * @features
+ * **Operaciones CRUD:**
+ * - Crear preferencias (create, createDefault)
+ * - Leer preferencias (getById, getByUserId, getAll)
+ * - Actualizar preferencias (update, validateAndUpdate)
+ * - Eliminar preferencias (delete)
+ *
+ * **Operaciones Especiales:**
+ * - Exportar preferencias a archivo
+ * - Importar preferencias desde archivo
+ * - Validación previa antes de actualizar
+ * - Resetear a valores por defecto
+ *
+ * **Gestión Local (Zustand Store):**
+ * - Cambios inmediatos en UI sin backend
+ * - Sincronización con localStorage
+ * - Setters individuales por preferencia
+ * - Getters para valores específicos
+ *
+ * **React Query Integration:**
+ * - Caching inteligente (5 min staleTime)
+ * - Invalidación automática de cache
+ * - Auto-refresh opcional configurable
+ * - Estados de loading/error por mutación
+ *
+ * @architecture
+ * ```
+ * usePreferences
+ * ├── React Query Layer
+ * │   ├── Queries (getById, getByUserId, getAll)
+ * │   ├── Mutations (create, update, delete, etc.)
+ * │   └── Cache Management (invalidación automática)
+ * ├── Zustand Store Layer
+ * │   ├── Local State (preferences, isLoaded)
+ * │   ├── Setters (setLanguage, setTheme, etc.)
+ * │   └── Persistence (localStorage sync)
+ * └── Utility Functions
+ *     ├── Theme Management (DOM updates)
+ *     ├── Language Management (i18n sync)
+ *     └── Font Size Management (CSS updates)
+ *
+ * @options PreferencesHookOptions
+ * @property {boolean} [enableAutoRefresh=false] - Auto-refetch de queries
+ * @property {number} [refreshInterval=30000] - Intervalo de refresh (ms)
+ * @property {Function} [onPreferencesUpdated] - Callback después de actualizar
+ * @property {boolean} [enableNotifications=true] - Mostrar notificaciones (future use)
+ *
+ * @returns {UsePreferencesReturn} API completa del hook
+ *
+ * **Estado:**
+ * @property {Preference} preferences - Preferencias actuales (store)
+ * @property {Preference[]} allPreferences - Todas las preferencias (admin)
+ * @property {boolean} isLoaded - Store cargado desde localStorage
+ * @property {boolean} isLoading - Query en progreso
+ * @property {Error | null} error - Error de query
+ *
+ * **Queries Especializadas:**
+ * @property {Function} usePreferenceById - Query por ID (retorna useQuery)
+ * @property {Function} usePreferencesByUserId - Query por userId (retorna useQuery)
+ *
+ * **Mutations (Funciones Async):**
+ * @property {Function} createPreference - Crear nueva preferencia
+ * @property {Function} updatePreference - Actualizar preferencia existente
+ * @property {Function} deletePreference - Eliminar preferencia
+ * @property {Function} createDefaultPreferences - Crear preferencias por defecto
+ * @property {Function} exportPreferences - Exportar a archivo
+ * @property {Function} importPreferences - Importar desde archivo
+ * @property {Function} validateAndUpdate - Actualizar con validación previa
+ *
+ * **Mutations (Objetos con Estado):**
+ * @property {UseMutationResult} createPreferenceMutation - Estado completo de creación
+ * @property {UseMutationResult} updatePreferenceMutation - Estado completo de actualización
+ * @property {UseMutationResult} deletePreferenceMutation - Estado completo de eliminación
+ * @property {UseMutationResult} createDefaultMutation - Estado completo de default
+ * @property {UseMutationResult} exportPreferencesMutation - Estado completo de export
+ * @property {UseMutationResult} importPreferencesMutation - Estado completo de import
+ * @property {UseMutationResult} validatePreferencesMutation - Estado completo de validación
+ *
+ * **Setters del Store:**
+ * @property {Function} setLanguage - Cambiar idioma (es/en)
+ * @property {Function} setVisualTheme - Cambiar tema (light/dark)
+ * @property {Function} setFontSize - Cambiar tamaño de fuente (10-30)
+ * @property {Function} increaseFontSize - Incrementar fuente (+1)
+ * @property {Function} decreaseFontSize - Decrementar fuente (-1)
+ * @property {Function} setWcagVersion - Cambiar versión WCAG (2.0/2.1/2.2)
+ * @property {Function} setWcagLevel - Cambiar nivel WCAG (A/AA/AAA)
+ * @property {Function} setReportFormat - Cambiar formato de reporte
+ * @property {Function} setNotificationsEnabled - Toggle notificaciones
+ * @property {Function} setAiResponseLevel - Cambiar nivel AI (basic/intermediate/detailed)
+ * @property {Function} getPreferenceValue - Obtener valor individual
+ * @property {Function} updateMultiplePreferences - Actualizar varias a la vez
+ * @property {Function} clearPreferences - Limpiar store
+ *
+ * **Utilidades Avanzadas:**
+ * @property {Function} updateTheme - Cambiar tema + actualizar DOM
+ * @property {Function} updateLanguage - Cambiar idioma + actualizar DOM
+ * @property {Function} updateFontSizeValue - Cambiar fuente + actualizar CSS
+ * @property {Function} resetPreferences - Resetear todo a defaults
+ * @property {Function} refreshAllPreferences - Refetch manual de todas
+ *
+ * **Estados de Mutaciones:**
+ * @property {boolean} isCreating - Creación en progreso
+ * @property {boolean} isUpdating - Actualización en progreso
+ * @property {boolean} isDeleting - Eliminación en progreso
+ * @property {boolean} isExporting - Exportación en progreso
+ * @property {boolean} isImporting - Importación en progreso
+ * @property {boolean} isValidating - Validación en progreso
+ *
+ * @queries React Query Keys
+ * - ['preferences', id] - Preferencia por ID
+ * - ['preferences', 'user', userId] - Preferencia por usuario
+ * - ['preferences', 'all'] - Todas las preferencias (admin)
+ *
+ * @caching
+ * - staleTime: 5 minutos (queries específicas)
+ * - staleTime: configurable (query por usuario con auto-refresh)
+ * - Invalidación automática después de mutaciones
+ * - Cache manual con refreshAllPreferences()
+ *
+ * @i18n Consideraciones
+ * Este hook NO muestra mensajes directamente al usuario.
+ * Los errores se capturan en onError y deben ser manejados por el componente consumidor.
+ * Se recomienda usar toast/notifications en el componente para feedback al usuario.
+ *
+ * @notes
+ * - Los console.error solo aparecen en desarrollo (condicionados a DEV)
+ * - Las mutations invalidan automáticamente todas las queries de preferencias
+ * - updateTheme/updateLanguage/updateFontSizeValue actualizan el DOM directamente
+ * - resetPreferences resetea tanto el store como el DOM a valores por defecto
+ * - Las preferencias locales (store) tienen prioridad sobre las del backend
+ *
+ * @performance
+ * - React Query cachea las queries (evita requests duplicados)
+ * - Zustand store persiste en localStorage (carga rápida)
+ * - Queries deshabilitadas por defecto (enabled: false para getAll)
+ * - Auto-refresh opcional y configurable (default: disabled)
+ * - useCallback para funciones estables
+ *
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { preferencesService } from '../api/preferencesService';
+import { preferencesService } from '../api/services/preferencesService';
 import { usePreferencesStore } from '../store/preferencesStore';
 import type {
   Preference,
@@ -52,24 +205,6 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
     return useQuery({
       queryKey: ['preferences', id],
       queryFn: async () => {
-        // HARDCODE TEMPORAL PARA PRESENTACIÓN
-        if (id === 1) {
-          return {
-            id: 1,
-            userId: 1,
-            wcagVersion: '2.2',
-            wcagLevel: 'AA',
-            language: 'es',
-            visualTheme: 'light',
-            reportFormat: 'pdf',
-            notificationsEnabled: true,
-            aiResponseLevel: 'intermediate',
-            fontSize: 14,
-            createdAt: '2025-09-16T06:33:14.020517',
-            updatedAt: '2025-09-16T06:33:14.020517',
-          };
-        }
-
         const response = await preferencesService.getById(id);
         return response.data;
       },
@@ -119,7 +254,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       }
     },
     onError: (error: Error) => {
-      console.error('Error creating preference:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error creating preference:', error.message);
+      }
     },
   });
 
@@ -135,7 +272,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       }
     },
     onError: (error: Error) => {
-      console.error('Error updating preference:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error updating preference:', error.message);
+      }
     },
   });
 
@@ -147,7 +286,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       clearPreferences();
     },
     onError: (error: Error) => {
-      console.error('Error deleting preference:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error deleting preference:', error.message);
+      }
     },
   });
 
@@ -162,7 +303,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       }
     },
     onError: (error: Error) => {
-      console.error('Error creating default preferences:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error creating default preferences:', error.message);
+      }
     },
   });
 
@@ -170,7 +313,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
   const exportPreferencesMutation = useMutation({
     mutationFn: (userId: number) => preferencesService.exportPreferences(userId),
     onError: (error: Error) => {
-      console.error('Error exporting preferences:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error exporting preferences:', error.message);
+      }
     },
   });
 
@@ -186,7 +331,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       }
     },
     onError: (error: Error) => {
-      console.error('Error importing preferences:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error importing preferences:', error.message);
+      }
     },
   });
 
@@ -202,7 +349,9 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
       }
     },
     onError: (error: Error) => {
-      console.error('Error validating preferences:', error.message);
+      if (import.meta.env.DEV) {
+        console.error('Error validating preferences:', error.message);
+      }
     },
   });
 
@@ -265,7 +414,7 @@ export const usePreferences = (options: PreferencesHookOptions = {}) => {
   const updateTheme = useCallback(
     (theme: string) => {
       setVisualTheme(theme);
-      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.dataset.theme = theme;
     },
     [setVisualTheme],
   );

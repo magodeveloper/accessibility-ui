@@ -1,3 +1,100 @@
+/**
+ * @fileoverview Hook personalizado para precarga optimizada de rutas
+ * @module hooks/useRoutePreload
+ * @description
+ * Hook de React que proporciona funcionalidad avanzada de precarga de componentes
+ * de rutas para mejorar el rendimiento y la experiencia de usuario mediante lazy loading
+ * inteligente con estrategias de carga diferida.
+ *
+ * @version 1.0.0
+ * @since 1.0.0
+ *
+ * @author AccessibilityApp Team
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback}
+ *
+ * @features
+ * **Precarga Inteligente:**
+ * - Precarga automática en idle time del navegador
+ * - Precarga bajo demanda (hover, focus, programática)
+ * - Sistema de prioridades para rutas críticas
+ * - Cache interno para evitar precargas duplicadas
+ * - Manejo robusto de errores con reintentos
+ *
+ * **Estrategias de Precarga:**
+ * - **On Idle**: Usa requestIdleCallback o setTimeout como fallback
+ * - **On Hover**: Precarga al pasar el mouse con delay anti-bounce
+ * - **On Focus**: Precarga inmediata al recibir focus
+ * - **Programática**: Control manual mediante API pública
+ *
+ * **Optimizaciones:**
+ * - Cache compartido entre instancias del hook
+ * - Cleanup automático de timeouts y callbacks
+ * - Verificación de rutas ya precargadas
+ * - Promise-based API para control async
+ *
+ * @performance
+ * - Reduce tiempo de navegación inicial en rutas precargadas
+ * - Usa recursos del navegador cuando está idle
+ * - Evita bloquear la UI principal
+ * - Permite precargar múltiples rutas en paralelo
+ *
+ * @architecture
+ * ```
+ * useRoutePreload
+ * ├── Cache Global (Set<string>)
+ * ├── Route Preloaders (lazy imports)
+ * ├── Preload Strategies
+ * │   ├── Automatic (useEffect + requestIdleCallback)
+ * │   ├── On Hover (event handlers)
+ * │   └── Manual (API methods)
+ * └── Public API
+ *     ├── preloadRoute()
+ *     ├── preloadRoutes()
+ *     ├── createPreloadOnHover()
+ *     ├── clearCache()
+ *     ├── isPreloaded()
+ *     └── availableRoutes
+ *
+ * @options UseRoutePreloadOptions
+ * @property {boolean} [preloadOnIdle=true] - Habilitar precarga automática en idle
+ * @property {RouteKey[]} [priorityRoutes=['/dashboard', '/info']] - Rutas prioritarias
+ * @property {number} [delay=1000] - Delay antes de precarga automática (ms)
+ * @property {boolean} [enableLogs=import.meta.env.DEV] - Habilitar logging (solo DEV)
+ *
+ * @returns {UseRoutePreloadReturn} API pública del hook
+ * @property {Function} preloadRoute - Precargar una ruta específica
+ * @property {Function} preloadRoutes - Precargar múltiples rutas
+ * @property {Function} createPreloadOnHover - Crear handlers para hover/focus
+ * @property {Function} clearCache - Limpiar cache de precargas
+ * @property {Function} isPreloaded - Verificar si ruta está precargada
+ * @property {RouteKey[]} availableRoutes - Lista de rutas disponibles
+ *
+ * @routes Rutas configuradas para precarga
+ * - /info - Página de información
+ * - /help - Página de ayuda
+ * - /login - Inicio de sesión
+ * - /register - Registro de usuario
+ * - /history - Historial de análisis
+ * - /analysis - Nueva análisis
+ * - /settings - Preferencias de usuario
+ * - /dashboard - Panel principal
+ * - /wcag - Criterios WCAG
+ * - /forgot-password - Recuperar contraseña
+ * - /reset-password - Resetear contraseña
+ *
+ * @notes
+ * - El cache es compartido globalmente entre todas las instancias
+ * - Los logs solo se muestran si `enableLogs=true` (por defecto solo en DEV)
+ * - Los errores de precarga no afectan la navegación normal
+ * - Se puede limpiar el cache manualmente con `clearCache()`
+ * - Usa `isPreloaded()` para verificar estado antes de precargar
+ *
+ * @i18n
+ * Este hook es técnico y no muestra mensajes al usuario.
+ * Los logs de debug son solo para desarrollo.
+ *
+ */
+
 import { useCallback, useEffect, useRef } from 'react';
 
 // Cache para evitar múltiples preloads del mismo componente
@@ -11,11 +108,11 @@ const routePreloaders = {
   '/register': () => import('@/views/Register'),
   '/history': () => import('@/views/History'),
   '/analysis': () => import('@/views/Analysis'),
-  '/settings': () => import('@/views/Preferences'),
+  '/preferences': () => import('@/views/Preferences'),
   '/dashboard': () => import('@/views/Dashboard'),
   '/wcag': () => import('@/views/WcagCriteria'),
-  '/forgot-password': () => import('@/views/ForgotPassword'),
-  '/reset-password': () => import('@/views/ResetPassword'),
+  '/forgotpassword': () => import('@/views/ForgotPassword'),
+  '/resetpassword': () => import('@/views/ResetPassword'),
 } as const;
 
 type RouteKey = keyof typeof routePreloaders;
@@ -40,9 +137,11 @@ const handlePreloadSuccess = (route: string, enableLogs: boolean) => {
   }
 };
 
-const handlePreloadError = (route: string, error: unknown) => {
+const handlePreloadError = (route: string, error: unknown, enableLogs: boolean) => {
   preloadCache.delete(route); // Permitir reintento
-  console.warn(`❌ Failed to preload ${route}:`, error);
+  if (enableLogs) {
+    console.warn(`❌ Failed to preload ${route}:`, error);
+  }
 };
 
 const executePreload = (route: RouteKey, enableLogs: boolean) => {
@@ -53,7 +152,7 @@ const executePreload = (route: RouteKey, enableLogs: boolean) => {
   const loadPromise = preloader();
   loadPromise
     .then(() => handlePreloadSuccess(route, enableLogs))
-    .catch(error => handlePreloadError(route, error));
+    .catch(error => handlePreloadError(route, error, enableLogs));
 };
 
 export const useRoutePreload = (options: UseRoutePreloadOptions = {}) => {
@@ -74,20 +173,20 @@ export const useRoutePreload = (options: UseRoutePreloadOptions = {}) => {
         console.log('🔄 Preloading priority routes:', priorityRoutes);
       }
 
-      priorityRoutes.forEach(route => {
+      for (const route of priorityRoutes) {
         if (preloadCache.has(route)) {
           if (enableLogs) {
             console.log(`⏭️ Skipping ${route} (already preloaded)`);
           }
-          return;
+          continue;
         }
 
         executePreload(route, enableLogs);
-      });
+      }
     };
 
     // Usar requestIdleCallback si está disponible, sino setTimeout
-    if ('requestIdleCallback' in window) {
+    if ('requestIdleCallback' in globalThis.window) {
       const idleId = requestIdleCallback(preloadPriorityRoutes, { timeout: 2000 });
       return () => cancelIdleCallback(idleId);
     }
@@ -113,7 +212,9 @@ export const useRoutePreload = (options: UseRoutePreloadOptions = {}) => {
 
       const preloader = routePreloaders[route as RouteKey];
       if (!preloader) {
-        console.warn(`⚠️ No preloader found for route: ${route}`);
+        if (enableLogs) {
+          console.warn(`⚠️ No preloader found for route: ${route}`);
+        }
         return Promise.reject(new Error(`No preloader for ${route}`));
       }
 
@@ -128,7 +229,9 @@ export const useRoutePreload = (options: UseRoutePreloadOptions = {}) => {
         })
         .catch(error => {
           preloadCache.delete(route); // Permitir reintento en caso de error
-          console.warn(`❌ Failed to preload ${route}:`, error);
+          if (enableLogs) {
+            console.warn(`❌ Failed to preload ${route}:`, error);
+          }
           throw error;
         });
     },
@@ -143,7 +246,7 @@ export const useRoutePreload = (options: UseRoutePreloadOptions = {}) => {
       return {
         onMouseEnter: () => {
           // Pequeño delay para evitar preloads innecesarios en hover rápido
-          hoverTimeout = window.setTimeout(() => {
+          hoverTimeout = globalThis.window.setTimeout(() => {
             preloadRoute(route);
           }, 100);
         },

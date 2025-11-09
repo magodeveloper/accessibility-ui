@@ -1,3 +1,317 @@
+/**
+ * @fileoverview Componente WcagResultsTable para visualización avanzada de resultados de accesibilidad
+ * @module components/WcagResultsTable
+ * @description
+ * Tabla interactiva y completa para mostrar resultados de análisis de accesibilidad web
+ * según criterios WCAG. Incluye sistema de filtros avanzado, paginación, tooltips
+ * informativos, exportación de datos, y visualización con chips de colores para
+ * identificación rápida de niveles y tipos de resultados. Diseño responsive, elegante
+ * y optimizado con useMemo para máximo rendimiento.
+ *
+ * @version 2.0.0
+ * @since 1.0.0
+ *
+ * @author Fredy Geovanny Camacho León
+ * @copyright © 2025 AccessibilityApp Team
+ * @license MIT - Uso educativo y académico
+ *
+ * @features
+ * **Visualización de Resultados:**
+ * - Tabla con 9 columnas de información detallada
+ * - Sticky header para scroll vertical
+ * - Chips de colores para niveles WCAG (A: green, AA: orange, AAA: red)
+ * - Iconos descriptivos por tipo de resultado (violation, warning, pass, etc.)
+ * - Tooltips con descripciones completas
+ * - Responsive design con Paper container
+ *
+ * **Sistema de Filtros Avanzado:**
+ * - Filtro por Herramienta (accessibility-mw, axe-core, equal-access)
+ * - Filtro por Nivel WCAG (A, AA, AAA)
+ * - Filtro por Criterio WCAG (dinámico según datos)
+ * - Operador AND entre filtros activos
+ * - Stack responsive (column móvil, row desktop)
+ *
+ * **Paginación:**
+ * - TablePagination integrado de MUI
+ * - 10 resultados por página (configurable)
+ * - Navegación página a página
+ * - Contador total de resultados
+ *
+ * **Exportación de Datos:**
+ * - Integración con ExportButtons component
+ * - Exporta datos filtrados (no todo el dataset)
+ * - Múltiples formatos: JSON, Excel, HTML, PDF
+ *
+ * **Iconografía Profesional:**
+ * - ErrorIcon: Violaciones (color error)
+ * - WarningIcon: Violaciones potenciales/manuales (color warning)
+ * - HelpIcon: Recomendaciones (color info)
+ * - CheckCircleIcon: Resultados correctos (color success)
+ * - BugReportIcon: ID de regla
+ * - InfoIcon: Mensajes
+ * - RuleFolderIcon: Herramientas
+ *
+ * **Optimización de Rendimiento:**
+ * - useMemo para filteredResults (evita recálculos)
+ * - useMemo para paginatedResults (slice eficiente)
+ * - Tree-shaking imports de MUI icons
+ * - size="small" en tabla para densidad
+ *
+ * **Accesibilidad WCAG AA:**
+ * - aria-label en tabla
+ * - Tooltips descriptivos
+ * - Labels asociados a Select
+ * - Estructura semántica (TableHead, TableBody)
+ * - Contraste de colores en chips
+ * - Keyboard navigation completo
+ *
+ * **Internacionalización:**
+ * - react-i18next integration
+ * - Soporte ES/EN completo
+ * - Traducciones de tipos de resultados
+ * - Traducciones de herramientas
+ * - Labels y tooltips traducidos
+ *
+ * @architecture
+ * ```
+ * WcagResultsTable
+ * ├── Props
+ * │   └── results: EnrichedAccessibilityResult[]
+ * ├── Estado Local
+ * │   ├── page (useState)
+ * │   ├── rowsPerPage (useState - 10)
+ * │   ├── filterTool (useState)
+ * │   ├── filterLevel (useState)
+ * │   └── filterCriterion (useState)
+ * ├── Datos Computados (useMemo)
+ * │   ├── filteredResults (aplica filtros)
+ * │   └── paginatedResults (slice según página)
+ * ├── Funciones Helper
+ * │   ├── getTypeIcon(type) → React.ReactElement
+ * │   ├── getTypeColor(type) → ChipColor
+ * │   └── handleChangePage(newPage)
+ * └── UI Renderizado
+ *     ├── Stack (Filtros)
+ *     │   ├── FormControl (Tool)
+ *     │   ├── FormControl (Level)
+ *     │   └── FormControl (Criterion)
+ *     ├── ExportButtons (data=filteredResults)
+ *     └── TableContainer
+ *         ├── Table (stickyHeader)
+ *         │   ├── TableHead (9 columnas)
+ *         │   └── TableBody (rows paginadas)
+ *         └── TablePagination
+ * ```
+ *
+ * @usage
+ * **Uso básico con resultados:**
+ * ```tsx
+ * import { WcagResultsTable } from '@/components/WcagResultsTable';
+ *
+ * function ResultsPage() {
+ *   const results = useAnalysisResults();
+ *
+ *   return (
+ *     <Container>
+ *       <Typography variant="h4">Resultados del Análisis</Typography>
+ *       <WcagResultsTable results={results} />
+ *     </Container>
+ *   );
+ * }
+ * ```
+ *
+ * **Con datos vacíos:**
+ * ```tsx
+ * <WcagResultsTable results={[]} />
+ * // Renderiza: "No se encontraron resultados de accesibilidad."
+ * ```
+ *
+ * **En layout con exportación:**
+ * ```tsx
+ * function AnalysisView({ analysisId }) {
+ *   const { data } = useAnalysis(analysisId);
+ *
+ *   return (
+ *     <Box>
+ *       <WcagResultsTable results={data.results} />
+ *     </Box>
+ *   );
+ * }
+ * ```
+ *
+ * @props Props
+ * **results** (required): Array de resultados enriquecidos de accesibilidad
+ *   - Tipo: EnrichedAccessibilityResult[]
+ *   - Estructura esperada: { ruleId, message, snippet, path, wcagLevel, wcagCriteria, wcagVersions, tool, level }
+ *
+ * @i18n Traducciones requeridas
+ * **WcagResultsTable.noResults** - Mensaje cuando no hay resultados
+ * **WcagResultsTable.filters.tool** - Label filtro herramienta
+ * **WcagResultsTable.filters.level** - Label filtro nivel WCAG
+ * **WcagResultsTable.filters.criterion** - Label filtro criterio
+ * **WcagResultsTable.filters.all** - Opción "Todos" en filtros
+ * **WcagResultsTable.tools.{toolName}** - Nombres de herramientas
+ * **WcagResultsTable.table.rule** - Header columna regla
+ * **WcagResultsTable.table.ruleIdTooltip** - Tooltip ID de regla
+ * **WcagResultsTable.table.message** - Header columna mensaje
+ * **WcagResultsTable.table.snippet** - Header columna fragmento HTML
+ * **WcagResultsTable.table.path** - Header columna ruta
+ * **WcagResultsTable.table.level** - Header columna nivel
+ * **WcagResultsTable.table.criteria** - Header columna criterios
+ * **WcagResultsTable.table.versions** - Header columna versiones
+ * **WcagResultsTable.table.tool** - Header columna herramienta
+ * **WcagResultsTable.table.resultType** - Header columna tipo
+ * **WcagResultsTable.resultTypes.{type}** - Nombres de tipos de resultado
+ * **WcagResultsTable.resultDescriptions.{type}** - Descripciones de tipos
+ *
+ * @types
+ * **EnrichedAccessibilityResult** - Resultado enriquecido de análisis
+ *   - ruleId: string
+ *   - message: string
+ *   - snippet: string
+ *   - path: string
+ *   - wcagLevel?: 'A' | 'AA' | 'AAA'
+ *   - wcagCriteria?: string[]
+ *   - wcagVersions?: string[]
+ *   - tool: string
+ *   - level: 'violation' | 'potentialViolation' | 'recommendation' | 'manualCheck' | 'pass'
+ *
+ * @dependencies
+ * - @mui/material: UI components (Table, Chip, Select, Paper, etc.)
+ * - @mui/icons-material: 9 iconos (tree-shaking optimized)
+ * - react-i18next: Internacionalización
+ * - @/components/ExportButtons: Exportación de datos
+ *
+ * @styling Tokens de diseño
+ * **Stack (Filtros):**
+ * - direction: { xs: 'column', sm: 'row' }
+ * - spacing: 2 (16px entre filtros)
+ * - alignItems: center
+ * - mb: 2 (margin-bottom: 16px)
+ *
+ * **FormControl:**
+ * - size: small
+ * - minWidth: 150px
+ *
+ * **TableContainer:**
+ * - component: Paper
+ * - mt: 2 (margin-top: 16px)
+ * - elevation: default (1)
+ * - borderRadius: 4px (default)
+ *
+ * **Table:**
+ * - size: small (densidad compacta)
+ * - stickyHeader: true (header fijo al scroll)
+ * - aria-label: "WCAG results table"
+ *
+ * **TableCell:**
+ * - Typography noWrap para textos largos
+ * - Tooltips en snippet y path
+ * - Icons con fontSize: small, mr: 0.5
+ *
+ * **Chips WCAG Level:**
+ * - A: color="success" (verde)
+ * - AA: color="warning" (naranja)
+ * - AAA: color="error" (rojo)
+ * - size: small
+ *
+ * **Chips Criteria/Versions:**
+ * - variant: outlined (criteria)
+ * - size: small
+ * - mr: 0.5, mb: 0.5 (spacing múltiples chips)
+ *
+ * **Chips Result Type:**
+ * - color: según getTypeColor()
+ * - icon: según getTypeIcon()
+ * - size: small
+ * - Tooltip con descripción completa
+ *
+ * @performance
+ * - useMemo para filteredResults: Evita recálculo en cada render
+ * - useMemo para paginatedResults: Slice eficiente solo del rango visible
+ * - Tree-shaking imports: Solo importa iconos utilizados
+ * - size="small": Reduce DOM y estilos aplicados
+ * - noWrap en Typography: Evita reflow por textos largos
+ * - Key optimizado: `${r.ruleId}-${index}` para estabilidad
+ *
+ * @accessibility
+ * - aria-label="WCAG results table" en Table
+ * - Labels asociados a todos los Select (InputLabel + labelId)
+ * - Tooltips descriptivos en regla, snippet, path, tipo
+ * - Estructura semántica: TableHead/TableBody
+ * - Chips con contraste WCAG AA (success, warning, error)
+ * - Iconos con significado visual + texto (no solo iconos)
+ * - Keyboard navigation: Tab entre filtros y tabla
+ *
+ * @filtering Lógica de filtrado
+ * **Tool:** Comparación exacta con result.tool
+ * **Level:** Comparación exacta con result.wcagLevel
+ * **Criterion:** includes en result.wcagCriteria array
+ * **Operador:** AND entre todos los filtros activos
+ * **Reset:** Seleccionar "Todos" resetea el filtro específico
+ * **Criterios dinámicos:** Set de todos los criterios presentes en results
+ *
+ * @pagination
+ * - rowsPerPage: 10 (fijo, configurable en useState)
+ * - rowsPerPageOptions: [10] (solo una opción)
+ * - page: Estado local con useState(0)
+ * - handleChangePage: Actualiza página, resetea a 0 si filtros cambian
+ * - Slice: `start = page * rowsPerPage`, `end = start + rowsPerPage`
+ *
+ * @colorCoding Sistema de colores
+ * **WCAG Levels:**
+ * - A: Verde (success) - Nivel básico
+ * - AA: Naranja (warning) - Nivel recomendado
+ * - AAA: Rojo (error) - Nivel avanzado
+ *
+ * **Result Types:**
+ * - violation: Rojo (error) + ErrorIcon
+ * - potentialViolation: Naranja (warning) + WarningIcon
+ * - manualCheck: Naranja (warning) + WarningIcon
+ * - recommendation: Azul (info) + HelpIcon
+ * - pass: Verde (success) + CheckCircleIcon
+ * - default: Gris (default) + BlockIcon
+ *
+ * @notes
+ * - Componente exportado como named export (no default)
+ * - Early return si results vacío (renderiza mensaje)
+ * - Filtros se mantienen al cambiar página
+ * - Página resetea a 0 cuando filteredResults cambia (implícito por useMemo)
+ * - ExportButtons exporta solo filteredResults (no todo el dataset)
+ * - Tree-shaking comment al inicio para optimización
+ * - Icons importados uno por uno (no desde index)
+ * - Chips de criterios usan `key={c}` (criterio único)
+ * - Typography noWrap con Tooltip para textos largos
+ * - FormControl con minWidth: 150 para consistencia visual
+ *
+ * @example Integración completa con análisis
+ * ```tsx
+ * function AnalysisResultsPage({ analysisId }) {
+ *   const { t } = useTranslation();
+ *   const { data, isLoading, isError } = useAnalysis(analysisId);
+ *
+ *   if (isLoading) return <CircularProgress />;
+ *   if (isError) return <Alert severity="error">{t('analysis.error')}</Alert>;
+ *
+ *   return (
+ *     <MainLayout>
+ *       <Container maxWidth="xl" sx={{ py: 4 }}>
+ *         <Box sx={{ mb: 4 }}>
+ *           <Typography variant="h3" gutterBottom>
+ *             {t('analysis.results_title')}
+ *           </Typography>
+ *           <Typography variant="body1" color="text.secondary">
+ *             {data.results.length} {t('analysis.results_found')}
+ *           </Typography>
+ *         </Box>
+ *         <WcagResultsTable results={data.results} />
+ *       </Container>
+ *     </MainLayout>
+ *   );
+ * }
+ * ```
+ */
+
 // Tree-shaking optimized imports
 import BlockIcon from '@mui/icons-material/Block';
 import BugReportIcon from '@mui/icons-material/BugReport';
@@ -29,7 +343,6 @@ import { useTranslation } from 'react-i18next';
 
 import { ExportButtons } from '@/components/ExportButtons';
 import type { EnrichedAccessibilityResult } from '@/types/analysis.types';
-// Icon tree-shaking optimized imports
 
 interface Props {
   results: EnrichedAccessibilityResult[];
@@ -98,9 +411,34 @@ export const WcagResultsTable = ({ results }: Props) => {
 
   return (
     <Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center" mb={2}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        alignItems="center"
+        mb={3}
+        sx={{
+          p: 2,
+          backgroundColor: 'background.paper',
+          borderRadius: 2,
+          boxShadow: 1,
+        }}
+      >
         {/* Filtros */}
-        <FormControl size="small" sx={{ minWidth: 150 }}>
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 150,
+            '& .MuiOutlinedInput-root': {
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                boxShadow: 2,
+              },
+              '&.Mui-focused': {
+                boxShadow: 3,
+              },
+            },
+          }}
+        >
           <InputLabel>{t('WcagResultsTable.filters.tool')}</InputLabel>
           <Select
             value={filterTool}
@@ -114,7 +452,21 @@ export const WcagResultsTable = ({ results }: Props) => {
           </Select>
         </FormControl>
 
-        <FormControl size="small" sx={{ minWidth: 150 }}>
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 150,
+            '& .MuiOutlinedInput-root': {
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                boxShadow: 2,
+              },
+              '&.Mui-focused': {
+                boxShadow: 3,
+              },
+            },
+          }}
+        >
           <InputLabel>{t('WcagResultsTable.filters.level')}</InputLabel>
           <Select
             value={filterLevel}
@@ -128,7 +480,21 @@ export const WcagResultsTable = ({ results }: Props) => {
           </Select>
         </FormControl>
 
-        <FormControl size="small" sx={{ minWidth: 150 }}>
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 150,
+            '& .MuiOutlinedInput-root': {
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                boxShadow: 2,
+              },
+              '&.Mui-focused': {
+                boxShadow: 3,
+              },
+            },
+          }}
+        >
           <InputLabel>{t('WcagResultsTable.filters.criterion')}</InputLabel>
           <Select
             value={filterCriterion}
@@ -145,10 +511,52 @@ export const WcagResultsTable = ({ results }: Props) => {
         </FormControl>
       </Stack>
 
-      <ExportButtons data={filteredResults} />
+      <Box sx={{ mb: 2 }}>
+        <ExportButtons data={filteredResults} />
+      </Box>
 
-      <TableContainer component={Paper} sx={{ mt: 2 }}>
-        <Table size="small" stickyHeader aria-label="WCAG results table">
+      <TableContainer
+        component={Paper}
+        sx={{
+          borderRadius: 2,
+          boxShadow: 3,
+          overflow: 'hidden',
+          transition: 'box-shadow 0.3s ease',
+          '&:hover': {
+            boxShadow: 6,
+          },
+        }}
+      >
+        <Table
+          size="small"
+          stickyHeader
+          aria-label="WCAG results table"
+          sx={{
+            '& .MuiTableHead-root': {
+              '& .MuiTableCell-root': {
+                backgroundColor: 'primary.main',
+                color: 'primary.contrastText',
+                fontWeight: 700,
+                fontSize: '0.875rem',
+                letterSpacing: 0.5,
+                textTransform: 'uppercase',
+                borderBottom: 'none',
+              },
+            },
+            '& .MuiTableBody-root': {
+              '& .MuiTableRow-root': {
+                transition: 'background-color 0.2s ease',
+                '&:hover': {
+                  backgroundColor: 'action.hover',
+                  cursor: 'pointer',
+                },
+                '&:nth-of-type(odd)': {
+                  backgroundColor: 'action.selected',
+                },
+              },
+            },
+          }}
+        >
           <TableHead>
             <TableRow>
               <TableCell>{t('WcagResultsTable.table.rule')}</TableCell>
@@ -197,7 +605,18 @@ export const WcagResultsTable = ({ results }: Props) => {
                       let chipColor: 'success' | 'warning' | 'error' = 'error';
                       if (r.wcagLevel === 'A') chipColor = 'success';
                       else if (r.wcagLevel === 'AA') chipColor = 'warning';
-                      return <Chip label={r.wcagLevel} size="small" color={chipColor} />;
+                      return (
+                        <Chip
+                          label={r.wcagLevel}
+                          size="small"
+                          color={chipColor}
+                          sx={{
+                            fontWeight: 700,
+                            letterSpacing: 0.5,
+                            boxShadow: 1,
+                          }}
+                        />
+                      );
                     })()}
                 </TableCell>
                 <TableCell>
@@ -207,13 +626,37 @@ export const WcagResultsTable = ({ results }: Props) => {
                       label={c}
                       size="small"
                       variant="outlined"
-                      sx={{ mr: 0.5, mb: 0.5 }}
+                      sx={{
+                        mr: 0.5,
+                        mb: 0.5,
+                        fontWeight: 600,
+                        borderWidth: 1.5,
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          backgroundColor: 'primary.main',
+                          color: 'primary.contrastText',
+                          borderColor: 'primary.main',
+                          transform: 'scale(1.05)',
+                        },
+                      }}
                     />
                   ))}
                 </TableCell>
                 <TableCell>
                   {r.wcagVersions?.map(v => (
-                    <Chip key={v} label={v} size="small" sx={{ mr: 0.5, mb: 0.5 }} />
+                    <Chip
+                      key={v}
+                      label={v}
+                      size="small"
+                      sx={{
+                        mr: 0.5,
+                        mb: 0.5,
+                        fontWeight: 600,
+                        backgroundColor: 'secondary.main',
+                        color: 'secondary.contrastText',
+                        boxShadow: 1,
+                      }}
+                    />
                   ))}
                 </TableCell>
                 <TableCell>
@@ -221,6 +664,10 @@ export const WcagResultsTable = ({ results }: Props) => {
                     label={t(`WcagResultsTable.tools.${r.tool}`)}
                     size="small"
                     icon={<RuleFolderIcon fontSize="small" />}
+                    sx={{
+                      fontWeight: 600,
+                      boxShadow: 1,
+                    }}
                   />
                 </TableCell>
                 <TableCell>
@@ -230,6 +677,15 @@ export const WcagResultsTable = ({ results }: Props) => {
                       label={t(`WcagResultsTable.resultTypes.${r.level}`)}
                       size="small"
                       color={getTypeColor(r.level)}
+                      sx={{
+                        fontWeight: 700,
+                        boxShadow: 2,
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          boxShadow: 4,
+                          transform: 'scale(1.05)',
+                        },
+                      }}
                     />
                   </Tooltip>
                 </TableCell>
