@@ -754,6 +754,16 @@
     "wcagGuide": "WCAG Guide",
     "exportOptions": "Export Options"
   },
+  "api": {
+    "errors": {
+      "rateLimit": "Too many requests - Please try again later",
+      "serverError": "Internal server error",
+      "serviceUnavailable": "Service temporarily unavailable",
+      "httpError": "HTTP Error {{status}}",
+      "noResponse": "No response from server - Check your connection",
+      "requestConfig": "Error in request configuration"
+    }
+  },
   "pages": {
     "notFound": {
       "errorCode": "404",

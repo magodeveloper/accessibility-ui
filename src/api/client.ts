@@ -1,6 +1,67 @@
+/**
+ * @fileoverview Cliente Axios Principal para Comunicación con Backend
+ * @module api/client
+ * @version 1.0
+ * @author Equipo AccessibilityApp
+ * @description
+ * Cliente HTTP centralizado basado en Axios para toda la comunicación con el backend.
+ * Proporciona interceptores para autenticación, manejo de errores, retry automático,
+ * rate limiting, y métricas de performance.
+ *
+ * @features
+ * - ✅ Configuración centralizada de Axios con timeout y headers
+ * - ✅ Interceptores de request: JWT automático, rate limiting, correlation ID
+ * - ✅ Interceptores de response: Retry automático, manejo de errores HTTP
+ * - ✅ Gestión automática de tokens JWT desde SecureStorage
+ * - ✅ Rate limiting por endpoint (20 req/min)
+ * - ✅ Retry automático para errores de red y 5xx (máx 3 intentos)
+ * - ✅ Manejo centralizado de errores 401 (sesión expirada)
+ * - ✅ Métricas de performance (tiempo de respuesta)
+ * - ✅ Headers de seguridad (X-Requested-With, X-Client-Type)
+ * - ✅ Correlation ID para tracking de requests
+ * - ✅ Internacionalización de mensajes de error
+ * - ✅ Logging condicional (solo en desarrollo)
+ *
+ * @authentication
+ * El cliente obtiene automáticamente el token JWT de SecureStorage y lo incluye
+ * en el header Authorization de todas las peticiones. Si el token expira (401),
+ * limpia la sesión y dispara el evento 'auth_expired' para redirigir al login.
+ *
+ * @errorHandling
+ * - 401: Limpia sesión y dispara evento (sin notificación, manejado por SessionLogic)
+ * - 4xx: No notifica, los componentes manejan sus propios errores
+ * - 500+: Notifica errores críticos del servidor
+ * - Red: Retry automático hasta 3 intentos con backoff exponencial
+ *
+ * @exports
+ * - apiClient: Instancia principal de Axios configurada
+ * - setAuthToken: Configura token de autenticación
+ * - clearAuth: Limpia autenticación y dispara evento
+ * - hasValidToken: Verifica si hay token válido
+ *
+ * @dependencies
+ * - axios: Cliente HTTP
+ * - sonner: Sistema de notificaciones toast
+ * - SecureStorage: Almacenamiento seguro de tokens
+ * - SecurityValidators: Validación de rate limiting
+ * - i18next: Internacionalización
+ *
+ * @security
+ * - Rate limiting: 20 requests por minuto por endpoint
+ * - Headers de seguridad: X-Requested-With, X-Client-Type
+ * - Token JWT en SecureStorage (localStorage encriptado)
+ * - Validación automática de expiración de token
+ * - Correlation ID para tracking de requests
+ *
+ * @see {@link @/api/config} - Configuración del cliente
+ * @see {@link @/utils/secureStorage} - Almacenamiento seguro
+ * @see {@link @/utils/security} - Validadores de seguridad
+ */
+
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 
+import i18n from '@/i18n/config';
 import type { ApiError, ApiResponse } from '@/types/common.types';
 import { SecureStorage } from '@/utils/secureStorage';
 import { SecurityValidators } from '@/utils/security';
@@ -36,7 +97,7 @@ apiClient.interceptors.request.use(
     // Rate limiting por endpoint
     const endpoint = `${config.method}-${config.url}`;
     if (!SecurityValidators.checkRateLimit(endpoint, 20, 60000)) {
-      toast.error('Demasiadas peticiones - Intenta más tarde');
+      toast.error(i18n.t('api.errors.rateLimit'));
       return Promise.reject(new Error('Rate limit exceeded'));
     }
 
@@ -85,7 +146,9 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error: AxiosError) => {
-    console.error('❌ Request interceptor error:', error);
+    if (import.meta.env.DEV) {
+      console.error('❌ Request interceptor error:', error);
+    }
     return Promise.reject(error);
   },
 );
@@ -121,7 +184,10 @@ apiClient.interceptors.response.use(
       // Si es una ApiResponse estándar, verificar success
       if ('success' in response.data && !response.data.success) {
         const apiError = response.data;
-        console.warn('⚠️ API returned success: false', apiError);
+
+        if (import.meta.env.DEV) {
+          console.warn('⚠️ API returned success: false', apiError);
+        }
 
         // Mostrar mensaje de error específico
         if (apiError.message) {
@@ -174,9 +240,11 @@ apiClient.interceptors.response.use(
         // Solo limpiar token y disparar evento si NO es la ruta de login Y había un token
         const hadToken = SecureStorage.getToken() !== null;
         if (!isLoginRequest(url) && hadToken) {
-          console.warn('⚠️ 401 Unauthorized - Limpiando sesión');
+          if (import.meta.env.DEV) {
+            console.warn('⚠️ 401 Unauthorized - Limpiando sesión');
+          }
           SecureStorage.clearToken();
-          window.dispatchEvent(new CustomEvent('auth_expired'));
+          globalThis.dispatchEvent(new CustomEvent('auth_expired'));
           // NO mostrar toast aquí - el componente SessionLogic lo maneja
         }
         // Si es login request o no había token, no hacer nada
@@ -186,15 +254,15 @@ apiClient.interceptors.response.use(
       if (status >= 500) {
         switch (status) {
           case 500:
-            toast.error('Error interno del servidor');
+            toast.error(i18n.t('api.errors.serverError'));
             break;
           case 502:
           case 503:
           case 504:
-            toast.error('Servicio temporalmente no disponible');
+            toast.error(i18n.t('api.errors.serviceUnavailable'));
             break;
           default:
-            toast.error(data?.message || `Error HTTP ${status}`);
+            toast.error(data?.message || i18n.t('api.errors.httpError', { status }));
         }
       }
     } else if (error.request) {
@@ -203,10 +271,10 @@ apiClient.interceptors.response.use(
       if (shouldRetry(error)) {
         return retryRequest(error);
       }
-      toast.error('No hay respuesta del servidor - Verifica tu conexión');
+      toast.error(i18n.t('api.errors.noResponse'));
     } else {
       // Error en la configuración de la petición
-      toast.error('Error en la configuración de la petición');
+      toast.error(i18n.t('api.errors.requestConfig'));
     }
 
     return Promise.reject(error);
@@ -267,7 +335,7 @@ export const setAuthToken = (token: string | null, expiresAt?: string) => {
 export const clearAuth = () => {
   setAuthToken(null);
   // Disparar evento de logout
-  window.dispatchEvent(new CustomEvent('auth_cleared'));
+  globalThis.dispatchEvent(new CustomEvent('auth_cleared'));
 };
 
 // Función para verificar si hay un token válido

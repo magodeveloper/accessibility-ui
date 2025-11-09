@@ -758,6 +758,16 @@
     "wcagGuide": "Guía WCAG",
     "exportOptions": "Opciones de Exportación"
   },
+  "api": {
+    "errors": {
+      "rateLimit": "Demasiadas peticiones - Intenta más tarde",
+      "serverError": "Error interno del servidor",
+      "serviceUnavailable": "Servicio temporalmente no disponible",
+      "httpError": "Error HTTP {{status}}",
+      "noResponse": "No hay respuesta del servidor - Verifica tu conexión",
+      "requestConfig": "Error en la configuración de la petición"
+    }
+  },
   "pages": {
     "notFound": {
       "errorCode": "404",
