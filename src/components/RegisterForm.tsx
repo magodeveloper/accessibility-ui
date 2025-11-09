@@ -27,6 +27,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import Link from '@mui/material/Link';
+import { alpha, useTheme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -75,6 +76,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export const RegisterForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const theme = useTheme();
   const { showSuccess, showError } = useNotify();
   const { register: registerUser, isRegisterLoading } = useUsers();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -267,8 +269,32 @@ export const RegisterForm = () => {
         fullWidth
         disabled={isLoading}
         variant="contained"
-        sx={{ mt: 2, mb: 0 }}
+        size="large"
         startIcon={<PersonAdd />}
+        sx={{
+          mt: 2,
+          mb: 0,
+          py: 1.5,
+          borderRadius: 2,
+          textTransform: 'none',
+          fontSize: '1rem',
+          fontWeight: 600,
+          background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+          boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.5)}`,
+            background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
+          },
+          '&:active': {
+            transform: 'translateY(0)',
+          },
+          '&:disabled': {
+            background: theme.palette.action.disabledBackground,
+            boxShadow: 'none',
+          },
+        }}
       >
         {isLoading ? t('common.loading') : t('register.submit')}
       </Button>

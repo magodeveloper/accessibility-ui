@@ -802,5 +802,55 @@
     "description": "El estado y propiedades de los controles son comunicados a AT",
     "level": "AA",
     "version": "2.2"
+  },
+  {
+    "code": "2.5.7",
+    "principle": "Operable",
+    "guideline": "Movimientos de arrastre",
+    "description": "Las funciones de arrastre tienen alternativas de un solo puntero",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "2.5.8",
+    "principle": "Operable",
+    "guideline": "Tamaño del objetivo (mínimo)",
+    "description": "Los objetivos táctiles tienen un tamaño mínimo de 24×24 píxeles CSS",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.2.6",
+    "principle": "Comprensible",
+    "guideline": "Ayuda consistente",
+    "description": "Los mecanismos de ayuda están en la misma ubicación en todas las páginas",
+    "level": "A",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.3.8",
+    "principle": "Comprensible",
+    "guideline": "Autenticación accesible (mínimo)",
+    "description": "Se proporciona autenticación sin prueba cognitiva o reconocimiento de objetos",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.3.9",
+    "principle": "Comprensible",
+    "guideline": "Autenticación accesible (mejorado)",
+    "description": "Autenticación sin prueba cognitiva sin excepciones",
+    "level": "AAA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
   }
 ]

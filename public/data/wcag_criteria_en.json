@@ -501,7 +501,7 @@
   },
   {
     "code": "1.1.1",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text alternatives",
     "description": "All non-text content has a text alternative",
     "level": "A",
@@ -511,7 +511,7 @@
   },
   {
     "code": "1.2.1",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Time-based multimedia",
     "description": "Only audio and video should have text alternatives",
     "level": "A",
@@ -521,7 +521,7 @@
   },
   {
     "code": "1.2.2",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Closed Captions (Recorded)",
     "description": "Closed captions for pre-recorded audio content",
     "level": "A",
@@ -531,7 +531,7 @@
   },
   {
     "code": "1.2.3",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Audio description (recorded)",
     "description": "Audio description for pre-recorded video",
     "level": "A",
@@ -541,7 +541,7 @@
   },
   {
     "code": "1.2.4",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Closed Captions (Live)",
     "description": "Closed captions for live audio content",
     "level": "AA",
@@ -551,7 +551,7 @@
   },
   {
     "code": "1.2.5",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Audio description (recorded)",
     "description": "Audio description as a synchronized alternative",
     "level": "AA",
@@ -561,7 +561,7 @@
   },
   {
     "code": "1.2.6",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Sign Language (Recorded)",
     "description": "Sign language video for pre-recorded audio",
     "level": "AAA",
@@ -571,7 +571,7 @@
   },
   {
     "code": "1.2.7",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Extended Description (Recorded)",
     "description": "Optional extended description",
     "level": "AAA",
@@ -581,7 +581,7 @@
   },
   {
     "code": "1.2.8",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text alternatives for multimedia",
     "description": "Text alternative for all synchronized multimedia",
     "level": "AAA",
@@ -591,7 +591,7 @@
   },
   {
     "code": "1.2.9",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Audio only (live)",
     "description": "Textual alternative for live audio only",
     "level": "AAA",
@@ -601,7 +601,7 @@
   },
   {
     "code": "1.3.1",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Information and Relationships",
     "description": "Structure is expressed semantically or through text",
     "level": "A",
@@ -611,7 +611,7 @@
   },
   {
     "code": "1.3.2",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Meaningful Sequence",
     "description": "The order of content is meaningful",
     "level": "A",
@@ -621,7 +621,7 @@
   },
   {
     "code": "1.3.3",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Sensory Characteristics",
     "description": "It is not only about shape, color, sound, etc.",
     "level": "A",
@@ -631,7 +631,7 @@
   },
   {
     "code": "1.3.4",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Orientation",
     "description": "Content does not restrict device orientation",
     "level": "AA",
@@ -641,7 +641,7 @@
   },
   {
     "code": "1.3.5",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Input Purpose Identification",
     "description": "The purpose can be programmatically determined",
     "level": "AA",
@@ -651,7 +651,7 @@
   },
   {
     "code": "1.4.1",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Use of Color",
     "description": "Color is not used as the only means of conveying information.",
     "level": "A",
@@ -661,7 +661,7 @@
   },
   {
     "code": "1.4.2",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Audio Control",
     "description": "Stop/pause automatically playing audio",
     "level": "A",
@@ -671,7 +671,7 @@
   },
   {
     "code": "1.4.3",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Minimum Contrast",
     "description": "Minimum contrast of 4.5:1 between text and background",
     "level": "AA",
@@ -681,7 +681,7 @@
   },
   {
     "code": "1.4.4",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text Resize",
     "description": "Text can be resized without loss of content",
     "level": "AA",
@@ -691,7 +691,7 @@
   },
   {
     "code": "1.4.5",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text Images",
     "description": "Avoid text images where possible",
     "level": "AA",
@@ -701,7 +701,7 @@
   },
   {
     "code": "1.4.6",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Enhanced Contrast",
     "description": "Minimum contrast of 7:1",
     "level": "AAA",
@@ -711,7 +711,7 @@
   },
   {
     "code": "1.4.7",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "No Background Images",
     "description": "Avoid background images in text",
     "level": "AAA",
@@ -721,7 +721,7 @@
   },
   {
     "code": "1.4.8",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Visual Presentation",
     "description": "Requirements for text spacing",
     "level": "AAA",
@@ -731,7 +731,7 @@
   },
   {
     "code": "1.4.9",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text Images (Only)",
     "description": "Text images are only allowed for specific purposes",
     "level": "AAA",
@@ -741,7 +741,7 @@
   },
   {
     "code": "1.4.10",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Reflow",
     "description": "Content reflows without horizontal scrolling",
     "level": "AA",
@@ -751,7 +751,7 @@
   },
   {
     "code": "1.4.11",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Non-Text Contrast",
     "description": "Contrast for icons, borders, controls",
     "level": "AA",
@@ -761,7 +761,7 @@
   },
   {
     "code": "1.4.12",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Text Spacing",
     "description": "User can adjust spacing without loss of content",
     "level": "AA",
@@ -771,7 +771,7 @@
   },
   {
     "code": "1.4.13",
-    "principle": "Perceptible",
+    "principle": "Perceivable",
     "guideline": "Content on Focus",
     "description": "On focus, content does not disappear automatically",
     "level": "AA",
@@ -781,7 +781,7 @@
   },
   {
     "code": "4.1.1",
-    "principle": "Robusto",
+    "principle": "Robust",
     "guideline": "Syntactic analysis",
     "description": "The content is correctly structured (no markup errors)",
     "level": "A",
@@ -789,7 +789,7 @@
   },
   {
     "code": "4.1.2",
-    "principle": "Robusto",
+    "principle": "Robust",
     "guideline": "Name, Role, Value",
     "description": "Interface components have defined name, role, and value",
     "level": "A",
@@ -797,10 +797,60 @@
   },
   {
     "code": "4.1.3",
-    "principle": "Robusto",
+    "principle": "Robust",
     "guideline": "Control State",
     "description": "The state and properties of controls are communicated to assistive technologies",
     "level": "AA",
     "version": "2.2"
+  },
+  {
+    "code": "2.5.7",
+    "principle": "Operable",
+    "guideline": "Dragging Movements",
+    "description": "Dragging functions have single pointer alternatives",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "2.5.8",
+    "principle": "Operable",
+    "guideline": "Target Size (Minimum)",
+    "description": "Touch targets have a minimum size of 24×24 CSS pixels",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.2.6",
+    "principle": "Understandable",
+    "guideline": "Consistent Help",
+    "description": "Help mechanisms are in the same location across multiple pages",
+    "level": "A",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.3.8",
+    "principle": "Understandable",
+    "guideline": "Accessible Authentication (Minimum)",
+    "description": "Authentication provided without cognitive function test or object recognition",
+    "level": "AA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
+  },
+  {
+    "code": "3.3.9",
+    "principle": "Understandable",
+    "guideline": "Accessible Authentication (Enhanced)",
+    "description": "Authentication without cognitive function test with no exceptions",
+    "level": "AAA",
+    "version": "2.2",
+    "created_at": "2025-11-09 12:00:00",
+    "updated_at": "2025-11-09 12:00:00"
   }
 ]

@@ -251,19 +251,18 @@ import Paper from '@mui/material/Paper';
 import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useWcagCriteria } from '@/hooks/useWcagCriteria';
 import type { WCAGLevel, WCAGVersion } from '@/types/common.types';
-import type { WCAGPrinciple } from '@/types/wcagCriteria.types';
 
 export const WcagCriteriaForm = () => {
-  const { t } = useTranslation();
-  const { criteria, isLoading, isError } = useWcagCriteria();
+  const { t, i18n } = useTranslation();
+  const { criteria, isLoading, isError, refreshCriteria } = useWcagCriteria();
 
   const [filters, setFilters] = useState<{
-    principle: WCAGPrinciple | '';
+    principle: string;
     version: WCAGVersion | '';
     level: WCAGLevel | '';
     search: string;
@@ -274,20 +273,36 @@ export const WcagCriteriaForm = () => {
     search: '',
   });
 
+  // Refrescar criterios cuando cambia el idioma
+  useEffect(() => {
+    refreshCriteria();
+  }, [i18n.language, refreshCriteria]);
+
+  // Obtener valores únicos de los criterios cargados
+  const uniqueValues = useMemo(() => {
+    const principles = [...new Set(criteria.map(c => c.principle))].sort();
+    const versions = [...new Set(criteria.map(c => c.version))].sort();
+    const levels = [...new Set(criteria.map(c => c.level))].sort();
+
+    return { principles, versions, levels };
+  }, [criteria]);
+
   const handleFilterChange = (field: string, value: string) => {
     setFilters(prev => ({ ...prev, [field]: value }));
   };
 
-  const filteredCriteria = criteria.filter(c => {
-    const matchesPrinciple = filters.principle ? c.principle === filters.principle : true;
-    const matchesVersion = filters.version ? c.version === filters.version : true;
-    const matchesLevel = filters.level ? c.level === filters.level : true;
-    const matchesSearch = filters.search
-      ? c.guideline.toLowerCase().includes(filters.search.toLowerCase()) ||
-        c.description.toLowerCase().includes(filters.search.toLowerCase())
-      : true;
-    return matchesPrinciple && matchesVersion && matchesLevel && matchesSearch;
-  });
+  const filteredCriteria = useMemo(() => {
+    return criteria.filter(c => {
+      const matchesPrinciple = filters.principle ? c.principle === filters.principle : true;
+      const matchesVersion = filters.version ? c.version === filters.version : true;
+      const matchesLevel = filters.level ? c.level === filters.level : true;
+      const matchesSearch = filters.search
+        ? c.guideline.toLowerCase().includes(filters.search.toLowerCase()) ||
+          c.description.toLowerCase().includes(filters.search.toLowerCase())
+        : true;
+      return matchesPrinciple && matchesVersion && matchesLevel && matchesSearch;
+    });
+  }, [criteria, filters]);
 
   if (isLoading) return <Typography>{t('wcag.loading')}</Typography>;
   if (isError) return <Typography color="error">{t('wcag.error')}</Typography>;
@@ -307,18 +322,11 @@ export const WcagCriteriaForm = () => {
             startAdornment={<FilterAlt />}
           >
             <MenuItem value="">{t('wcag.filters.all')}</MenuItem>
-            <MenuItem value={t('wcag.principles.perceivable').toLowerCase()}>
-              {t('wcag.principles.perceivable')}
-            </MenuItem>
-            <MenuItem value={t('wcag.principles.operable').toLowerCase()}>
-              {t('wcag.principles.operable')}
-            </MenuItem>
-            <MenuItem value={t('wcag.principles.understandable').toLowerCase()}>
-              {t('wcag.principles.understandable')}
-            </MenuItem>
-            <MenuItem value={t('wcag.principles.robust').toLowerCase()}>
-              {t('wcag.principles.robust')}
-            </MenuItem>
+            {uniqueValues.principles.map(principle => (
+              <MenuItem key={principle} value={principle}>
+                {principle}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
@@ -334,9 +342,11 @@ export const WcagCriteriaForm = () => {
             startAdornment={<FilterAlt />}
           >
             <MenuItem value="">{t('wcag.filters.all')}</MenuItem>
-            <MenuItem value="2.0">2.0</MenuItem>
-            <MenuItem value="2.1">2.1</MenuItem>
-            <MenuItem value="2.2">2.2</MenuItem>
+            {uniqueValues.versions.map(version => (
+              <MenuItem key={version} value={version}>
+                {version}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
@@ -352,9 +362,11 @@ export const WcagCriteriaForm = () => {
             startAdornment={<FilterAlt />}
           >
             <MenuItem value="">{t('wcag.filters.all')}</MenuItem>
-            <MenuItem value="A">A</MenuItem>
-            <MenuItem value="AA">AA</MenuItem>
-            <MenuItem value="AAA">AAA</MenuItem>
+            {uniqueValues.levels.map(level => (
+              <MenuItem key={level} value={level}>
+                {level}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
@@ -399,8 +411,7 @@ export const WcagCriteriaForm = () => {
                   <strong>{t('wcag.labels.level')}:</strong> {item.level}
                 </Typography>
                 <Typography variant="caption">
-                  <strong>{t('wcag.labels.principle')}:</strong>{' '}
-                  {t(`wcag.principles.${item.principle}`)}
+                  <strong>{t('wcag.labels.principle')}:</strong> {item.principle}
                 </Typography>
               </Box>
             </Paper>

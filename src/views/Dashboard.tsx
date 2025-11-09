@@ -263,7 +263,7 @@ export const Dashboard = () => {
                 {t('dashboard.landing.cta.advancedAnalysis')}
               </Button>
               <Button
-                variant="outlined"
+                variant="contained"
                 size="large"
                 endIcon={<InsightsIcon />}
                 onClick={() => navigate('/wcag')}
@@ -274,14 +274,13 @@ export const Dashboard = () => {
                   fontWeight: 600,
                   borderRadius: 3,
                   textTransform: 'none',
-                  borderWidth: 2,
-                  borderColor: theme.palette.primary.main,
-                  color: theme.palette.primary.main,
+                  background: `linear-gradient(135deg, #667eea 0%, #764ba2 100%)`,
+                  boxShadow: `0 8px 32px ${alpha('#667eea', 0.4)}`,
                   transition: 'all 0.3s ease',
                   '&:hover': {
-                    borderWidth: 2,
                     transform: 'translateY(-2px)',
-                    bgcolor: alpha(theme.palette.primary.main, 0.05),
+                    boxShadow: `0 12px 40px ${alpha('#667eea', 0.5)}`,
+                    background: `linear-gradient(135deg, #764ba2 0%, #667eea 100%)`,
                   },
                 }}
               >
