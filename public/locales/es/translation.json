@@ -572,6 +572,7 @@
     },
     "errors": {
       "required_url": "Debe ingresar una URL válida.",
+      "invalid_url": "La URL ingresada no es válida. Debe comenzar con http:// o https://",
       "invalid_html": "Debe ingresar contenido HTML válido con etiquetas < >.",
       "unexpected": "Ocurrió un error inesperado al procesar el análisis."
     },
