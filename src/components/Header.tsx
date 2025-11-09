@@ -161,12 +161,6 @@ const Header = memo<HeaderProps>(
         },
         { key: 'info', path: '/info', requiresAuth: false, icon: InfoIcon },
         { key: 'help', path: '/help', requiresAuth: false, icon: HelpIcon },
-        {
-          key: 'preferences',
-          path: '/preferences',
-          requiresAuth: true,
-          icon: PersonIcon,
-        },
       ];
 
       return defaultItems.filter(item => !item.requiresAuth || isAuthenticated);

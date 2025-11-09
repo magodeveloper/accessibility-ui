@@ -23,22 +23,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import type { RegisterRequest, RegisterResponse } from '@/api/services/authService';
+import type {
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  RegisterResponse,
+  ResetPasswordRequest,
+} from '@/api/services/authService';
 import { authService } from '@/api/services/authService';
 
-import { usersService } from '../api/usersService';
+import { usersService } from '../api/services/usersService';
 import { useUsersStore } from '../store/usersStore';
 import type { UserRole, UserStatus } from '../types/common.types';
 import type {
   User,
   AuthenticatedUser,
   CreateUserDTO,
-  CreateUserWithPreferencesDTO,
   UpdateUserWithPreferencesDTO,
-  LoginRequest,
-  LoginResponse,
-  LogoutResponse,
-  ResetPasswordRequest,
 } from '../types/user.types';
 
 /**
@@ -117,21 +118,6 @@ export const useUsers = (options: UserHookOptions = {}) => {
   });
 
   /**
-   * Mutation para crear usuario con preferencias
-   */
-  const createUserWithPreferencesMutation = useMutation({
-    mutationFn: (data: CreateUserWithPreferencesDTO) => usersService.createWithPreferences(data),
-    onSuccess: response => {
-      if (response) {
-        queryClient.invalidateQueries({ queryKey: ['users'] });
-      }
-    },
-    onError: () => {
-      // Error manejado por React Query
-    },
-  });
-
-  /**
    * Mutation para actualizar usuario con preferencias
    */
   const updateUserWithPreferencesMutation = useMutation({
@@ -149,7 +135,7 @@ export const useUsers = (options: UserHookOptions = {}) => {
 
   // Mutation para login
   const loginMutation = useMutation({
-    mutationFn: (data: LoginRequest) => usersService.login(data),
+    mutationFn: (data: LoginRequest) => authService.login(data),
     onSuccess: (response: LoginResponse) => {
       if (response?.user) {
         const authenticatedUser: AuthenticatedUser = {
@@ -161,27 +147,31 @@ export const useUsers = (options: UserHookOptions = {}) => {
           role: response.user.role as UserRole,
           status: response.user.status as UserStatus,
           emailConfirmed: response.user.emailConfirmed,
-          lastLogin: response.user.lastLogin,
+          lastLogin: response.user.lastLogin ?? '',
           registrationDate: response.user.registrationDate,
           createdAt: response.user.createdAt,
           updatedAt: response.user.updatedAt,
-          preference: response.user.preference || {
-            id: 0,
-            theme: 'light',
-            language: 'en',
-            wcagVersion: '2.1',
-            contrastLevel: 'AA',
-            fontSize: 'medium',
-            keyboardNavigation: true,
-            screenReaderSupport: false,
-            colorBlindSupport: false,
-            animationReduction: false,
-            dataRetention: true,
-            emailNotifications: true,
-            userId: response.user.id,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
+          preference: response.user.preference
+            ? {
+                wcagVersion: response.user.preference.wcagVersion,
+                wcagLevel: response.user.preference.wcagLevel,
+                language: response.user.preference.language,
+                visualTheme: response.user.preference.visualTheme,
+                reportFormat: response.user.preference.reportFormat,
+                notificationsEnabled: response.user.preference.notificationsEnabled,
+                aiResponseLevel: response.user.preference.aiResponseLevel ?? 'medium',
+                fontSize: response.user.preference.fontSize,
+              }
+            : {
+                wcagVersion: '2.2',
+                wcagLevel: 'AA',
+                language: 'es',
+                visualTheme: 'light',
+                reportFormat: 'pdf',
+                notificationsEnabled: true,
+                aiResponseLevel: 'medium',
+                fontSize: 16,
+              },
         };
         setCurrentUser(authenticatedUser);
         queryClient.invalidateQueries({ queryKey: ['user', 'current'] });
@@ -196,12 +186,10 @@ export const useUsers = (options: UserHookOptions = {}) => {
    * Mutation para logout
    */
   const logoutMutation = useMutation({
-    mutationFn: (email: string) => usersService.logout(email),
-    onSuccess: (response: LogoutResponse) => {
-      if (response) {
-        logout();
-        queryClient.clear();
-      }
+    mutationFn: (email: string) => authService.logout(email),
+    onSuccess: () => {
+      logout();
+      queryClient.clear();
     },
     onError: () => {
       // Error manejado por React Query
@@ -212,7 +200,7 @@ export const useUsers = (options: UserHookOptions = {}) => {
    * Mutation para resetear contraseña
    */
   const resetPasswordMutation = useMutation({
-    mutationFn: (data: ResetPasswordRequest) => usersService.resetPassword(data),
+    mutationFn: (data: ResetPasswordRequest) => authService.resetPassword(data),
     onSuccess: () => {
       // Reset exitoso
     },
@@ -289,7 +277,6 @@ export const useUsers = (options: UserHookOptions = {}) => {
 
     // Acciones de mutation
     createUser: createUserMutation.mutate,
-    createUserWithPreferences: createUserWithPreferencesMutation.mutate,
     updateUserWithPreferences: updateUserWithPreferencesMutation.mutate,
     login: loginMutation.mutate,
     logout: logoutMutation.mutate,
@@ -298,7 +285,6 @@ export const useUsers = (options: UserHookOptions = {}) => {
 
     // Estados de mutations
     isCreateLoading: createUserMutation.isPending,
-    isCreateWithPreferencesLoading: createUserWithPreferencesMutation.isPending,
     isUpdateWithPreferencesLoading: updateUserWithPreferencesMutation.isPending,
     isLoginLoading: loginMutation.isPending,
     isLogoutLoading: logoutMutation.isPending,
@@ -307,7 +293,6 @@ export const useUsers = (options: UserHookOptions = {}) => {
 
     // Errores de mutations
     createError: createUserMutation.error,
-    createWithPreferencesError: createUserWithPreferencesMutation.error,
     updateWithPreferencesError: updateUserWithPreferencesMutation.error,
     loginError: loginMutation.error,
     logoutError: logoutMutation.error,

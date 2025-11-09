@@ -1,13 +1,69 @@
 /**
- * @fileoverview Authentication Service - Servicio de autenticación
- * @description Maneja login, logout, registro y gestión de sesiones
- * Conectado al microservicio ms-users vía gateway
+ * @fileoverview Servicio de autenticación centralizado con integración al API Gateway
+ * @author AccessibilityApp Team
+ * @version 1.0.0
+ * @description
+ * Servicio especializado para operaciones de autenticación y gestión de sesiones.
+ * Se comunica con el API Gateway que redirige al microservicio ms-auth.
+ * Utiliza el gateway client para comunicación con endpoints de autenticación.
+ *
+ * @important
+ * Para gestión de usuarios (CRUD, preferencias) usar usersService.ts
+ *
+ * @features
+ * - Autenticación de usuarios (login/logout)
+ * - Registro de nuevos usuarios
+ * - Recuperación y cambio de contraseña
+ * - Gestión de tokens JWT
+ * - Validación de tokens
+ * - Confirmación de email
+ * - Refresh de tokens
+ * - Manejo de errores centralizado
+ * - Tipado completo con TypeScript
+ * - Integración con Gateway Client
+ *
+ * @endpoints
+ * Authentication:
+ * - POST /api/auth/login - Iniciar sesión
+ * - POST /api/auth/logout - Cerrar sesión
+ * - POST /api/auth/register - Registrar nuevo usuario
+ * - POST /api/auth/reset-password - Resetear contraseña
+ * - POST /api/auth/change-password - Cambiar contraseña
+ * - POST /api/auth/refresh-token - Refrescar token JWT
+ * - POST /api/auth/validate-token - Validar token JWT
+ * - GET /api/auth/confirm-email - Confirmar email
+ *
+ * @security
+ * - Tokens JWT con expiración configurable
+ * - Almacenamiento seguro en SecureStorage
+ * - Headers Authorization automáticos
+ * - Validación de tokens antes de operaciones críticas
+ *
+ * @architecture
+ * - Cliente: Gateway Client (no apiClient)
+ * - Backend: ms-auth via API Gateway
+ * - Store: authStore.ts (Zustand)
+ * - Types: auth.types.ts, user.types.ts`
+ *
+ * @note
+ * - Este servicio NO maneja CRUD de usuarios (usar usersService.ts)
+ * - El registro (POST /api/auth/register) NO devuelve token JWT
+ * - Solo el login (POST /api/auth/login) devuelve token JWT
+ * - Todos los métodos lanzan errores que deben ser capturados
+ * - Los tokens se gestionan automáticamente por el gateway client
+ *
+ * @see {@link usersService} Para gestión de usuarios
+ * @see {@link gatewayClient} Para configuración del cliente
+ * @see {@link authStore} Para estado de autenticación
  */
 
-import type { LoginResponse } from '@/types/auth.types';
+import type { LoginResponse as AuthLoginResponse } from '@/types/auth.types';
 import type { User } from '@/types/user.types';
 
 import { gateway } from '../gateway/gatewayClient';
+
+// Re-exportar tipo para uso externo
+export type LoginResponse = AuthLoginResponse;
 
 /**
  * Request de login
@@ -30,11 +86,36 @@ export interface RegisterRequest {
 
 /**
  * Response de registro exitoso
+ * @note El backend NO devuelve token JWT en el registro, solo los datos del usuario.
+ * El usuario debe hacer login después del registro para obtener el token.
  */
 export interface RegisterResponse {
-  user: User;
-  token: string;
-  expiresAt: string;
+  id: number;
+  nickname: string;
+  name: string;
+  lastname: string;
+  email: string;
+  role: string;
+  status: string;
+  emailConfirmed: boolean;
+  lastLogin: string | null;
+  registrationDate: string;
+  createdAt: string;
+  updatedAt: string;
+  preference: {
+    id: number;
+    userId: number;
+    wcagVersion: string;
+    wcagLevel: string;
+    language: string;
+    visualTheme: string;
+    reportFormat: string;
+    notificationsEnabled: boolean;
+    aiResponseLevel: string;
+    fontSize: number;
+    createdAt: string;
+    updatedAt: string;
+  };
 }
 
 /**
@@ -114,7 +195,8 @@ export const authService = {
    * POST /api/Auth/register
    *
    * @param userData - Datos del nuevo usuario
-   * @returns Datos del usuario creado, token JWT y fecha de expiración
+   * @returns Datos del usuario creado con preferencias por defecto
+   * @note NO devuelve token JWT. El usuario debe hacer login después del registro.
    */
   async register(userData: RegisterRequest): Promise<RegisterResponse> {
     return gateway.post<RegisterResponse>('users', '/api/Auth/register', userData);
