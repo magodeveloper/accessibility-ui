@@ -224,7 +224,8 @@
     "login": "Iniciar sesión",
     "language": "Idioma",
     "languageSelector": "Selector de idioma",
-    "drawerMenu": "Menú lateral de navegación"
+    "drawerMenu": "Menú lateral de navegación",
+    "goToPreferences": "Ir a preferencias de usuario"
   },
   "languages": {
     "es": "Español",
@@ -236,7 +237,7 @@
   },
   "menu": {
     "home": "Inicio",
-    "analytics": "Análisis",
+    "analysis": "Análisis",
     "wcag": "Criterios WCAG",
     "preferences": "Preferencias",
     "settings": "Configuración",
@@ -751,6 +752,7 @@
   },
   "pages": {
     "notFound": {
+      "errorCode": "404",
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o ha sido movida.",
       "suggestion": "Verifica la URL o navega a una de nuestras páginas principales.",

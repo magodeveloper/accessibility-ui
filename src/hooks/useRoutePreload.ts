@@ -5,18 +5,17 @@ const preloadCache = new Set<string>();
 
 // Definir las funciones de preload para cada ruta
 const routePreloaders = {
-  '/info': () => import('@/features/info/pages/InfoPage'),
-  '/help': () => import('@/features/help/pages/HelpPage'),
-  '/home': () => import('../features/home/pages/HomePage'),
-  '/login': () => import('@/features/auth/pages/LoginPage'),
-  '/register': () => import('@/features/auth/pages/RegisterPage'),
-  '/history': () => import('@/features/history/pages/HistoryPage'),
-  '/settings': () => import('@/features/auth/pages/PreferencePage'),
-  '/analytics': () => import('@/features/analysis/pages/AnalysisPage'),
+  '/info': () => import('@/views/Info'),
+  '/help': () => import('@/views/Help'),
+  '/login': () => import('@/views/Login'),
+  '/register': () => import('@/views/Register'),
+  '/history': () => import('@/views/History'),
+  '/analysis': () => import('@/views/Analysis'),
+  '/settings': () => import('@/views/Preferences'),
   '/dashboard': () => import('@/views/Dashboard'),
-  '/wcag': () => import('@/features/wcag/pages/WcagCriteriaPage'),
-  '/forgot-password': () => import('@/features/auth/pages/ForgotPasswordPage'),
-  '/reset-password': () => import('@/features/auth/pages/ResetPasswordPage'),
+  '/wcag': () => import('@/views/WcagCriteria'),
+  '/forgot-password': () => import('@/views/ForgotPassword'),
+  '/reset-password': () => import('@/views/ResetPassword'),
 } as const;
 
 type RouteKey = keyof typeof routePreloaders;
@@ -32,7 +31,7 @@ interface UseRoutePreloadOptions {
   enableLogs?: boolean;
 }
 
-const DEFAULT_PRIORITY_ROUTES: RouteKey[] = ['/dashboard', '/home', '/info'];
+const DEFAULT_PRIORITY_ROUTES: RouteKey[] = ['/dashboard', '/info'];
 const isDev = import.meta.env.DEV;
 
 const handlePreloadSuccess = (route: string, enableLogs: boolean) => {

@@ -43,14 +43,12 @@ export interface BreadcrumbRoute {
  */
 const ROUTE_CONFIG: Record<string, BreadcrumbRoute> = {
   '/': { label: 'dashboard.title', icon: 'Dashboard', order: 0 },
-  '/home': { label: 'home.title', icon: 'Home', order: 0 },
   '/dashboard': { label: 'dashboard.title', icon: 'Dashboard', order: 1 },
   '/settings': { label: 'settings.title', icon: 'Settings', order: 2 },
   '/preferences': { label: 'preferences.title', icon: 'Settings', parent: '/settings', order: 3 },
   '/history': { label: 'history.title', icon: 'History', order: 4 },
   '/help': { label: 'help.title', icon: 'Help', order: 5 },
   '/info': { label: 'info.title', icon: 'Info', order: 6 },
-  '/analytics': { label: 'analysis.title', icon: 'BarChart', order: 7 },
   '/analysis': { label: 'analysis.title', icon: 'BarChart', order: 7 },
   '/wcag': { label: 'wcag.title', icon: 'Checklist', order: 8 },
   '/login': { label: 'auth.login', icon: 'Login', enabled: false, order: 9 },

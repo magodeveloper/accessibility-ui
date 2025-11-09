@@ -35,8 +35,8 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
+import { MainLayout } from '@/components/MainLayout';
 import { useAuth } from '@/hooks/useAuth';
-import { MainLayout } from '@/views/MainLayout';
 
 const MotionBox = motion(Box);
 const MotionCard = motion(Card);
