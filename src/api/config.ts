@@ -1,7 +1,7 @@
 /**
  * @fileoverview Configuración del Cliente API
  * @module api/config
- * @version 1.0
+ * @version 1.0.0
  * @author Equipo AccessibilityApp
  * @description
  * Configuración centralizada para el cliente Axios utilizado en toda la aplicación.

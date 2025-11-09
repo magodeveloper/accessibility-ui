@@ -1,7 +1,7 @@
 /**
  * @fileoverview Cliente Axios Principal para Comunicación con Backend
  * @module api/client
- * @version 1.0
+ * @version 1.0.0
  * @author Equipo AccessibilityApp
  * @description
  * Cliente HTTP centralizado basado en Axios para toda la comunicación con el backend.
