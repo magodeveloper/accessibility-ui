@@ -550,6 +550,23 @@
     "title": "New Accessibility Analysis",
     "subtitle": "Complete the form below to start an automatic web accessibility analysis.",
     "success_analysis": "Accessibility analysis completed successfully.",
+    "status": {
+      "pending": "Pending",
+      "success": "Completed",
+      "error": "Error"
+    },
+    "tool": {
+      "axe_core": "Axe Core",
+      "equal_access": "IBM Equal Access",
+      "both": "Both Tools"
+    },
+    "sort": {
+      "id": "ID",
+      "date": "Analysis Date",
+      "status": "Status",
+      "duration": "Duration",
+      "user": "User"
+    },
     "form": {
       "content_type": "Content Type",
       "url": "URL",
@@ -570,7 +587,31 @@
       "required_url": "A valid URL must be provided.",
       "invalid_url": "The URL entered is not valid. It must start with http:// or https://",
       "invalid_html": "Valid HTML content with < > tags is required.",
-      "unexpected": "An unexpected error occurred while processing the analysis."
+      "unexpected": "An unexpected error occurred while processing the analysis.",
+      "no_token": "Authentication token not available",
+      "failed": "Failed to perform analysis",
+      "unknown": "Unknown error",
+      "create_failed": "Failed to create analysis",
+      "update_failed": "Failed to update analysis",
+      "delete_failed": "Failed to delete analysis"
+    },
+    "loading": {
+      "analyzing": "Analyzing accessibility...",
+      "authenticated": "Analyzing and saving results...",
+      "anonymous": "Analyzing accessibility...",
+      "subtitle": "Please wait while we process your request",
+      "saving": "Saving",
+      "tip": "Analysis may take a few seconds depending on content complexity"
+    },
+    "success": {
+      "authenticated": "Analysis completed successfully",
+      "saved": "Analysis saved successfully (ID: {{analysisId}})",
+      "anonymous": "Analysis completed",
+      "temporary": "Temporary results (not saved)"
+    },
+    "warning": {
+      "partial_save": "Partial save",
+      "partial_save_desc": "Analysis completed but some data was not saved correctly"
     },
     "temporary_result": "Temporary analysis started without an authenticated user.",
     "results_title": "Accessibility Analysis Results"

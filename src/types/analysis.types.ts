@@ -1,3 +1,19 @@
+/**
+ * @fileoverview Tipos de Análisis de Accesibilidad - Consolidado
+ *
+ * @module types/analysis
+ * @description
+ * Definiciones de tipos completas para:
+ * - Entidades de persistencia (Analysis, Result, Error)
+ * - Comunicación con Gateway (requests/responses)
+ * - Formularios y UI
+ * - Procesamiento y visualización de datos
+ *
+ * @author Accessibility Platform Team
+ * @version 2.0.0
+ * @created 2025-11-09
+ */
+
 import type { BaseEntity } from './base.types';
 import type { WCAGVersion, WCAGLevel, AnalysisStatus, AnalysisTool } from './common.types';
 
@@ -5,6 +21,305 @@ import type { WCAGVersion, WCAGLevel, AnalysisStatus, AnalysisTool } from './com
 // TIPOS DE CONTENIDO
 // ===============================
 export type AnalysisContentType = 'URL' | 'HTML';
+
+// ===============================
+// TIPOS PARA GATEWAY
+// ===============================
+
+/**
+ * Tipo de entrada para el análisis del Gateway
+ */
+export type GatewayInputType = 'url' | 'html';
+
+/**
+ * Herramienta de análisis en formato Gateway
+ */
+export type GatewayAnalysisTool = 'axe-core' | 'equal-access' | 'both';
+
+/**
+ * Tipo de resultado de análisis del Gateway
+ */
+export type GatewayResultType =
+  | 'violation'
+  | 'pass'
+  | 'incomplete'
+  | 'inapplicable'
+  | 'needsReview'
+  | 'recommendation';
+
+/**
+ * Nivel de impacto de un problema
+ */
+export type GatewayImpactLevel = 'minor' | 'moderate' | 'serious' | 'critical';
+
+/**
+ * Estadísticas de una herramienta
+ */
+export interface GatewayToolStats {
+  violations: number;
+  needsReview: number;
+  recommendations: number;
+  passes: number;
+  incomplete: number;
+  inapplicable: number;
+}
+
+/**
+ * Metadata del análisis del Gateway
+ */
+export interface GatewayAnalysisMetadata {
+  'axe-core'?: GatewayToolStats;
+  'equal-access'?: GatewayToolStats;
+  inputType: GatewayInputType;
+  value: string;
+  tool: GatewayAnalysisTool;
+  duration: number;
+}
+
+/**
+ * Información WCAG de un error
+ */
+export interface GatewayWCAGInfo {
+  version: WCAGVersion;
+  level: WCAGLevel;
+  criterion: string | null;
+}
+
+/**
+ * Nodo afectado por un error
+ */
+export interface GatewayAffectedNode {
+  target: string[];
+  html: string;
+  failureSummary: string;
+}
+
+/**
+ * Item de resultado de análisis
+ */
+export interface GatewayAnalysisResultItem {
+  id: string;
+  tool: 'axe-core' | 'equal-access';
+  type: GatewayResultType;
+  impact: GatewayImpactLevel;
+  help: string;
+  helpUrl: string;
+  nodes: GatewayAffectedNode[];
+  wcag: GatewayWCAGInfo;
+}
+
+/**
+ * Resultado de una herramienta
+ */
+export interface GatewayToolResult {
+  tool: 'axe-core' | 'equal-access';
+  stats: GatewayToolStats;
+  items: GatewayAnalysisResultItem[];
+}
+
+/**
+ * Información de persistencia
+ */
+export interface GatewayPersistenceInfo {
+  analysis: {
+    success: number;
+    error: number;
+    message: string;
+  };
+  results: {
+    success: number;
+    error: number;
+    message: string;
+  };
+  errors: {
+    success: number;
+    error: number;
+    message: string;
+  };
+  history: {
+    success: number;
+    error: number;
+    message: string;
+  };
+}
+
+/**
+ * Response del análisis del Gateway
+ */
+export interface GatewayAnalysisData {
+  ok: boolean;
+  meta: GatewayAnalysisMetadata;
+  results: GatewayToolResult[];
+  total: number;
+  analysisSaved: boolean;
+  message: string;
+  analysisId: number | null;
+  persistence: GatewayPersistenceInfo | null;
+  isAnonymous: boolean;
+  totalErrors?: number;
+  errorsSummary?: {
+    resultSaveErrors: number;
+    errorSaveErrors: number;
+  };
+}
+
+/**
+ * Response completo del Gateway
+ */
+export interface GatewayAnalysisResponse {
+  ok: boolean;
+  data: GatewayAnalysisData;
+  requestId: string;
+}
+
+/**
+ * Body del request para análisis anónimo
+ */
+export interface AnonymousAnalysisRequestBody {
+  inputType: GatewayInputType;
+  value: string;
+  tool: GatewayAnalysisTool;
+  wcagVersion: WCAGVersion;
+  wcagLevel: WCAGLevel;
+  cumulativeWcag: boolean;
+}
+
+/**
+ * Body del request para análisis autenticado
+ */
+export interface AuthenticatedAnalysisRequestBody extends AnonymousAnalysisRequestBody {
+  userId: number;
+}
+
+/**
+ * Resumen de estadísticas combinadas
+ */
+export interface CombinedAnalysisStats {
+  total: GatewayToolStats;
+  byTool: {
+    'axe-core'?: GatewayToolStats;
+    'equal-access'?: GatewayToolStats;
+  };
+}
+
+/**
+ * Agrupación de errores por tipo
+ */
+export interface ErrorsByType {
+  violations: GatewayAnalysisResultItem[];
+  needsReview: GatewayAnalysisResultItem[];
+  recommendations: GatewayAnalysisResultItem[];
+  passes: GatewayAnalysisResultItem[];
+  incomplete: GatewayAnalysisResultItem[];
+  inapplicable: GatewayAnalysisResultItem[];
+}
+
+/**
+ * Agrupación de errores por impacto
+ */
+export interface ErrorsByImpact {
+  critical: GatewayAnalysisResultItem[];
+  serious: GatewayAnalysisResultItem[];
+  moderate: GatewayAnalysisResultItem[];
+  minor: GatewayAnalysisResultItem[];
+}
+
+/**
+ * Agrupación de errores por criterio WCAG
+ */
+export interface ErrorsByWCAG {
+  [criterion: string]: GatewayAnalysisResultItem[];
+}
+
+/**
+ * Datos procesados para visualización
+ */
+export interface ProcessedAnalysisData {
+  metadata: GatewayAnalysisMetadata;
+  combinedStats: CombinedAnalysisStats;
+  errorsByType: ErrorsByType;
+  errorsByImpact: ErrorsByImpact;
+  errorsByWCAG: ErrorsByWCAG;
+  allErrors: GatewayAnalysisResultItem[];
+  analysisId: number | null;
+  isAnonymous: boolean;
+  persistence: GatewayPersistenceInfo | null;
+  requestId: string;
+  timestamp: string;
+}
+
+// ===============================
+// TIPOS PARA FORMULARIO DE ANÁLISIS
+// ===============================
+/**
+ * Datos del formulario de análisis
+ * Este tipo representa los datos que el usuario ingresa en el formulario
+ */
+export interface AnalysisFormData {
+  /**
+   * Tipo de entrada para el análisis
+   */
+  inputType: 'url' | 'html';
+
+  /**
+   * Valor de entrada (URL o HTML según inputType)
+   */
+  value: string;
+
+  /**
+   * Herramienta de análisis a utilizar
+   */
+  tool: 'axe-core' | 'equal-access' | 'both';
+
+  /**
+   * Versión WCAG a utilizar
+   */
+  wcagVersion: WCAGVersion;
+
+  /**
+   * Nivel WCAG a utilizar
+   */
+  wcagLevel: WCAGLevel;
+
+  /**
+   * Si se deben incluir criterios de versiones anteriores
+   */
+  cumulativeWcag: boolean;
+}
+
+/**
+ * Formato legacy del formulario (usado actualmente en AnalysisForm.tsx)
+ * Mantener compatibilidad hasta migración completa
+ */
+export interface AnalysisFormDataLegacy {
+  content_type: 'URL' | 'HTML';
+  source_url?: string;
+  content_input?: string;
+  tool_used: 'axe_core' | 'equal_access' | 'both';
+  wcag_version: WCAGVersion;
+  wcag_level: WCAGLevel;
+}
+
+/**
+ * Convierte datos del formulario legacy al formato nuevo
+ */
+export function convertLegacyFormData(legacy: AnalysisFormDataLegacy): AnalysisFormData {
+  // Mapear tool_used a tool
+  const toolMap: Record<string, 'axe-core' | 'equal-access' | 'both'> = {
+    axe_core: 'axe-core',
+    equal_access: 'equal-access',
+    both: 'both',
+  };
+
+  return {
+    inputType: legacy.content_type === 'URL' ? 'url' : 'html',
+    value: legacy.content_type === 'URL' ? (legacy.source_url ?? '') : (legacy.content_input ?? ''),
+    tool: toolMap[legacy.tool_used] ?? 'axe-core',
+    wcagVersion: legacy.wcag_version,
+    wcagLevel: legacy.wcag_level,
+    cumulativeWcag: true, // Default para legacy forms
+  };
+}
 
 // ===============================
 // INTERFACE PRINCIPAL
@@ -217,11 +532,11 @@ export interface AnalysisReportResponse
 export const ANALYSIS_CONTENT_TYPES: AnalysisContentType[] = ['URL', 'HTML'];
 
 export const ANALYSIS_SORT_OPTIONS = [
-  { value: 'id', label: 'ID' },
-  { value: 'date_analysis', label: 'Fecha de Análisis' },
-  { value: 'status', label: 'Estado' },
-  { value: 'duration_ms', label: 'Duración' },
-  { value: 'user_id', label: 'Usuario' },
+  { value: 'id', labelKey: 'analysis.sort.id' },
+  { value: 'date_analysis', labelKey: 'analysis.sort.date' },
+  { value: 'status', labelKey: 'analysis.sort.status' },
+  { value: 'duration_ms', labelKey: 'analysis.sort.duration' },
+  { value: 'user_id', labelKey: 'analysis.sort.user' },
 ] as const;
 
 // ===============================
@@ -274,7 +589,7 @@ export function validateAnalysisUpdate(data: Partial<UpdateAnalysisRequest>): st
     errors.push('Duration must be a positive number');
   }
 
-  if (data.summary_result !== undefined && data.summary_result.trim().length === 0) {
+  if (data.summary_result?.trim().length === 0) {
     errors.push('Summary result cannot be empty');
   }
 
@@ -284,22 +599,38 @@ export function validateAnalysisUpdate(data: Partial<UpdateAnalysisRequest>): st
 // ===============================
 // FUNCIONES HELPER
 // ===============================
-export function getAnalysisStatusLabel(status: AnalysisStatus): string {
-  const labels: Record<AnalysisStatus, string> = {
-    pending: 'Pendiente',
-    success: 'Completado',
-    error: 'Error',
+/**
+ * Obtiene la clave de traducción i18n para un estado de análisis
+ * @param status - Estado del análisis (pending, success, error)
+ * @returns Clave de traducción para usar con react-i18next
+ * @example
+ * const t = useTranslation();
+ * const label = t(getAnalysisStatusKey('pending')); // "Pendiente" / "Pending"
+ */
+export function getAnalysisStatusKey(status: AnalysisStatus): string {
+  const keys: Record<AnalysisStatus, string> = {
+    pending: 'analysis.status.pending',
+    success: 'analysis.status.success',
+    error: 'analysis.status.error',
   };
-  return labels[status] || status;
+  return keys[status] || status;
 }
 
-export function getAnalysisToolLabel(tool: AnalysisTool): string {
-  const labels: Record<AnalysisTool, string> = {
-    'axe-core': 'Axe Core',
-    'equal-access': 'IBM Equal Access',
-    both: 'Ambas Herramientas',
+/**
+ * Obtiene la clave de traducción i18n para una herramienta de análisis
+ * @param tool - Herramienta de análisis (axe-core, equal-access, both)
+ * @returns Clave de traducción para usar con react-i18next
+ * @example
+ * const t = useTranslation();
+ * const label = t(getAnalysisToolKey('axe-core')); // "Axe Core"
+ */
+export function getAnalysisToolKey(tool: AnalysisTool): string {
+  const keys: Record<AnalysisTool, string> = {
+    'axe-core': 'analysis.tool.axe_core',
+    'equal-access': 'analysis.tool.equal_access',
+    both: 'analysis.tool.both',
   };
-  return labels[tool] || tool;
+  return keys[tool] || tool;
 }
 
 export function formatAnalysisDuration(durationMs: number | null | undefined): string {

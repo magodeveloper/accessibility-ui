@@ -242,13 +242,15 @@ import Typography from '@mui/material/Typography';
 import { useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
+import { AnalysisLoadingOverlay } from '@/components/AnalysisLoadingOverlay';
 import { CodeViewer } from '@/components/CodeViewer';
+import { useAnalysisSubmit } from '@/hooks/useAnalysis';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { useUsersStore } from '@/store/usersStore';
+import { convertLegacyFormData } from '@/types/analysis.types';
 
 /**
  * Zod validation schema for the accessibility analysis form.
@@ -414,12 +416,6 @@ export const AnalysisForm = () => {
   const { t } = useTranslation();
 
   /**
-   * Navigation hook for programmatic routing after form submission.
-   * @type {NavigateFunction}
-   */
-  const navigate = useNavigate();
-
-  /**
    * Authentication context providing user authentication state.
    * @type {{ isAuthenticated: boolean }}
    */
@@ -430,6 +426,15 @@ export const AnalysisForm = () => {
    * @type {Theme}
    */
   const theme = useTheme();
+
+  /**
+   * Analysis submit hook for Gateway integration.
+   * Handles both anonymous and authenticated analysis submission.
+   * @type {UseAnalysisSubmitReturn}
+   */
+  const { state: analysisState, submitAnalysis } = useAnalysisSubmit({
+    autoNavigate: true,
+  });
 
   // ==================== Store State ====================
 
@@ -536,22 +541,18 @@ export const AnalysisForm = () => {
    *
    * @async
    * @function onSubmit
-   * @param {AnalysisFormData} _data - Validated form data (prefixed with _ as temporarily unused)
+   * @param {AnalysisFormData} data - Validated form data from React Hook Form
    * @returns {Promise<void>}
    *
    * @description
    * Processes the form submission:
-   * 1. Simulates API call with 3-second delay (TODO: Replace with actual API call)
-   * 2. Generates unique analysis ID using crypto.randomUUID()
-   * 3. Navigates to analysis results page with the generated ID
+   * 1. Converts legacy form format to new Gateway format
+   * 2. Submits to Gateway via useAnalysisSubmit hook
+   * 3. Hook handles authentication detection (anonymous vs authenticated)
+   * 4. Hook navigates to results page automatically
+   * 5. Hook displays toast notifications
    *
-   * @throws {Error} If navigation or API call fails (silently caught, TODO: Add user notification)
-   *
-   * @todo
-   * - Replace simulated API call with actual backend integration
-   * - Implement proper error handling with user notifications (toast/snackbar)
-   * - Add analytics tracking for form submissions
-   * - Consider adding optimistic UI updates
+   * @throws {Error} Handled internally by useAnalysisSubmit hook
    *
    * @example
    * ```typescript
@@ -563,20 +564,15 @@ export const AnalysisForm = () => {
    *   wcag_level: 'AA'
    * };
    * await onSubmit(data);
-   * // Navigates to: /analysis/results/{uuid}
+   * // Hook handles navigation to results page
    * ```
    */
-  const onSubmit = async (_data: AnalysisFormData) => {
-    try {
-      // Simular llamada a API con datos hardcodeados
-      await new Promise(resolve => setTimeout(resolve, 3000));
+  const onSubmit = async (data: AnalysisFormData) => {
+    // Convertir formato legacy del formulario al formato del Gateway
+    const gatewayFormData = convertLegacyFormData(data);
 
-      // Redirigir a la página de resultados con ID simulado
-      const analysisId = crypto.randomUUID();
-      navigate(`/analysis/results/${analysisId}`);
-    } catch {
-      // Error handling - TODO: Implementar notificación de error al usuario
-    }
+    // Enviar análisis (el hook maneja autenticación, navegación y notificaciones)
+    await submitAnalysis(gatewayFormData);
   };
 
   // ==================== Component Render ====================
@@ -1085,7 +1081,7 @@ export const AnalysisForm = () => {
         <Button
           type="submit"
           variant="contained"
-          disabled={isSubmitting}
+          disabled={isSubmitting || analysisState.isSubmitting}
           size="large"
           startIcon={<SearchIcon />}
           sx={{
@@ -1112,9 +1108,14 @@ export const AnalysisForm = () => {
             },
           }}
         >
-          {isSubmitting ? t('common.loading') : t('analysis.form.submit')}
+          {isSubmitting || analysisState.isSubmitting
+            ? t('common.loading')
+            : t('analysis.form.submit')}
         </Button>
       </Box>
+
+      {/* Loading Overlay */}
+      <AnalysisLoadingOverlay open={analysisState.isSubmitting} isAuthenticated={isAuthenticated} />
     </Box>
   );
 };

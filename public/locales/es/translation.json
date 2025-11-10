@@ -554,6 +554,23 @@
     "title": "Nuevo análisis de accesibilidad",
     "subtitle": "Completa el siguiente formulario para iniciar un análisis automático de accesibilidad web.",
     "success_analysis": "Análisis de accesibilidad completado con éxito.",
+    "status": {
+      "pending": "Pendiente",
+      "success": "Completado",
+      "error": "Error"
+    },
+    "tool": {
+      "axe_core": "Axe Core",
+      "equal_access": "IBM Equal Access",
+      "both": "Ambas Herramientas"
+    },
+    "sort": {
+      "id": "ID",
+      "date": "Fecha de Análisis",
+      "status": "Estado",
+      "duration": "Duración",
+      "user": "Usuario"
+    },
     "form": {
       "content_type": "Tipo de contenido",
       "url": "URL",
@@ -574,7 +591,31 @@
       "required_url": "Debe ingresar una URL válida.",
       "invalid_url": "La URL ingresada no es válida. Debe comenzar con http:// o https://",
       "invalid_html": "Debe ingresar contenido HTML válido con etiquetas < >.",
-      "unexpected": "Ocurrió un error inesperado al procesar el análisis."
+      "unexpected": "Ocurrió un error inesperado al procesar el análisis.",
+      "no_token": "Token de autenticación no disponible",
+      "failed": "Error al realizar el análisis",
+      "unknown": "Error desconocido",
+      "create_failed": "Error al crear el análisis",
+      "update_failed": "Error al actualizar el análisis",
+      "delete_failed": "Error al eliminar el análisis"
+    },
+    "loading": {
+      "analyzing": "Analizando accesibilidad...",
+      "authenticated": "Analizando y guardando resultados...",
+      "anonymous": "Analizando accesibilidad...",
+      "subtitle": "Por favor espera mientras procesamos tu solicitud",
+      "saving": "Guardando",
+      "tip": "El análisis puede tomar algunos segundos dependiendo de la complejidad del contenido"
+    },
+    "success": {
+      "authenticated": "Análisis completado exitosamente",
+      "saved": "Análisis guardado exitosamente (ID: {{analysisId}})",
+      "anonymous": "Análisis completado",
+      "temporary": "Resultados temporales (no guardados)"
+    },
+    "warning": {
+      "partial_save": "Guardado parcial",
+      "partial_save_desc": "El análisis se completó pero algunos datos no se guardaron correctamente"
     },
     "temporary_result": "Análisis temporal iniciado sin usuario autenticado.",
     "results_title": "Resultados del análisis de accesibilidad"
