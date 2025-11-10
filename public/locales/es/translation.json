@@ -618,7 +618,69 @@
       "partial_save_desc": "El análisis se completó pero algunos datos no se guardaron correctamente"
     },
     "temporary_result": "Análisis temporal iniciado sin usuario autenticado.",
-    "results_title": "Resultados del análisis de accesibilidad"
+    "results_title": "Resultados del análisis de accesibilidad",
+    "results": {
+      "loading": {
+        "title": "Cargando resultados",
+        "subtitle": "Por favor espera..."
+      },
+      "title": "Resultados del Análisis",
+      "subtitle": {
+        "anonymous": "Análisis anónimo (temporal)",
+        "authenticated": "Análisis ID: {{id}}"
+      },
+      "backButton": {
+        "aria": "Volver a la página de análisis",
+        "text": "Volver"
+      },
+      "metadata": {
+        "inputType": "Tipo de entrada",
+        "tool": "Herramienta",
+        "duration": "Duración",
+        "durationValue": "{{duration}}ms",
+        "score": "Score",
+        "scoreValue": "{{score}}/100"
+      },
+      "inputTypes": {
+        "url": "URL",
+        "html": "HTML"
+      },
+      "tools": {
+        "axe": "Axe Core",
+        "ibm": "IBM Equal Access",
+        "both": "Ambas"
+      },
+      "debug": {
+        "title": "Ver datos enriquecidos (Debug)"
+      },
+      "errorGroup": {
+        "expand": "Expandir detalles de {{description}}",
+        "collapse": "Colapsar detalles de {{description}}",
+        "occurrences_one": "{{count}} ocurrencia",
+        "occurrences_other": "{{count}} ocurrencias",
+        "nodes_one": "{{count}} nodo afectado",
+        "nodes_other": "{{count}} nodos afectados",
+        "tools": {
+          "axe": "Axe Core",
+          "ibm": "IBM Equal Access"
+        },
+        "documentation": {
+          "aria": "Ver documentación sobre {{description}}",
+          "text": "Ver documentación"
+        },
+        "affectedNodes": {
+          "title": "Nodos Afectados",
+          "selector": "Selector:",
+          "problem": "Problema:"
+        }
+      },
+      "errors": {
+        "noId": "ID de análisis no proporcionado",
+        "noAnonymousResults": "Los resultados de análisis anónimos no están disponibles. Por favor, ejecuta un nuevo análisis.",
+        "noData": "No se encontraron datos de análisis disponibles",
+        "loadFailed": "Error al cargar los resultados"
+      }
+    }
   },
 
   "breadcrumbs": {
@@ -831,7 +893,11 @@
     "all": "Todos",
     "distributionChart": "Distribución de Problemas",
     "impactChart": "Problemas por Nivel de Impacto",
-    "filters": "Filtros",
+    "filters": {
+      "expand": "Expandir filtros",
+      "title": "Filtros de resultados",
+      "showing": "Mostrando resultados filtrados"
+    },
     "search": "Buscar problemas...",
     "filterByType": "Filtrar por Tipo",
     "filterByImpact": "Filtrar por Impacto",
@@ -847,7 +913,34 @@
     "affectedElements": "Elementos Afectados",
     "element": "Elemento",
     "wcagGuide": "Guía WCAG",
-    "exportOptions": "Opciones de Exportación"
+    "exportOptions": "Opciones de Exportación",
+    "tabs": {
+      "violations": {
+        "label": "Violaciones",
+        "description": "Errores que deben corregirse"
+      },
+      "incomplete": {
+        "label": "Revisión Manual",
+        "description": "Necesitan verificación humana"
+      },
+      "passes": {
+        "label": "Pasados",
+        "description": "Tests que pasaron exitosamente"
+      },
+      "inapplicable": {
+        "label": "No Aplicables",
+        "description": "Reglas que no se aplican"
+      },
+      "total": "Total",
+      "rules": "reglas",
+      "noData": "No hay {{tab}} para mostrar"
+    },
+    "chart": {
+      "noData": "No hay datos para mostrar",
+      "occurrences": "ocurrencias",
+      "errors": "Errores",
+      "rule": "Regla"
+    }
   },
   "api": {
     "errors": {

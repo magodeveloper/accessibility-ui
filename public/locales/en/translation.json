@@ -533,9 +533,12 @@
     },
     "principles": {
       "perceivable": "Perceivable",
+      "perceptible": "Perceivable",
       "operable": "Operable",
       "understandable": "Understandable",
-      "robust": "Robust"
+      "comprensible": "Understandable",
+      "robust": "Robust",
+      "robusto": "Robust"
     },
     "filters": {
       "search": "Search by name or description...",
@@ -614,7 +617,69 @@
       "partial_save_desc": "Analysis completed but some data was not saved correctly"
     },
     "temporary_result": "Temporary analysis started without an authenticated user.",
-    "results_title": "Accessibility Analysis Results"
+    "results_title": "Accessibility Analysis Results",
+    "results": {
+      "loading": {
+        "title": "Loading results",
+        "subtitle": "Please wait..."
+      },
+      "title": "Analysis Results",
+      "subtitle": {
+        "anonymous": "Anonymous analysis (temporary)",
+        "authenticated": "Analysis ID: {{id}}"
+      },
+      "backButton": {
+        "aria": "Go back to analysis page",
+        "text": "Back"
+      },
+      "metadata": {
+        "inputType": "Input Type",
+        "tool": "Tool",
+        "duration": "Duration",
+        "durationValue": "{{duration}}ms",
+        "score": "Score",
+        "scoreValue": "{{score}}/100"
+      },
+      "inputTypes": {
+        "url": "URL",
+        "html": "HTML"
+      },
+      "tools": {
+        "axe": "Axe Core",
+        "ibm": "IBM Equal Access",
+        "both": "Both"
+      },
+      "debug": {
+        "title": "View enriched data (Debug)"
+      },
+      "errorGroup": {
+        "expand": "Expand details for {{description}}",
+        "collapse": "Collapse details for {{description}}",
+        "occurrences_one": "{{count}} occurrence",
+        "occurrences_other": "{{count}} occurrences",
+        "nodes_one": "{{count}} affected node",
+        "nodes_other": "{{count}} affected nodes",
+        "tools": {
+          "axe": "Axe Core",
+          "ibm": "IBM Equal Access"
+        },
+        "documentation": {
+          "aria": "View documentation about {{description}}",
+          "text": "View documentation"
+        },
+        "affectedNodes": {
+          "title": "Affected Nodes",
+          "selector": "Selector:",
+          "problem": "Problem:"
+        }
+      },
+      "errors": {
+        "noId": "Analysis ID not provided",
+        "noAnonymousResults": "Anonymous analysis results are not available. Please run a new analysis.",
+        "noData": "No analysis data found",
+        "loadFailed": "Failed to load results"
+      }
+    }
   },
 
   "breadcrumbs": {
@@ -827,7 +892,11 @@
     "all": "All",
     "distributionChart": "Issue Distribution",
     "impactChart": "Issues by Impact Level",
-    "filters": "Filters",
+    "filters": {
+      "expand": "Expand filters",
+      "title": "Result filters",
+      "showing": "Showing filtered results"
+    },
     "search": "Search issues...",
     "filterByType": "Filter by Type",
     "filterByImpact": "Filter by Impact",
@@ -843,7 +912,34 @@
     "affectedElements": "Affected Elements",
     "element": "Element",
     "wcagGuide": "WCAG Guide",
-    "exportOptions": "Export Options"
+    "exportOptions": "Export Options",
+    "tabs": {
+      "violations": {
+        "label": "Violations",
+        "description": "Errors that must be fixed"
+      },
+      "incomplete": {
+        "label": "Manual Review",
+        "description": "Need human verification"
+      },
+      "passes": {
+        "label": "Passes",
+        "description": "Tests that passed successfully"
+      },
+      "inapplicable": {
+        "label": "Not Applicable",
+        "description": "Rules that don't apply"
+      },
+      "total": "Total",
+      "rules": "rules",
+      "noData": "No {{tab}} to display"
+    },
+    "chart": {
+      "noData": "No data to display",
+      "occurrences": "occurrences",
+      "errors": "Errors",
+      "rule": "Rule"
+    }
   },
   "api": {
     "errors": {

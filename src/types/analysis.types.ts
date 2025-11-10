@@ -686,3 +686,90 @@ export function extractAnalysisResultSummary(resultJson: AnalysisResultJSON | nu
     incomplete,
   };
 }
+
+// ===============================
+// TIPOS PARA ANÁLISIS COMPLETO (CompositeAnalysis)
+// ===============================
+
+/**
+ * DTO para error completo con sus detalles
+ * Corresponde a CompleteErrorDto del microservicio
+ */
+export interface CompleteError {
+  id: number;
+  resultId: number;
+  wcagCriterionId: number;
+  errorCode: string;
+  description: string;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * DTO para resultado completo con sus errores asociados
+ * Corresponde a CompleteResultDto del microservicio
+ */
+export interface CompleteResult {
+  id: number;
+  analysisId: number;
+  wcagCriterionId: number;
+  wcagCriterion: string;
+  level: string;
+  severity: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  errors: CompleteError[];
+}
+
+/**
+ * DTO para análisis completo con sus resultados y errores asociados
+ * Corresponde a CompleteAnalysisDto del microservicio
+ */
+export interface CompleteAnalysis {
+  id: number;
+  userId: number;
+  dateAnalysis: string;
+  contentType: string;
+  contentInput: string | null;
+  sourceUrl: string | null;
+  toolUsed: string;
+  status: string;
+  summaryResult: string;
+  resultJson: string;
+  durationMs: number | null;
+  wcagVersion: string;
+  wcagLevel: string;
+  axeViolations: number | null;
+  axeNeedsReview: number | null;
+  axeRecommendations: number | null;
+  axePasses: number | null;
+  axeIncomplete: number | null;
+  axeInapplicable: number | null;
+  eaViolations: number | null;
+  eaNeedsReview: number | null;
+  eaRecommendations: number | null;
+  eaPasses: number | null;
+  eaIncomplete: number | null;
+  eaInapplicable: number | null;
+  createdAt: string;
+  updatedAt: string;
+  results: CompleteResult[];
+}
+
+/**
+ * Respuesta del Gateway para análisis completo por ID
+ */
+export interface CompleteAnalysisResponse {
+  analysis: CompleteAnalysis;
+  message: string;
+}
+
+/**
+ * Respuesta del Gateway para lista de análisis completos por usuario
+ */
+export interface CompleteAnalysesListResponse {
+  analyses: CompleteAnalysis[];
+  message: string;
+}

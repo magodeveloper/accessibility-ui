@@ -99,6 +99,7 @@ export function useAuth() {
    * @param {string} email - Email del usuario
    * @param {string} password - Contraseña del usuario
    * @returns {Promise<boolean>} true si el login fue exitoso
+   * @throws Propaga el error del authStore para que el componente lo maneje
    */
   const login = useCallback(
     async (email: string, password: string): Promise<boolean> => {

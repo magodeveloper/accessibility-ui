@@ -105,14 +105,27 @@ class GatewayClient {
         response?: { status?: number; data?: unknown };
         message?: string;
       };
+
+      // Log detallado del error
       console.error('❌ Gateway Error:', {
         service,
         path,
+        method,
         error: axiosError.message || 'Unknown error',
         status: axiosError.response?.status,
         data: axiosError.response?.data,
       });
-      throw error;
+
+      // Si hay una respuesta del servidor, preservar el error original
+      // para que los componentes puedan extraer el mensaje correcto
+      if (axiosError.response) {
+        // El error ya contiene la respuesta del microservicio
+        // simplemente lo propagamos sin modificar
+        throw error;
+      }
+
+      // Si no hay respuesta (error de red), lanzar error genérico
+      throw new Error(axiosError.message || 'Network error');
     }
   }
 

@@ -58,62 +58,9 @@
  * @see {@link useAuth} - Hook de autenticación
  * @see {@link useAnalysisStore} - Store de Zustand para análisis
  *
- * @example
- * // Uso básico del hook principal
- * ```tsx
- * import { useAnalysisSubmit } from '@/hooks/useAnalysis';
- *
- * function AnalysisForm() {
- *   const { state, submitAnalysis } = useAnalysisSubmit({
- *     onSuccess: (data) => {
- *       console.log('Total errores:', data.allErrors.length);
- *     },
- *     autoNavigate: true
- *   });
- *
- *   const handleSubmit = async (formData: AnalysisFormData) => {
- *     await submitAnalysis(formData);
- *   };
- *
- *   return (
- *     <div>
- *       {state.isSubmitting && <LoadingOverlay />}
- *       {state.error && <Alert>{state.error}</Alert>}
- *       <button onClick={() => handleSubmit(data)}>
- *         Analizar
- *       </button>
- *     </div>
- *   );
- * }
- * ```
- *
- * @example
- * // Consultar lista de análisis con filtros
- * ```tsx
- * import { useAnalyses } from '@/hooks/useAnalysis';
- *
- * function AnalysisList() {
- *   const { data, isLoading } = useAnalyses({
- *     status: 'success',
- *     tool_used: 'axe-core',
- *     page: 1,
- *     limit: 10
- *   });
- *
- *   if (isLoading) return <Loading />;
- *
- *   return (
- *     <ul>
- *       {data?.data.map(analysis => (
- *         <li key={analysis.id}>{analysis.summary_result}</li>
- *       ))}
- *     </ul>
- *   );
- * }
- * ```
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -121,22 +68,10 @@ import { toast } from 'sonner';
 import { analysisService as analysisGatewayService } from '@/api/services/analysisService';
 import { useAuth } from '@/hooks/useAuth';
 import i18n from '@/i18n/config';
+import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
 import { SecureStorage } from '@/utils/secureStorage';
 
-// Mock temporal para evitar errores de importación en queries antiguas
-const analysisService = {
-  getAll: () => Promise.resolve({ success: true, data: [] }),
-  getById: (_id: number) => Promise.resolve({ success: true, data: null }),
-  getMetrics: (_userId?: number) => Promise.resolve({ success: true, data: {} }),
-  createAnalysis: (_data: unknown) => Promise.resolve({ success: true, data: null }),
-  updateAnalysis: (_id: string, _data: unknown) => Promise.resolve({ success: true, data: null }),
-  deleteAnalysis: (_id: string) => Promise.resolve({ success: true }),
-};
-
-import { useAnalysisStore } from '../store/analysisStore';
 import type {
-  CreateAnalysisRequest,
-  UpdateAnalysisRequest,
   AnalysisFilter,
   AnalysisFormData,
   GatewayAnalysisResponse,
@@ -159,117 +94,6 @@ export const analysisKeys = {
   byTool: (tool: string) => [...analysisKeys.all, 'tool', tool] as const,
   dateRange: (startDate: string, endDate: string) =>
     [...analysisKeys.all, 'dateRange', startDate, endDate] as const,
-};
-
-// Queries
-export const useAnalyses = (params?: AnalysisFilter) => {
-  return useQuery({
-    queryKey: analysisKeys.list(params || {}),
-    queryFn: () => analysisService.getAll(),
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-export const useAnalysis = (id: number, enabled = true) => {
-  return useQuery({
-    queryKey: analysisKeys.detail(id.toString()),
-    queryFn: () => analysisService.getById(id),
-    enabled: enabled && !!id,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-export const useAnalysisMetrics = (userId?: number | string) => {
-  const parsedUserId = typeof userId === 'string' ? Number.parseInt(userId, 10) : userId;
-  return useQuery({
-    queryKey: parsedUserId
-      ? analysisKeys.userMetrics(parsedUserId.toString())
-      : analysisKeys.metrics(),
-    queryFn: () => analysisService.getMetrics(parsedUserId),
-    staleTime: 10 * 60 * 1000,
-  });
-};
-
-// Mutations
-export const useCreateAnalysis = () => {
-  const queryClient = useQueryClient();
-  const { addAnalysis, setLoading, setError } = useAnalysisStore();
-
-  return useMutation({
-    mutationFn: (data: CreateAnalysisRequest) => analysisService.createAnalysis(data),
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: analysis => {
-      if (analysis && analysis.success && analysis.data) {
-        addAnalysis(analysis.data);
-      }
-      queryClient.invalidateQueries({ queryKey: analysisKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: analysisKeys.metrics() });
-      setLoading(false);
-    },
-    onError: (error: Error) => {
-      const errorMsg =
-        error.message || i18n.t('analysis.errors.create_failed', 'Error al crear el análisis');
-      setError(errorMsg);
-      setLoading(false);
-    },
-  });
-};
-
-export const useUpdateAnalysis = () => {
-  const queryClient = useQueryClient();
-  const { updateAnalysis, setLoading, setError } = useAnalysisStore();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateAnalysisRequest }) =>
-      analysisService.updateAnalysis(id.toString(), data),
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (analysis, { id }) => {
-      if (analysis?.data) {
-        updateAnalysis(id, analysis.data);
-      }
-      queryClient.invalidateQueries({ queryKey: analysisKeys.detail(id.toString()) });
-      queryClient.invalidateQueries({ queryKey: analysisKeys.lists() });
-      setLoading(false);
-    },
-    onError: (error: Error) => {
-      const errorMsg =
-        error.message || i18n.t('analysis.errors.update_failed', 'Error al actualizar el análisis');
-      setError(errorMsg);
-      setLoading(false);
-    },
-  });
-};
-
-export const useDeleteAnalysis = () => {
-  const queryClient = useQueryClient();
-  const { removeAnalysis, setLoading, setError } = useAnalysisStore();
-
-  return useMutation({
-    mutationFn: (id: number) => analysisService.deleteAnalysis(id.toString()),
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (_, id) => {
-      removeAnalysis(id);
-      queryClient.invalidateQueries({ queryKey: analysisKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: analysisKeys.metrics() });
-      queryClient.removeQueries({ queryKey: analysisKeys.detail(id.toString()) });
-      setLoading(false);
-    },
-    onError: (error: Error) => {
-      const errorMsg =
-        error.message || i18n.t('analysis.errors.delete_failed', 'Error al eliminar el análisis');
-      setError(errorMsg);
-      setLoading(false);
-    },
-  });
 };
 
 // ===============================
@@ -494,11 +318,20 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
 
       if (autoNavigate) {
         if (processedData.isAnonymous) {
+          // Guardar en sessionStorage para análisis anónimo
+          sessionStorage.setItem(ANONYMOUS_RESULTS_KEY, JSON.stringify(processedData));
+
           navigate('/analysis/results/anonymous', {
             state: { analysisData: processedData },
           });
         } else if (processedData.analysisId) {
-          navigate(`/analysis/results/${processedData.analysisId}`);
+          // Guardar en sessionStorage para análisis autenticado
+          const storageKey = `accessibility_results_${processedData.analysisId}`;
+          sessionStorage.setItem(storageKey, JSON.stringify(processedData));
+
+          navigate(`/analysis/results/${processedData.analysisId}`, {
+            state: { analysisData: processedData },
+          });
         }
       }
     } catch (error) {
@@ -531,12 +364,102 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
   };
 }
 
+/**
+ * Hook para obtener la lista de análisis completos de un usuario
+ *
+ * @param userId - ID del usuario (opcional, usa el usuario actual si no se proporciona)
+ * @param enabled - Si la consulta debe ejecutarse automáticamente
+ * @returns Query con la lista de análisis del usuario
+ *
+ * @example
+ * ```tsx
+ * function UserAnalysisHistory() {
+ *   const { user } = useAuth();
+ *   const { data, isLoading, error } = useAnalysesByUser(user?.id);
+ *
+ *   if (isLoading) return <Loading />;
+ *   if (error) return <Error />;
+ *
+ *   return (
+ *     <ul>
+ *       {data?.analyses.map(analysis => (
+ *         <li key={analysis.id}>{analysis.summaryResult}</li>
+ *       ))}
+ *     </ul>
+ *   );
+ * }
+ * ```
+ */
+export function useAnalysesByUser(userId?: number, enabled = true) {
+  const { user } = useAuth();
+  const effectiveUserId = userId ?? user?.id;
+
+  return useQuery({
+    queryKey: analysisKeys.byUser(effectiveUserId?.toString() ?? ''),
+    queryFn: async () => {
+      if (!effectiveUserId) {
+        throw new Error('User ID is required');
+      }
+
+      const token = SecureStorage.getToken();
+      if (!token) {
+        throw new Error('Authentication token is required');
+      }
+
+      return await analysisGatewayService.getAnalysesByUser(effectiveUserId, token);
+    },
+    enabled: enabled && !!effectiveUserId,
+    staleTime: 5 * 60 * 1000, // 5 minutos
+  });
+}
+
+/**
+ * Hook para obtener un análisis completo por ID
+ *
+ * @param analysisId - ID del análisis a obtener
+ * @param enabled - Si la consulta debe ejecutarse automáticamente
+ * @returns Query con el análisis completo
+ *
+ * @example
+ * ```tsx
+ * function AnalysisDetails() {
+ *   const { id } = useParams();
+ *   const { data, isLoading, error } = useAnalysisById(Number(id));
+ *
+ *   if (isLoading) return <Loading />;
+ *   if (error) return <Error />;
+ *
+ *   return (
+ *     <div>
+ *       <h1>{data?.analysis.summaryResult}</h1>
+ *       <ResultsList results={data?.analysis.results} />
+ *     </div>
+ *   );
+ * }
+ * ```
+ */
+export function useAnalysisById(analysisId: number | null, enabled = true) {
+  return useQuery({
+    queryKey: analysisKeys.detail(analysisId?.toString() ?? ''),
+    queryFn: async () => {
+      if (!analysisId) {
+        throw new Error('Analysis ID is required');
+      }
+
+      const token = SecureStorage.getToken();
+      if (!token) {
+        throw new Error('Authentication token is required');
+      }
+
+      return await analysisGatewayService.getAnalysisById(analysisId, token);
+    },
+    enabled: enabled && !!analysisId,
+    staleTime: 5 * 60 * 1000, // 5 minutos
+  });
+}
+
 export default {
-  useAnalyses,
-  useAnalysis,
-  useAnalysisMetrics,
-  useCreateAnalysis,
-  useUpdateAnalysis,
-  useDeleteAnalysis,
   useAnalysisSubmit,
+  useAnalysisById,
+  useAnalysesByUser,
 };

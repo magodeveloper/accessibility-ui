@@ -16,7 +16,7 @@
  * ```
  * components/analysis/results/
  * ├── index.ts (este archivo)                     ← Punto de entrada
- * ├── AnalysisResults.tsx                         ← Container principal
+ * ├── ResultsVisualization.tsx                    ← Container principal
  * ├── ResultsSummary.tsx                          ← Dashboard de métricas
  * ├── ResultsTabs.tsx                             ← Navegación por categorías
  * ├── ResultsFilters.tsx                          ← Controles de filtrado
@@ -29,7 +29,7 @@
  *
  * **Componentes exportados:**
  *
- * 1. **AnalysisResults** (Container principal)
+ * 1. **ResultsVisualization** (Container principal)
  *    - Orquesta toda la vista de resultados
  *    - Maneja carga de datos (anónimo/autenticado)
  *    - Integra todos los componentes hijos
@@ -89,7 +89,7 @@
  * @example
  * // Sin barrel export (importaciones verbosas)
  * ```tsx
- * import { AnalysisResults } from './components/analysis/results/AnalysisResults';
+ * import { ResultsVisualization } from './components/analysis/results/ResultsVisualization';
  * import { ResultsSummary } from './components/analysis/results/ResultsSummary';
  * import { ResultsTabs } from './components/analysis/results/ResultsTabs';
  * ```
@@ -98,7 +98,7 @@
  * // Con barrel export (importaciones limpias)
  * ```tsx
  * import {
- *   AnalysisResults,
+ *   ResultsVisualization,
  *   ResultsSummary,
  *   ResultsTabs
  * } from '@/components/analysis/results';
@@ -108,13 +108,13 @@
  * // Importar solo tipos
  * ```tsx
  * import type {
- *   AnalysisResultsProps,
+ *   ResultsVisualizationProps,
  *   TabType,
  *   FiltersState
  * } from '@/components/analysis/results';
  * ```
  *
- * @see {@link AnalysisResults} Componente principal del módulo
+ * @see {@link ResultsVisualization} Componente principal del módulo
  * @see {@link ResultsSummary} Dashboard de métricas y gráficos
  * @see {@link ResultsTabs} Sistema de navegación por tabs
  *
@@ -123,8 +123,8 @@
  * @since 2024-11-09
  */
 
-export { AnalysisResults } from './AnalysisResults';
-export type { AnalysisResultsProps } from './AnalysisResults';
+export { ResultsVisualization } from './ResultsVisualization';
+export type { ResultsVisualizationProps } from './ResultsVisualization';
 
 export { ResultsSummary } from './ResultsSummary';
 export type { ResultsSummaryProps } from './ResultsSummary';

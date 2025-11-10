@@ -1609,19 +1609,19 @@ const exportToPDF = async (data: EnrichedAnalysisData, filename: string) => {
 
   const priorities = [
     {
-      label: '🔴 Must Fix',
+      label: 'Must Fix',
       value: data.groupedByPriority.mustFix.length,
       sublabel: 'Critical + Serious',
       color: dangerColor,
     },
     {
-      label: '🟡 Should Fix',
+      label: 'Should Fix',
       value: data.groupedByPriority.shouldFix.length,
       sublabel: 'Moderate',
       color: warningColor,
     },
     {
-      label: '🟢 Could Fix',
+      label: 'Could Fix',
       value: data.groupedByPriority.couldFix.length,
       sublabel: 'Minor',
       color: successColor,
@@ -2079,12 +2079,12 @@ const exportToHTML = (
           <div class="metric-label">Critical + Serious</div>
         </div>
         <div class="metric-card warning">
-          <div class="metric-label">🟡 Should Fix</div>
+          <div class="metric-label">Should Fix</div>
           <div class="metric-value">${data.groupedByPriority.shouldFix.length}</div>
           <div class="metric-label">Moderate</div>
         </div>
         <div class="metric-card success">
-          <div class="metric-label">🟢 Could Fix</div>
+          <div class="metric-label">Could Fix</div>
           <div class="metric-value">${data.groupedByPriority.couldFix.length}</div>
           <div class="metric-label">Minor</div>
         </div>
@@ -2092,7 +2092,7 @@ const exportToHTML = (
     </section>
 
     <section>
-      <h2>🔝 Top 10 Errores Más Frecuentes</h2>
+      <h2>Top 10 Errores Más Frecuentes</h2>
       <table>
         <thead>
           <tr>
@@ -2377,7 +2377,7 @@ export function ResultsExportButtons({
   const handleCancelColumnSelector = () => {
     setShowColumnSelector(false);
     setPendingFormat(null);
-    toast.info('⚠️ Exportación cancelada', {
+    toast.info('Exportación cancelada', {
       description: 'No se generó ningún archivo',
       duration: 2000,
     });
@@ -2414,9 +2414,7 @@ export function ResultsExportButtons({
             <div className="border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-white">
-                    📜 Historial de Exportaciones
-                  </h3>
+                  <h3 className="text-lg font-semibold text-white">Historial de Exportaciones</h3>
                   <p className="mt-1 text-sm text-blue-100">
                     Últimas {exportHistory.length} exportaciones realizadas
                   </p>
@@ -2585,7 +2583,7 @@ export function ResultsExportButtons({
             {/* Header */}
             <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
               <h3 className="text-lg font-semibold text-gray-900">
-                📋 Seleccionar Columnas para Exportar
+                Seleccionar Columnas para Exportar
               </h3>
               <p className="mt-1 text-sm text-gray-600">
                 Elige qué información deseas incluir en tu archivo {pendingFormat?.toUpperCase()}

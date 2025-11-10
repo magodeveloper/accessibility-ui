@@ -1,14 +1,14 @@
 /**
- * @fileoverview Componente Principal de Vista de Resultados de Análisis de Accesibilidad
+ * @fileoverview Componente Principal de Visualización de Resultados de Análisis de Accesibilidad
  *
- * @module components/analysis/results/AnalysisResults
+ * @module components/analysis/results/ResultsVisualization
  *
  * @description
  * Container principal que orquesta la visualización completa de resultados de análisis de accesibilidad web.
  * Este componente es responsable de:
  *
  * **Funcionalidades principales:**
- * - 🔄 Carga de datos de análisis (anónimos desde state/sessionStorage o autenticados desde API)
+ * - 🔄 Carga de datos de análisis (anónimos desde navigation state o autenticados desde API/historial)
  * - 🎨 Renderizado del dashboard completo con métricas, gráficos y tabs
  * - 🔍 Sistema de filtrado por impacto, herramienta y búsqueda de texto
  * - 📊 Integración con hook de enriquecimiento para calcular métricas avanzadas
@@ -16,12 +16,29 @@
  * - ♿ Cumplimiento total con estándares WCAG 2.1 AA
  *
  * **Tipos de análisis soportados:**
- * 1. **Anónimo**: Resultados temporales almacenados en sessionStorage (no persisten tras cerrar pestaña)
+ * 1. **Anónimo**: Resultados temporales solo en memoria (no persisten al recargar)
  * 2. **Autenticado**: Resultados guardados en base de datos accesibles vía API (requiere ID)
+ *
+ * **Escenarios de carga (prioridad en orden):**
+ * ```
+ * ESCENARIO 1: Análisis anónimo o autenticado (desde formulario)
+ *   └─ Fuente primaria: sessionStorage (persiste en sesión del navegador)
+ *   └─ Fuente secundaria: location.state.analysisData (navigation state)
+ *   └─ Persistencia: sessionStorage + navigation state
+ *   └─ Ruta: /analysis/results/anonymous o /analysis/results/:id
+ *   └─ Ventaja: Sobrevive a recargas de página sin llamadas API
+ *
+ * ESCENARIO 2: Análisis autenticado (desde historial/URL directa)
+ *   └─ Fuente: sessionStorage únicamente
+ *   └─ Persistencia: sessionStorage del navegador
+ *   └─ Ruta: /analysis/results/:id
+ *   └─ Nota: Si sessionStorage está vacío, se mostrará error indicando
+ *            que los resultados no están disponibles
+ * ```
  *
  * **Arquitectura del componente:**
  * ```
- * AnalysisResults (Container)
+ * ResultsVisualization (Container)
  * ├── ResultsSummary (Métricas generales + gráficos)
  * ├── ResultsFilters (Controles de filtrado)
  * ├── ResultsTabs (Navegación por categorías)
@@ -38,19 +55,19 @@
  * @example
  * // Ruta para análisis anónimo (desde navigation state)
  * ```tsx
- * <Route path="/analysis/results/anonymous" element={<AnalysisResults />} />
+ * <Route path="/analysis/results/anonymous" element={<ResultsVisualization />} />
  * ```
  *
  * @example
  * // Ruta para análisis autenticado (desde API por ID)
  * ```tsx
- * <Route path="/analysis/results/:id" element={<AnalysisResults />} />
+ * <Route path="/analysis/results/:id" element={<ResultsVisualization />} />
  * ```
  *
  * @example
  * // Uso con datos precargados (útil para testing)
  * ```tsx
- * <AnalysisResults data={mockProcessedData} />
+ * <ResultsVisualization data={mockProcessedData} />
  * ```
  *
  * @see {@link useAnalysisEnrichment} Hook para enriquecimiento de datos
@@ -59,8 +76,9 @@
  * @see {@link ResultsFilters} Componente de filtros avanzados
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0
  * @since 2024-11-09
+ * @updated 2024-11-09 - Renombrado de AnalysisResults a ResultsVisualization para evitar conflicto con vista
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -79,17 +97,17 @@ import type { TabType } from './ResultsTabs';
 import { ResultsTabs } from './ResultsTabs';
 
 /**
- * Props del componente AnalysisResults
+ * Props del componente ResultsVisualization
  */
-export interface AnalysisResultsProps {
+export interface ResultsVisualizationProps {
   /** Datos procesados (opcional, útil para testing) */
   data?: ProcessedAnalysisData;
 }
 
 /**
- * Componente principal de vista de resultados
+ * Componente principal de visualización de resultados
  */
-export function AnalysisResults({ data: propData }: Readonly<AnalysisResultsProps>) {
+export function ResultsVisualization({ data: propData }: Readonly<ResultsVisualizationProps>) {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
@@ -124,59 +142,59 @@ export function AnalysisResults({ data: propData }: Readonly<AnalysisResultsProp
           return;
         }
 
-        // Análisis anónimo: cargar desde state de navegación o sessionStorage
-        if (isAnonymous) {
-          // Primero intentar desde navigation state
-          const navigationData = location.state?.analysisData as ProcessedAnalysisData | undefined;
+        // 🔄 PRIORIDAD 1: Intentar cargar desde sessionStorage (sobrevive a recargas)
+        const sessionStorageKey = isAnonymous
+          ? ANONYMOUS_RESULTS_KEY
+          : `accessibility_results_${id}`;
 
-          if (navigationData) {
-            setProcessedData(navigationData);
-
-            // Guardar en sessionStorage para persistencia temporal
-            sessionStorage.setItem(
-              ANONYMOUS_RESULTS_KEY,
-              JSON.stringify({
-                timestamp: new Date().toISOString(),
-                data: navigationData,
-              }),
+        const cachedData = sessionStorage.getItem(sessionStorageKey);
+        if (cachedData) {
+          try {
+            const parsed = JSON.parse(cachedData) as ProcessedAnalysisData;
+            console.log(
+              '✅ Datos cargados desde sessionStorage:',
+              isAnonymous ? 'anónimo' : `ID ${id}`,
             );
-          } else {
-            // Intentar recuperar desde sessionStorage
-            const stored = sessionStorage.getItem(ANONYMOUS_RESULTS_KEY);
-            if (stored) {
-              const parsed = JSON.parse(stored);
-              setProcessedData(parsed.data);
-            } else {
-              setError(
-                t(
-                  'analysis.results.errors.noAnonymousResults',
-                  'No se encontraron resultados de análisis anónimo',
-                ),
-              );
-            }
+            setProcessedData(parsed);
+            setIsLoading(false);
+            return;
+          } catch {
+            console.warn('⚠️ Error al parsear sessionStorage, continuando con otras fuentes...');
+            sessionStorage.removeItem(sessionStorageKey);
           }
+        }
 
+        // 🔄 PRIORIDAD 2: Datos desde navigation state (análisis recién completado)
+        const navigationData = location.state?.analysisData as ProcessedAnalysisData | undefined;
+        if (navigationData) {
+          console.log(
+            '✅ Datos cargados desde navigation state:',
+            isAnonymous ? 'anónimo' : `ID ${id}`,
+          );
+          setProcessedData(navigationData);
+
+          // Guardar en sessionStorage para futuras recargas
+          sessionStorage.setItem(sessionStorageKey, JSON.stringify(navigationData));
           setIsLoading(false);
           return;
         }
 
-        // Análisis autenticado: cargar desde API (TODO: implementar)
-        if (id) {
-          // TODO: Implementar carga desde API
-          // const response = await analysisService.getById(id);
-          // setProcessedData(response.data);
-
+        // Análisis anónimo sin datos disponibles
+        if (isAnonymous) {
           setError(
             t(
-              'analysis.results.errors.authenticatedNotImplemented',
-              'Carga de análisis autenticados aún no implementada',
+              'analysis.results.errors.noAnonymousResults',
+              'Los resultados de análisis anónimos no están disponibles. Por favor, ejecuta un nuevo análisis.',
             ),
           );
           setIsLoading(false);
           return;
         }
 
-        setError(t('analysis.results.errors.noAnalysisId', 'ID de análisis no proporcionado'));
+        // Sin datos en ninguna fuente
+        setError(
+          t('analysis.results.errors.noData', 'No se encontraron datos de análisis disponibles'),
+        );
         setIsLoading(false);
       } catch (err) {
         setError(
@@ -455,4 +473,4 @@ export function AnalysisResults({ data: propData }: Readonly<AnalysisResultsProp
   );
 }
 
-export default AnalysisResults;
+export default ResultsVisualization;
