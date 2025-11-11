@@ -237,6 +237,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import type { EnrichedAnalysisData } from '@/types/analysis-results.types';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 /**
  * Props para ResultsExportButtons
@@ -2290,12 +2291,13 @@ export function ResultsExportButtons({
       });
     } catch (error) {
       console.error(`Error exportando ${format}:`, error);
-      // Toast de error
+      // Toast de error con mensaje del backend
+      const errorMessage = ErrorHandler.extractErrorMessage(
+        error,
+        'Ocurrió un error inesperado al generar el archivo',
+      );
       toast.error(`❌ Error al exportar ${format.toUpperCase()}`, {
-        description:
-          error instanceof Error
-            ? error.message
-            : 'Ocurrió un error inesperado al generar el archivo',
+        description: errorMessage,
         duration: 5000,
       });
     } finally {

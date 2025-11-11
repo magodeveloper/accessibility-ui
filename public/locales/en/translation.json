@@ -25,7 +25,20 @@
     "unexpectedError": "An unexpected error has occurred. We recommend returning to the main page.",
     "somethingWrong": "Oops! Something went wrong",
     "goHome": "Go to Home",
-    "retry": "Retry"
+    "retry": "Retry",
+    "http": {
+      "400": "The submitted data is not valid",
+      "401": "You are not authorized to perform this action",
+      "403": "You do not have permission to access this resource",
+      "404": "The requested resource was not found",
+      "409": "The resource already exists",
+      "422": "The data could not be processed",
+      "429": "Too many requests, please try again later",
+      "500": "Internal server error",
+      "502": "Service temporarily unavailable",
+      "503": "Service unavailable",
+      "504": "Request timeout"
+    }
   },
 
   "errorBoundary": {
@@ -486,6 +499,9 @@
     "restored": "Preferences restored to default values",
     "success": "Preferences updated successfully",
     "error": "Failed to update preferences",
+    "emailChanged": "Email updated",
+    "emailChangedMessage": "Your email has been updated. You must sign in again with your new email",
+    "loginWithNewEmail": "Please sign in with your new email address",
 
     "validation": {
       "invalidWcagVersion": "Invalid WCAG version. Must be 2.0, 2.1 or 2.2",
@@ -832,16 +848,23 @@
     "title": "Analysis History",
     "description": "History of all accessibility analyses performed",
     "search": {
-      "placeholder": "Search",
+      "placeholder": "Search by ID, URL, date, or tool...",
       "button": "Search"
     },
     "table": {
-      "id": "Analysis Identifier",
+      "id": "ID",
       "date": "Date",
+      "url": "URL/Source",
+      "tool": "Tool",
+      "wcag": "WCAG",
+      "duration": "Duration",
+      "violations": "Violations",
+      "summary": "Summary",
       "status": "Status",
       "actions": "Actions"
     },
     "status": {
+      "success": "Success",
       "completed": "Completed",
       "warning": "With warnings",
       "error": "Error"
@@ -849,11 +872,22 @@
     "actions": {
       "view": "View"
     },
+    "error": {
+      "title": "Error loading history",
+      "message": "Could not retrieve analysis history. Please try again.",
+      "retry": "Retry"
+    },
+    "empty": {
+      "title": "You have no saved analyses",
+      "message": "Perform your first accessibility analysis to start building your history.",
+      "action": "Perform analysis"
+    },
     "noResults": "No results found",
-    "noResultsDesc": "Try different search terms",
+    "noResultsDesc": "Try different search terms or clear the filter.",
+    "clearSearch": "Clear search",
     "info": {
       "title": "Information:",
-      "description": "This history shows all accessibility analyses performed. You can search by ID, date, or analyzed URL."
+      "description": "Showing {{count}} analyses. Click \"View\" to check the full details."
     }
   },
   "help": {

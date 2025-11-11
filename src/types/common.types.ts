@@ -202,15 +202,24 @@ export interface ApiResponse<T = unknown> {
  * Estructura de error de la API
  *
  * @interface ApiError
- * @property {string} message - Mensaje descriptivo del error
+ * @property {string} [message] - Mensaje descriptivo del error
+ * @property {string} [error] - Mensaje de error alternativo
+ * @property {string} [title] - Título del error (formato ProblemDetails)
+ * @property {string} [detail] - Detalle del error (formato ProblemDetails)
  * @property {string} [code] - Código de error (ej: 'VALIDATION_ERROR')
+ * @property {string[] | Record<string, string[]>} [errors] - Errores de validación
  * @property {Record<string, unknown>} [details] - Detalles adicionales del error
  *
  */
 export interface ApiError {
-  message: string;
+  message?: string;
+  error?: string;
+  title?: string;
+  detail?: string;
   code?: string;
+  errors?: string[] | Record<string, string[]>;
   details?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 // ===============================

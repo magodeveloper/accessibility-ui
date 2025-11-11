@@ -45,6 +45,7 @@ import TextField from '@mui/material/TextField';
 import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { useNotify } from '@/hooks/useNotify';
@@ -52,6 +53,7 @@ import { usePreferences } from '@/hooks/usePreferences';
 import { useUsers } from '@/hooks/useUsers';
 import { useAuthStore } from '@/store/authStore';
 import { usePreferencesStore } from '@/store/preferencesStore';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 /**
  * Schema de validación para el formulario de preferencias
@@ -92,8 +94,9 @@ type PreferenceFormData = z.infer<typeof preferenceSchema>;
  */
 export const PreferenceForm = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { updateUserWithPreferences } = useUsers();
-  const { user: currentUser, preferences: authPreferences } = useAuthStore();
+  const { user: currentUser, preferences: authPreferences, logout } = useAuthStore();
   const { preferences, resetPreferences } = usePreferences();
   const { updateMultiplePreferences } = usePreferencesStore();
   const notify = useNotify();
@@ -157,6 +160,9 @@ export const PreferenceForm = () => {
   const onSubmit = async (data: PreferenceFormData) => {
     setIsLoading(true);
 
+    // Detectar si el email ha cambiado
+    const emailChanged = data.email !== currentUser?.email;
+
     try {
       // 1. Actualizar inmediatamente el store local para cambios visuales instantáneos
       updateMultiplePreferences({
@@ -194,23 +200,43 @@ export const PreferenceForm = () => {
         {
           onSuccess: () => {
             notify.showSuccess(t('preferences.success'), t('preferences.successMessage'));
-            // Limpiar campos de contraseña después de éxito
-            reset({
-              ...data,
-              password: '',
-              confirm_password: '',
-            });
+
+            // Si el email cambió, cerrar sesión y redirigir al login
+            if (emailChanged) {
+              notify.showInfo(t('preferences.emailChanged'), t('preferences.emailChangedMessage'));
+
+              // Esperar 2 segundos para que el usuario vea el mensaje
+              setTimeout(async () => {
+                await logout();
+                navigate('/login', {
+                  replace: true,
+                  state: {
+                    message: t('preferences.loginWithNewEmail'),
+                    newEmail: data.email,
+                  },
+                });
+              }, 2000);
+            } else {
+              // Limpiar campos de contraseña después de éxito
+              reset({
+                ...data,
+                password: '',
+                confirm_password: '',
+              });
+            }
           },
           onError: (error: Error) => {
-            notify.showError(t('preferences.error'), error.message || t('preferences.serverError'));
+            const errorMessage = ErrorHandler.extractErrorMessage(
+              error,
+              t('preferences.serverError'),
+            );
+            notify.showError(t('preferences.error'), errorMessage);
           },
         },
       );
     } catch (error) {
-      notify.showError(
-        t('preferences.error'),
-        error instanceof Error ? error.message : t('preferences.serverError'),
-      );
+      const errorMessage = ErrorHandler.extractErrorMessage(error, t('preferences.serverError'));
+      notify.showError(t('preferences.error'), errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -223,10 +249,8 @@ export const PreferenceForm = () => {
       resetPreferences();
       notify.showInfo(t('preferences.restored'), t('preferences.restoredMessage'));
     } catch (error) {
-      notify.showError(
-        t('preferences.restoreError'),
-        error instanceof Error ? error.message : t('preferences.serverError'),
-      );
+      const errorMessage = ErrorHandler.extractErrorMessage(error, t('preferences.serverError'));
+      notify.showError(t('preferences.restoreError'), errorMessage);
     } finally {
       setIsRestoring(false);
     }

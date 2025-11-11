@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useNotify } from '@/hooks/useNotify';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 const forgotSchema = z.object({
   email: z.string().email('forgot.errors.email'),
@@ -41,10 +42,8 @@ export const ForgotPasswordForm = () => {
       notify.showSuccess(t('forgot.success'), t('forgot.successMessage'));
     } catch (error) {
       console.error('Recover password error:', error);
-      notify.showError(
-        t('forgot.error'),
-        error instanceof Error ? error.message : t('forgot.serverError'),
-      );
+      const errorMessage = ErrorHandler.extractErrorMessage(error, t('forgot.serverError'));
+      notify.showError(t('forgot.error'), errorMessage);
     } finally {
       setIsLoading(false);
     }

@@ -292,13 +292,74 @@ export function compareTools(data: ProcessedAnalysisData): ToolsComparison | nul
  * Enriquece los datos de análisis con todas las métricas y agrupaciones
  */
 export function enrichAnalysisData(data: ProcessedAnalysisData): EnrichedAnalysisData {
-  return {
+  console.log('🔵 ===== INICIO enrichAnalysisData =====');
+  console.log('📥 INPUT - ProcessedAnalysisData ESTRUCTURA:');
+  console.log('  - metadata:', Object.keys(data.metadata));
+  console.log('  - combinedStats:', data.combinedStats);
+  console.log('  - errorsByType:', {
+    violations: data.errorsByType.violations.length,
+    passes: data.errorsByType.passes.length,
+    incomplete: data.errorsByType.incomplete.length,
+    inapplicable: data.errorsByType.inapplicable.length,
+    needsReview: data.errorsByType.needsReview.length,
+    recommendations: data.errorsByType.recommendations.length,
+  });
+  console.log('  - errorsByImpact:', {
+    critical: data.errorsByImpact.critical.length,
+    serious: data.errorsByImpact.serious.length,
+    moderate: data.errorsByImpact.moderate.length,
+    minor: data.errorsByImpact.minor.length,
+  });
+  console.log('  - errorsByWCAG:', Object.keys(data.errorsByWCAG).length, 'criterios');
+  console.log('  - allErrors:', data.allErrors.length, 'items');
+  console.log('  - analysisId:', data.analysisId);
+  console.log('  - isAnonymous:', data.isAnonymous);
+
+  // Muestra ejemplo de un item completo con todos sus detalles
+  if (data.allErrors.length > 0) {
+    console.log('📋 EJEMPLO DE ITEM COMPLETO (primer error):');
+    console.log(JSON.stringify(data.allErrors[0], null, 2));
+  }
+
+  const metrics = calculateMetrics(data);
+  console.log('📊 METRICS calculadas:', metrics);
+
+  const groupedByPriority = groupByPriority(data);
+  console.log('🎯 GROUPED BY PRIORITY:', {
+    mustFix: groupedByPriority.mustFix.length,
+    shouldFix: groupedByPriority.shouldFix.length,
+    couldFix: groupedByPriority.couldFix.length,
+  });
+
+  const topIssues = getTopIssues(data);
+  console.log('🔝 TOP ISSUES:', topIssues);
+
+  const toolsComparison = compareTools(data);
+  console.log('⚙️ TOOLS COMPARISON:', toolsComparison);
+
+  const enrichedData = {
     ...data,
-    metrics: calculateMetrics(data),
-    groupedByPriority: groupByPriority(data),
-    topIssues: getTopIssues(data),
-    toolsComparison: compareTools(data),
+    metrics,
+    groupedByPriority,
+    topIssues,
+    toolsComparison,
   };
+
+  console.log('📤 OUTPUT - EnrichedAnalysisData ESTRUCTURA:');
+  console.log('  ✅ Todos los datos originales de ProcessedAnalysisData se mantienen (spread)');
+  console.log('  ✅ errorsByType con', data.errorsByType.violations.length, 'violations');
+  console.log(
+    '  ✅ Cada violation tiene:',
+    data.errorsByType.violations[0]?.nodes?.length || 0,
+    'nodos (ejemplo)',
+  );
+  console.log('  ✅ + metrics agregados');
+  console.log('  ✅ + groupedByPriority agregado');
+  console.log('  ✅ + topIssues agregado');
+  console.log('  ✅ + toolsComparison agregado');
+  console.log('🔵 ===== FIN enrichAnalysisData =====');
+
+  return enrichedData;
 }
 
 // ===============================

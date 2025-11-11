@@ -206,15 +206,64 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error: AxiosError<ApiError>) => {
+    // Extraer mensaje de error del backend
+    const extractErrorMessage = (error: AxiosError<ApiError>): string => {
+      const data = error.response?.data;
+
+      if (!data) {
+        return error.message || 'Error de comunicación';
+      }
+
+      // Intentar extraer mensaje en diferentes formatos
+      if (typeof data === 'string') {
+        return data;
+      }
+
+      if (data.message) {
+        return data.message;
+      }
+
+      if (data.error) {
+        return data.error;
+      }
+
+      if ('title' in data && data.title) {
+        const title = String(data.title);
+        const detail = 'detail' in data && data.detail ? String(data.detail) : '';
+        return detail ? `${title}: ${detail}` : title;
+      }
+
+      if ('errors' in data && data.errors) {
+        const errors = data.errors;
+        if (Array.isArray(errors)) {
+          return errors.join(', ');
+        } else if (typeof errors === 'object' && errors !== null) {
+          const errorMessages = Object.values(errors).flat();
+          return errorMessages.join(', ');
+        }
+      }
+
+      return error.message || 'Error desconocido';
+    };
+
+    const errorMessage = extractErrorMessage(error);
+
     // Log de errores (solo en desarrollo para detalles completos)
     if (import.meta.env.DEV) {
       console.error(`❌ API Error: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
         status: error.response?.status,
         data: error.response?.data,
         message: error.message,
+        extractedMessage: errorMessage,
         timestamp: new Date().toISOString(),
       });
     }
+
+    // Crear un error enriquecido con el mensaje extraído del backend
+    const enrichedError = error as AxiosError<ApiError> & {
+      extractedMessage?: string;
+    };
+    enrichedError.extractedMessage = errorMessage;
 
     // ===================================================================
     // POLÍTICA DE NOTIFICACIONES SIMPLIFICADA
@@ -277,7 +326,7 @@ apiClient.interceptors.response.use(
       toast.error(i18n.t('api.errors.requestConfig'));
     }
 
-    return Promise.reject(error);
+    return Promise.reject(enrichedError);
   },
 );
 

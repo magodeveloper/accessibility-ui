@@ -37,6 +37,7 @@ import { z } from 'zod';
 
 import { useNotify } from '@/hooks/useNotify';
 import { useUsers } from '@/hooks/useUsers';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 /**
  * Schema de validación para el formulario de registro
@@ -117,8 +118,11 @@ export const RegisterForm = () => {
             }, 1500);
           },
           onError: (error: Error) => {
-            // Mostrar error al usuario
-            const errorMessage = error.message || t('register.errors.generic');
+            // Extraer mensaje del backend usando ErrorHandler
+            const errorMessage = ErrorHandler.extractErrorMessage(
+              error,
+              t('register.errors.generic'),
+            );
             showError(t('register.errors.title'), errorMessage);
           },
         },

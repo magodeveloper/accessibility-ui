@@ -25,7 +25,20 @@
     "unexpectedError": "Ha ocurrido un error inesperado. Te recomendamos volver a la página principal.",
     "somethingWrong": "¡Ups! Algo no funcionó",
     "goHome": "Ir a Inicio",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "http": {
+      "400": "Los datos enviados no son válidos",
+      "401": "No tiene autorización para realizar esta acción",
+      "403": "No tiene permisos para acceder a este recurso",
+      "404": "El recurso solicitado no fue encontrado",
+      "409": "El recurso ya existe",
+      "422": "Los datos no pudieron ser procesados",
+      "429": "Demasiadas solicitudes, intente más tarde",
+      "500": "Error interno del servidor",
+      "502": "Servicio no disponible temporalmente",
+      "503": "Servicio no disponible",
+      "504": "Tiempo de espera agotado"
+    }
   },
 
   "errorBoundary": {
@@ -392,7 +405,7 @@
   "register": {
     "title": "Registro de usuario",
     "subtitle": "Crea una nueva cuenta para comenzar",
-    "nickname": "Apodo (opcional)",
+    "nickname": "Nickname (opcional)",
     "name": "Nombre",
     "lastname": "Apellido",
     "email": "Correo electrónico",
@@ -487,6 +500,9 @@
     "restored": "Preferencias restauradas a los valores predeterminados",
     "success": "Preferencias actualizadas correctamente",
     "error": "Error al actualizar las preferencias",
+    "emailChanged": "Email actualizado",
+    "emailChangedMessage": "Tu correo electrónico ha sido actualizado. Debes iniciar sesión nuevamente con tu nuevo email",
+    "loginWithNewEmail": "Por favor inicia sesión con tu nuevo correo electrónico",
 
     "validation": {
       "invalidWcagVersion": "Versión WCAG inválida. Debe ser 2.0, 2.1 o 2.2",
@@ -833,16 +849,23 @@
     "title": "Historial de análisis",
     "description": "Historial de todos los análisis de accesibilidad realizados",
     "search": {
-      "placeholder": "Buscar",
+      "placeholder": "Buscar por ID, URL, fecha o herramienta...",
       "button": "Buscar"
     },
     "table": {
-      "id": "Identificador del análisis",
+      "id": "ID",
       "date": "Fecha",
+      "url": "URL/Origen",
+      "tool": "Herramienta",
+      "wcag": "WCAG",
+      "duration": "Duración",
+      "violations": "Violaciones",
+      "summary": "Resumen",
       "status": "Estado",
       "actions": "Acciones"
     },
     "status": {
+      "success": "Exitoso",
       "completed": "Completado",
       "warning": "Con advertencias",
       "error": "Error"
@@ -850,11 +873,22 @@
     "actions": {
       "view": "Ver"
     },
+    "error": {
+      "title": "Error al cargar el historial",
+      "message": "No se pudo obtener el historial de análisis. Por favor, intenta nuevamente.",
+      "retry": "Reintentar"
+    },
+    "empty": {
+      "title": "No tienes análisis guardados",
+      "message": "Realiza tu primer análisis de accesibilidad para comenzar a construir tu historial.",
+      "action": "Realizar análisis"
+    },
     "noResults": "No se encontraron resultados",
-    "noResultsDesc": "Prueba con diferentes términos de búsqueda",
+    "noResultsDesc": "Prueba con diferentes términos de búsqueda o limpia el filtro.",
+    "clearSearch": "Limpiar búsqueda",
     "info": {
       "title": "Información:",
-      "description": "Este historial muestra todos los análisis de accesibilidad realizados. Puedes buscar por ID, fecha o URL analizada."
+      "description": "Mostrando {{count}} análisis. Haz clic en \"Ver\" para consultar los detalles completos."
     }
   },
   "help": {

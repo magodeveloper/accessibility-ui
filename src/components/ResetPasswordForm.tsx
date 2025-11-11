@@ -14,6 +14,7 @@ import { z } from 'zod';
 
 import { useNotify } from '@/hooks/useNotify';
 import { useUsers } from '@/hooks/useUsers';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 const resetSchema = z
   .object({
@@ -67,10 +68,8 @@ export const ResetPasswordForm = () => {
       }, 2000);
     } catch (error) {
       console.error('Reset password error:', error);
-      notify.showError(
-        t('reset.error'),
-        error instanceof Error ? error.message : t('reset.serverError'),
-      );
+      const errorMessage = ErrorHandler.extractErrorMessage(error, t('reset.serverError'));
+      notify.showError(t('reset.error'), errorMessage);
     } finally {
       setIsLoading(false);
     }

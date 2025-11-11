@@ -37,6 +37,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { z } from 'zod';
 
 import { useAuth } from '@/hooks/useAuth';
+import { ErrorHandler } from '@/utils/errorHandler';
 
 const LoginIcon = LoginIconMui;
 
@@ -90,24 +91,8 @@ const LoginForm = () => {
         // Login falló - el error ya fue manejado por useAuth
       }
     } catch (error: unknown) {
-      // Extraer y traducir el mensaje de error
-      let errorMessage = t('login.errors.generic');
-
-      if (error && typeof error === 'object') {
-        // Error de Axios con response.data
-        if ('response' in error && error.response && typeof error.response === 'object') {
-          const response = error.response as { data?: { message?: string; error?: string } };
-          if (response.data?.message) {
-            errorMessage = response.data.message;
-          } else if (response.data?.error) {
-            errorMessage = response.data.error;
-          }
-        }
-        // Error estándar con message
-        else if ('message' in error && typeof error.message === 'string') {
-          errorMessage = error.message;
-        }
-      }
+      // Usar ErrorHandler para extraer el mensaje del backend
+      const errorMessage = ErrorHandler.extractErrorMessage(error, t('login.errors.generic'));
 
       setError(errorMessage);
     } finally {

@@ -214,6 +214,19 @@ export function ResultsVisualization({ data: propData }: Readonly<ResultsVisuali
   // Enriquecer datos
   const enrichmentResult = useAnalysisEnrichment(processedData);
 
+  // Log del resultado final para debugging
+  useEffect(() => {
+    if (enrichmentResult) {
+      console.log('🟡 ===== ResultsVisualization - Enrichment Result =====');
+      console.log('✅ enrichedData disponible:', !!enrichmentResult.enrichedData);
+      console.log('✅ impactChartData disponible:', !!enrichmentResult.impactChartData);
+      console.log('✅ topIssuesChartData disponible:', !!enrichmentResult.topIssuesChartData);
+      console.log('✅ hasData:', enrichmentResult.hasData);
+      console.log('✅ hasMultipleTools:', enrichmentResult.hasMultipleTools);
+      console.log('🟡 ===== Fin ResultsVisualization Log =====');
+    }
+  }, [enrichmentResult]);
+
   // Aplicar filtros a los errores según el tab activo
   const filteredErrors = useMemo(() => {
     if (!enrichmentResult?.enrichedData) return [];

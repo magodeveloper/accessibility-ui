@@ -102,9 +102,46 @@ class GatewayClient {
       return response.data;
     } catch (error: unknown) {
       const axiosError = error as {
-        response?: { status?: number; data?: unknown };
+        response?: {
+          status?: number;
+          data?: {
+            message?: string;
+            error?: string;
+            errors?: string[] | Record<string, string[]>;
+            title?: string;
+            detail?: string;
+            [key: string]: unknown;
+          };
+        };
         message?: string;
       };
+
+      // Extraer mensaje de error del backend
+      let errorMessage = 'Error de comunicación con el servidor';
+
+      if (axiosError.response?.data) {
+        const errorData = axiosError.response.data;
+
+        // Intentar extraer mensaje en diferentes formatos posibles
+        if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.error) {
+          errorMessage = errorData.error;
+        } else if (errorData.title) {
+          const detail = errorData.detail ? `: ${errorData.detail}` : '';
+          errorMessage = `${errorData.title}${detail}`;
+        } else if (errorData.errors) {
+          // Manejar errores de validación (array o objeto)
+          if (Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.join(', ');
+          } else if (typeof errorData.errors === 'object') {
+            const errorMessages = Object.values(errorData.errors).flat();
+            errorMessage = errorMessages.join(', ');
+          }
+        }
+      }
 
       // Log detallado del error
       console.error('❌ Gateway Error:', {
@@ -114,18 +151,21 @@ class GatewayClient {
         error: axiosError.message || 'Unknown error',
         status: axiosError.response?.status,
         data: axiosError.response?.data,
+        extractedMessage: errorMessage,
       });
 
-      // Si hay una respuesta del servidor, preservar el error original
-      // para que los componentes puedan extraer el mensaje correcto
-      if (axiosError.response) {
-        // El error ya contiene la respuesta del microservicio
-        // simplemente lo propagamos sin modificar
-        throw error;
-      }
+      // Crear un error enriquecido con el mensaje del backend
+      const enrichedError = new Error(errorMessage) as Error & {
+        response?: typeof axiosError.response;
+        status?: number;
+        originalError?: unknown;
+      };
 
-      // Si no hay respuesta (error de red), lanzar error genérico
-      throw new Error(axiosError.message || 'Network error');
+      enrichedError.response = axiosError.response;
+      enrichedError.status = axiosError.response?.status;
+      enrichedError.originalError = error;
+
+      throw enrichedError;
     }
   }
 

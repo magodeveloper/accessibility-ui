@@ -69,6 +69,7 @@ import { analysisService as analysisGatewayService } from '@/api/services/analys
 import { useAuth } from '@/hooks/useAuth';
 import i18n from '@/i18n/config';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
+import { ErrorHandler } from '@/utils/errorHandler';
 import { SecureStorage } from '@/utils/secureStorage';
 
 import type {
@@ -304,7 +305,13 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
         });
       }
 
+      console.log('🟢 ===== INICIO processGatewayResponse =====');
+      console.log('📥 Gateway Response:', JSON.stringify(response, null, 2));
+
       const processedData = processGatewayResponse(response);
+
+      console.log('📤 ProcessedAnalysisData:', JSON.stringify(processedData, null, 2));
+      console.log('🟢 ===== FIN processGatewayResponse =====');
 
       setState({
         isSubmitting: false,
@@ -335,10 +342,11 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
         }
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : i18n.t('analysis.errors.unknown', 'Error desconocido');
+      // Extraer mensaje de error del backend usando el handler
+      const errorMessage = ErrorHandler.extractErrorMessage(
+        error,
+        i18n.t('analysis.errors.unknown', 'Error desconocido'),
+      );
 
       setState({
         isSubmitting: false,

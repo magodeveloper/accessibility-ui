@@ -73,7 +73,12 @@ export function useAnalysisEnrichment(
   // Enriquecer datos (memoizado para evitar recálculos)
   const enrichedData = useMemo(() => {
     if (!data) return null;
-    return enrichAnalysisData(data);
+
+    console.log('🟣 ===== useAnalysisEnrichment - Llamando enrichAnalysisData =====');
+    const result = enrichAnalysisData(data);
+    console.log('🟣 ===== useAnalysisEnrichment - Resultado obtenido =====');
+
+    return result;
   }, [data]);
 
   // Preparar datos para gráficos (memoizado)
