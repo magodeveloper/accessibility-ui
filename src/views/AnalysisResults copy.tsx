@@ -6,7 +6,7 @@
 
 import { Box, Card, CardContent, Chip, Container, Divider, Stack, Typography } from '@mui/material';
 
-import { ImpactDistributionChart, MetricCard, TopIssuesChart } from '@/components/analysis/results';
+import { ImpactDistributionChart, MetricCard, TopIssuesChart } from '@/components/analysis';
 import { MainLayout } from '@/components/MainLayout';
 
 // Datos para gráfico de distribución de impacto

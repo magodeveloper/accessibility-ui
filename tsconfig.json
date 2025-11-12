@@ -24,6 +24,5 @@
     "forceConsistentCasingInFileNames": true,
     "strict": true
   },
-  "include": ["src/**/*.{ts,tsx,js,jsx}"],
-  "exclude": ["node_modules", "dist", "src/**/*.test.*", "src/**/*.spec.*"]
+  "include": ["src/**/*.{ts,tsx,js,jsx}"]
 }

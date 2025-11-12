@@ -694,7 +694,84 @@
         "noAnonymousResults": "Anonymous analysis results are not available. Please run a new analysis.",
         "noData": "No analysis data found",
         "loadFailed": "Failed to load results"
+      },
+      "error": {
+        "title": "Error",
+        "message": "Could not load results",
+        "backButton": "← Back to Analysis",
+        "retryButton": "Retry"
+      },
+      "resultsTable": {
+        "level": "Level",
+        "viewOfficialDocumentation": "View official documentation",
+        "wcagCriterionInfo": "WCAG criterion information {{code}}"
+      },
+      "summary": {
+        "mainMetrics": "Main Metrics",
+        "accessibilityScore": "Accessibility Score",
+        "totalErrors": "Total Errors",
+        "criticalCount": "{{count}} critical",
+        "testsExecuted": "Tests Executed",
+        "successfulRate": "{{rate}}% successful",
+        "wcagCompliance": "WCAG Compliance",
+        "errorsByPriority": "Errors by Priority",
+        "mustFix": "Must Fix",
+        "mustFixDesc": "Critical and Serious",
+        "shouldFix": "Should Fix",
+        "shouldFixDesc": "Moderate",
+        "couldFix": "Could Fix",
+        "couldFixDesc": "Minor",
+        "impactDistributionTitle": "Distribution by Impact Level",
+        "topIssuesTitle": "Top 10 Most Frequent Errors",
+        "toolsComparison": "Tools Comparison",
+        "commonErrors": "Common Errors",
+        "agreementRate": "{{rate}}% agreement",
+        "axeOnly": "Axe Core Only",
+        "ibmOnly": "IBM Equal Access Only"
+      },
+      "header": {
+        "home": "Home",
+        "analysis": "Analysis",
+        "history": "History",
+        "results": "Results",
+        "analysisNumber": "Analysis #{{id}}",
+        "backToAnalysis": "Back to Analysis",
+        "backToHistory": "Back to History",
+        "generalInfo": "General Information",
+        "axeCore": "Axe-core",
+        "ibmEqualAccess": "IBM Equal Access",
+        "analysisResults": "Analysis Results",
+        "duration": "Duration: {{duration}}",
+        "realtimeAlert": "Real-time results - {{status}}",
+        "realtimeNotSaved": "Not saved (anonymous user)",
+        "realtimeSaved": "Saved to database",
+        "sessionAlert": "Results retrieved from local cache (anonymous user)",
+        "fetchAlert": "Results loaded from history",
+        "metricsTitle": "Metrics Summary - {{tool}}",
+        "metricsNotAvailable": "{{tool}} metrics will be displayed after full analysis.",
+        "violations": "Violations",
+        "incomplete": "Incomplete",
+        "passes": "Passes",
+        "inapplicable": "Inapplicable"
+      },
+      "charts": {
+        "impact": {
+          "noData": "No data to display",
+          "tooltip": "{{value}} errors ({{percentage}}%)"
+        }
       }
+    },
+    "wcagPrinciples": {
+      "title": "Distribution by WCAG Principles",
+      "description": "Errors grouped by the four WCAG principles (POUR)",
+      "perceivable": "Perceivable",
+      "operable": "Operable",
+      "understandable": "Understandable",
+      "robust": "Robust",
+      "noErrors": "No accessibility errors found",
+      "errors": "Errors",
+      "totalErrors": "Total errors: {{count}}",
+      "errorsLabel": "Number of Errors"
     }
   },
 
@@ -756,20 +833,60 @@
     "excel": "Export as Excel",
     "pdf": "Export as PDF",
     "html": "Export as HTML",
+    "csv": "Export as CSV",
+
+    "generating": "Generating {{format}} file...",
+    "generatingWithColumns": "Generating {{format}} file with {{count}} columns...",
+    "exported": "{{format}} file exported successfully",
+    "downloaded": "Downloaded: {{filename}}",
+    "columnsInfo": "{{count}} columns included • {{errors}} errors exported",
+    "viewHistory": "View history",
+    "errorExporting": "Error exporting {{format}}",
+    "errorUnexpected": "An unexpected error occurred while generating the file",
+    "cancelled": "Export cancelled",
+    "cancelledDescription": "No file was generated",
+    "historyCleared": "History cleared",
+    "historyClearedDescription": "All exports have been removed from history",
+    "historyAriaLabel": "View export history",
+
+    "columnSelector": {
+      "title": "Select Columns to Export",
+      "subtitle": "Choose which information you want to include in your {{format}} file",
+      "selectedCount": "{{count}} of {{total}} columns selected",
+      "requiredNote": "Columns marked with * are required",
+      "selectAll": "Select All",
+      "deselectOptional": "Deselect Optional",
+      "cancel": "Cancel",
+      "confirm": "Export {{format}} ({{count}} columns)"
+    },
+
+    "history": {
+      "title": "Export History",
+      "subtitle": "Last {{count}} exports performed",
+      "empty": {
+        "title": "No recent exports",
+        "description": "Exports will appear here automatically"
+      },
+      "columns": "{{count}} columns",
+      "clearHistory": "Clear history",
+      "close": "Close history"
+    },
 
     "success": {
       "title": "Export Successful",
       "json": "JSON export completed",
       "excel": "Excel export completed",
       "pdf": "PDF export completed",
-      "html": "HTML export completed"
+      "html": "HTML export completed",
+      "csv": "CSV export completed"
     },
     "error": {
       "title": "Export Error",
       "json": "Failed to export JSON",
       "excel": "Failed to export Excel",
       "pdf": "Failed to export PDF",
-      "html": "Failed to export HTML"
+      "html": "Failed to export HTML",
+      "csv": "Failed to export CSV"
     },
 
     "reportTitle": "Accessibility Report",
@@ -783,15 +900,154 @@
     },
 
     "columns": {
+      "id": "ID",
+      "tool": "Tool",
+      "type": "Type",
+      "impact": "Impact",
+      "description": "Description",
+      "wcagVersion": "WCAG Version",
+      "wcagLevel": "WCAG Level",
+      "wcagCriterion": "WCAG Criterion",
+      "nodes": "Affected Nodes",
+      "helpUrl": "Help URL",
       "ruleId": "Rule ID",
       "message": "Message",
       "level": "Level",
       "snippet": "HTML Snippet",
       "path": "Element Path",
-      "wcagLevel": "WCAG Level",
       "wcagCriteria": "WCAG Criteria",
-      "wcagVersions": "WCAG Versions",
-      "tool": "Tool"
+      "wcagVersions": "WCAG Versions"
+    },
+
+    "tools": {
+      "axe-core": "Axe Core",
+      "equal-access": "IBM Equal Access",
+      "both": "Both"
+    },
+
+    "notAvailable": "N/A",
+
+    "sheets": {
+      "reportTitle": "WEB ACCESSIBILITY REPORT",
+      "summary": "Executive Summary",
+      "topIssues": "Top Issues",
+      "allErrors": "All Errors",
+      "wcagCompliance": "WCAG Compliance",
+      "impactDistribution": "Impact Distribution",
+      "trend": "Top Issues Trend"
+    },
+
+    "labels": {
+      "generalInfo": "GENERAL INFORMATION",
+      "analysisId": "Analysis ID",
+      "anonymous": "Anonymous",
+      "inputType": "Input Type",
+      "tool": "Tool",
+      "duration": "Duration",
+      "date": "Date",
+      "mainMetrics": "MAIN METRICS",
+      "accessibilityScore": "Accessibility Score",
+      "totalErrors": "Total Errors",
+      "criticalErrors": "Critical Errors",
+      "testsExecuted": "Tests Executed",
+      "testsPassed": "Tests Passed",
+      "successRate": "Success Rate (%)",
+      "errorsByPriority": "ERRORS BY PRIORITY",
+      "mustFix": "Must Fix (Critical+Serious)",
+      "shouldFix": "Should Fix (Moderate)",
+      "couldFix": "Could Fix (Minor)",
+      "errorsByCategory": "ERRORS BY CATEGORY",
+      "violations": "Violations",
+      "incomplete": "Incomplete",
+      "passes": "Passes",
+      "inapplicable": "Inapplicable",
+      "position": "Position",
+      "rule": "Rule",
+      "description": "Description",
+      "impactLevel": "Impact",
+      "occurrences": "Occurrences",
+      "percentage": "Percentage",
+      "wcagCriterion": "WCAG Criterion",
+      "wcagLevel": "WCAG Level",
+      "wcagLevelA": "Level A",
+      "wcagLevelAA": "Level AA",
+      "wcagLevelAAA": "Level AAA",
+      "passed": "Passed",
+      "failed": "Failed",
+      "impactLevelLabel": "Impact Level",
+      "quantity": "Quantity",
+      "trendTitle": "📊 TOP ISSUES TREND"
+    },
+
+    "htmlLabels": {
+      "title": "Accessibility Report",
+      "reportTitle": "Web Accessibility Report",
+      "generatedOn": "Generated on",
+      "critical": "critical",
+      "successful": "successful",
+      "criticalSerious": "Critical + Serious",
+      "moderate": "Moderate",
+      "minor": "Minor",
+      "topIssuesTitle": "Top 10 Most Frequent Issues",
+      "category": "Category",
+      "description": "Description",
+      "violationsDesc": "Errors that must be fixed",
+      "incompleteDesc": "Need manual review",
+      "passesDesc": "Successful tests",
+      "inapplicableDesc": "Not applicable",
+      "footerTitle": "Report generated by Accessibility Analysis Tool",
+      "footerDisclaimer": "© 2025 - This report is informational only and should be verified by a web accessibility specialist"
+    },
+
+    "pdfLabels": {
+      "reportTitle": "Web Accessibility Report",
+      "generatedOn": "Generated on",
+      "generalInfo": "General Information",
+      "analysisId": "Analysis ID",
+      "anonymous": "Anonymous",
+      "inputType": "Input Type",
+      "tool": "Tool",
+      "duration": "Duration",
+      "mainMetrics": "Main Metrics",
+      "accessibilityScore": "Accessibility Score",
+      "totalErrors": "Total Errors",
+      "testsExecuted": "Tests Executed",
+      "successRate": "Success Rate",
+      "errorsByPriority": "Errors by Priority",
+      "mustFix": "Must Fix",
+      "shouldFix": "Should Fix",
+      "couldFix": "Could Fix",
+      "criticalSerious": "Critical + Serious",
+      "moderate": "Moderate",
+      "minor": "Minor",
+      "topIssuesTitle": "Top 10 Most Frequent Errors",
+      "position": "#",
+      "rule": "Rule",
+      "impact": "Impact",
+      "occurrences": "Occurrences",
+      "percentage": "Percentage",
+      "categorySummary": "Summary by Category",
+      "category": "Category",
+      "quantity": "Quantity",
+      "violations": "Violations",
+      "incomplete": "Incomplete",
+      "passes": "Passes",
+      "inapplicable": "Inapplicable",
+      "pageOf": "Page {current} of {total}",
+      "impactDistribution": "Impact Distribution",
+      "topFiveIssues": "Top 5 Errors",
+      "scoresTrend": "Score and Success Rate",
+      "wcagCompliance": "WCAG Compliance",
+      "toolDistribution": "Distribution by Tool",
+      "critical": "Critical",
+      "serious": "Serious",
+      "levelA": "Level A",
+      "levelAA": "Level AA",
+      "levelAAA": "Level AAA",
+      "score": "Score",
+      "errors": "Errors",
+      "axeCore": "Axe Core",
+      "equalAccess": "IBM Equal Access"
     }
   },
 
@@ -928,8 +1184,32 @@
     "impactChart": "Issues by Impact Level",
     "filters": {
       "expand": "Expand filters",
+      "collapse": "Collapse filters",
       "title": "Result filters",
-      "showing": "Showing filtered results"
+      "showing": "Showing filtered results",
+      "search": {
+        "label": "Search",
+        "placeholder": "Search by rule name or description..."
+      },
+      "impact": {
+        "label": "Impact Level",
+        "all": "All levels",
+        "critical": "Critical",
+        "serious": "Serious",
+        "moderate": "Moderate",
+        "minor": "Minor"
+      },
+      "tool": {
+        "label": "Tool",
+        "all": "All tools",
+        "axe": "Axe Core",
+        "ibm": "IBM Equal Access"
+      },
+      "activeCount": "{{count}} active filters",
+      "activeCount_one": "{{count}} active filter",
+      "activeCount_other": "{{count}} active filters",
+      "clear": "Clear filters",
+      "results": "Showing {{filtered}} of {{total}} results"
     },
     "search": "Search issues...",
     "filterByType": "Filter by Type",
@@ -948,6 +1228,10 @@
     "wcagGuide": "WCAG Guide",
     "exportOptions": "Export Options",
     "tabs": {
+      "summary": {
+        "label": "Summary",
+        "description": "Overview with charts and metrics"
+      },
       "violations": {
         "label": "Violations",
         "description": "Errors that must be fixed"
@@ -966,7 +1250,12 @@
       },
       "total": "Total",
       "rules": "rules",
-      "noData": "No {{tab}} to display"
+      "noData": "No {{tab}} to display",
+      "quickStats": "Quick Statistics",
+      "totalItems": "Total items",
+      "uniqueRules": "Unique rules",
+      "avgPerRule": "Average per rule",
+      "topRules": "Top 3 Most Frequent Rules"
     },
     "chart": {
       "noData": "No data to display",

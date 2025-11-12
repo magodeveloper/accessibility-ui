@@ -36,7 +36,7 @@ import Typography from '@mui/material/Typography';
 import { useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
-import { AnalysisResultsForm } from '@/components/analysis/results';
+import { AnalysisResultsForm } from '@/components/analysis';
 import { MainLayout } from '@/components/MainLayout';
 import { useAnalysisById } from '@/hooks/useAnalysis';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
@@ -53,29 +53,44 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     return null;
   }
 
-  // Si no hay resultJson, intentar reconstruir desde results
   let processedData: ProcessedAnalysisData | null = null;
 
-  // CASO 1: Si existe resultJson, parsearlo directamente
+  // CASO 1: Si existe resultJson, parsearlo y validar estructura completa
   if (analysis.resultJson) {
     try {
-      processedData = JSON.parse(analysis.resultJson) as ProcessedAnalysisData;
+      const parsedData = JSON.parse(analysis.resultJson) as ProcessedAnalysisData;
 
       console.log('✅ resultJson parseado exitosamente');
       console.log('🔍 Validando estructura del processedData parseado:', {
-        hasMetadata: !!processedData.metadata,
-        hasCombinedStats: !!processedData.combinedStats,
-        hasErrorsByType: !!processedData.errorsByType,
-        hasAllErrors: !!processedData.allErrors,
+        hasMetadata: !!parsedData.metadata,
+        hasCombinedStats: !!parsedData.combinedStats,
+        hasErrorsByType: !!parsedData.errorsByType,
+        hasAllErrors: !!parsedData.allErrors,
+        hasAnalysisId: !!parsedData.analysisId,
+        hasTimestamp: !!parsedData.timestamp,
       });
 
-      // Validar que tenga la estructura completa
-      if (!processedData.metadata) {
-        console.warn('⚠️ resultJson no tiene metadata, reconstruyendo desde results');
-        // No hacer return, continuar al CASO 2
-      } else {
-        console.log('✅ resultJson válido, usando directamente');
+      // Validar que tenga TODAS las propiedades requeridas
+      const isValidStructure =
+        parsedData.metadata &&
+        parsedData.combinedStats &&
+        parsedData.errorsByType &&
+        parsedData.allErrors &&
+        parsedData.errorsByImpact &&
+        parsedData.errorsByWCAG;
+
+      if (isValidStructure) {
+        console.log('✅ resultJson válido con estructura completa');
+        // Asegurar que tenga analysisId y timestamp
+        processedData = {
+          ...parsedData,
+          analysisId: parsedData.analysisId || analysis.id,
+          timestamp: parsedData.timestamp || analysis.dateAnalysis,
+          isAnonymous: false,
+        };
         return processedData;
+      } else {
+        console.warn('⚠️ resultJson no tiene estructura completa, reconstruyendo desde results');
       }
     } catch (error) {
       console.warn('⚠️ Error al parsear resultJson, reconstruyendo desde results:', error);
@@ -108,27 +123,30 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     duration: analysis.durationMs || 0,
   };
 
-  // Agregar stats de herramientas si están disponibles
-  if (analysis.axeViolations !== null) {
+  // ✅ CRÍTICO: Agregar stats de herramientas SIEMPRE basándonos en tool usado
+  // Esto asegura que todos los componentes tengan los datos necesarios
+  if (tool === 'axe-core' || tool === 'both') {
     metadata['axe-core'] = {
-      violations: analysis.axeViolations || 0,
-      needsReview: analysis.axeNeedsReview || 0,
-      recommendations: analysis.axeRecommendations || 0,
-      passes: analysis.axePasses || 0,
-      incomplete: analysis.axeIncomplete || 0,
-      inapplicable: analysis.axeInapplicable || 0,
+      violations: analysis.axeViolations ?? 0,
+      needsReview: analysis.axeNeedsReview ?? 0,
+      recommendations: analysis.axeRecommendations ?? 0,
+      passes: analysis.axePasses ?? 0,
+      incomplete: analysis.axeIncomplete ?? 0,
+      inapplicable: analysis.axeInapplicable ?? 0,
     };
+    console.log('✅ metadata["axe-core"] agregado:', metadata['axe-core']);
   }
 
-  if (analysis.eaViolations !== null) {
+  if (tool === 'equal-access' || tool === 'both') {
     metadata['equal-access'] = {
-      violations: analysis.eaViolations || 0,
-      needsReview: analysis.eaNeedsReview || 0,
-      recommendations: analysis.eaRecommendations || 0,
-      passes: analysis.eaPasses || 0,
-      incomplete: analysis.eaIncomplete || 0,
-      inapplicable: analysis.eaInapplicable || 0,
+      violations: analysis.eaViolations ?? 0,
+      needsReview: analysis.eaNeedsReview ?? 0,
+      recommendations: analysis.eaRecommendations ?? 0,
+      passes: analysis.eaPasses ?? 0,
+      incomplete: analysis.eaIncomplete ?? 0,
+      inapplicable: analysis.eaInapplicable ?? 0,
     };
+    console.log('✅ metadata["equal-access"] agregado:', metadata['equal-access']);
   }
 
   // Reconstruir allErrors desde results (esto es una aproximación)
@@ -215,9 +233,12 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     hasErrorsByImpact: !!errorsByImpact,
     hasErrorsByWCAG: !!errorsByWCAG,
     allErrorsCount: allErrors.length,
+    hasAxeMetadata: !!metadata['axe-core'],
+    hasIbmMetadata: !!metadata['equal-access'],
+    toolUsed: metadata.tool,
   });
 
-  return {
+  const finalData: ProcessedAnalysisData = {
     metadata,
     combinedStats,
     errorsByType,
@@ -230,6 +251,21 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     requestId: `hist-${analysis.id}`,
     timestamp: analysis.dateAnalysis,
   };
+
+  console.log('📦 Estructura final de ProcessedAnalysisData para historial:', {
+    metadata: finalData.metadata,
+    'metadata[axe-core]': finalData.metadata['axe-core'],
+    'metadata[equal-access]': finalData.metadata['equal-access'],
+    combinedStatsTotal: finalData.combinedStats.total,
+    combinedStatsByTool: finalData.combinedStats.byTool,
+    errorsByTypeKeys: Object.keys(finalData.errorsByType),
+    violationsCount: finalData.errorsByType.violations.length,
+    incompleteCount: finalData.errorsByType.incomplete.length,
+    passesCount: finalData.errorsByType.passes.length,
+    inapplicableCount: finalData.errorsByType.inapplicable.length,
+  });
+
+  return finalData;
 };
 
 const AnalysisResults = () => {
@@ -288,11 +324,18 @@ const AnalysisResults = () => {
       console.log('🔍 processedData después de conversión:', {
         isNull: processedData === null,
         hasMetadata: processedData?.metadata !== undefined,
+        hasAxeMetadata: processedData?.metadata?.['axe-core'] !== undefined,
+        hasIbmMetadata: processedData?.metadata?.['equal-access'] !== undefined,
+        hasCombinedStats: processedData?.combinedStats !== undefined,
+        hasErrorsByType: processedData?.errorsByType !== undefined,
+        toolUsed: processedData?.metadata?.tool,
         metadata: processedData?.metadata,
+        'metadata[axe-core]': processedData?.metadata?.['axe-core'],
+        'metadata[equal-access]': processedData?.metadata?.['equal-access'],
       });
 
       if (processedData) {
-        console.log('✅ Conversión exitosa - Usando AnalysisResultsForm');
+        console.log('✅ Conversión exitosa - Datos completos para AnalysisResultsForm');
         return { displayData: processedData, dataSource: 'fetch' as const };
       } else {
         console.error('❌ Error al convertir CompleteAnalysis');

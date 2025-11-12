@@ -12,10 +12,12 @@ export default defineConfig(
       ...sharedTestConfig,
       name: 'unit',
 
-      // Solo archivos que no contengan "integration" en el nombre
+      // Solo archivos que no contengan "integration" en el nombre, excluyendo E2E
       include: [
         'src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
         '!src/**/*.integration.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+        '!src/__tests__/e2e/**',
+        '!src/__tests__/load/**',
       ],
 
       // Coverage configuration
@@ -23,6 +25,7 @@ export default defineConfig(
         provider: 'v8',
         reporter: ['text', 'json', 'html', 'lcov'],
         reportsDirectory: './coverage/unit',
+        include: ['src/**/*.{js,ts,jsx,tsx}'],
         exclude: [...sharedCoverageExclude, 'src/**/*.integration.{test,spec}.{js,ts,jsx,tsx}'],
         thresholds: {
           statements: 85,

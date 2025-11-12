@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './src/__tests__/e2e',
 
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -96,8 +96,8 @@ export default defineConfig({
   outputDir: 'test-results/',
 
   /* Global setup and teardown */
-  globalSetup: './e2e/global-setup.ts',
-  globalTeardown: './e2e/global-teardown.ts',
+  globalSetup: './src/__tests__/e2e/global-setup.ts',
+  globalTeardown: './src/__tests__/e2e/global-teardown.ts',
 
   /* Test timeout */
   timeout: 30000,

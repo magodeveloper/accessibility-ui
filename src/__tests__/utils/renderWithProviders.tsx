@@ -73,5 +73,8 @@ export * from '@testing-library/react';
 // Override render method
 export { customRender as render };
 
+// Export with alias for compatibility
+export { customRender as renderWithProviders };
+
 // Export utilities
 export { AllTheProviders, createTestQueryClient };

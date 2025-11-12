@@ -22,14 +22,16 @@ class MockIntersectionObserver implements IntersectionObserver {
 }
 (
   globalThis as typeof globalThis & { IntersectionObserver: typeof IntersectionObserver }
-).IntersectionObserver = MockIntersectionObserver;
+).IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
 
 // Mock ResizeObserver
-(globalThis as typeof globalThis & { ResizeObserver: unknown }).ResizeObserver = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+class MockResizeObserver implements ResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+(globalThis as typeof globalThis & { ResizeObserver: typeof ResizeObserver }).ResizeObserver =
+  MockResizeObserver as unknown as typeof ResizeObserver;
 
 // Mock matchMedia
 Object.defineProperty(globalThis, 'matchMedia', {
