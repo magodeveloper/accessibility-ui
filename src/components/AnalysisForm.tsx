@@ -249,67 +249,61 @@ import { CodeViewer } from '@/components/CodeViewer';
 import { useAnalysisSubmit } from '@/hooks/useAnalysis';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferences } from '@/hooks/usePreferences';
-import { convertLegacyFormData } from '@/types/analysis.types';
 
 /**
  * Zod validation schema for the accessibility analysis form.
  *
  * @description
  * Defines the structure and validation rules for analysis form data:
- * - Validates content type selection (URL or HTML)
- * - Ensures URL is valid when content_type is 'URL' using regex pattern
- * - Validates HTML content contains basic HTML tags when content_type is 'HTML'
+ * - Validates input type selection (url or html)
+ * - Ensures URL is valid when inputType is 'url' using regex pattern
+ * - Validates HTML content contains basic HTML tags when inputType is 'html'
  * - Validates tool selection and WCAG configuration
  *
- * @property {('URL'|'HTML')} content_type - Type of content to analyze
- * @property {string} [source_url] - URL to analyze (required when content_type is 'URL')
- * @property {string} [content_input] - HTML content to analyze (required when content_type is 'HTML')
- * @property {('axe_core'|'equal_access'|'both')} tool_used - Accessibility testing tool(s) to use
- * @property {('2.0'|'2.1'|'2.2')} wcag_version - WCAG version to test against
- * @property {('A'|'AA'|'AAA')} wcag_level - WCAG conformance level
+ * @property {('url'|'html')} inputType - Type of content to analyze
+ * @property {string} value - URL or HTML content to analyze
+ * @property {('axe-core'|'equal-access'|'both')} tool - Accessibility testing tool(s) to use
+ * @property {('2.0'|'2.1'|'2.2')} wcagVersion - WCAG version to test against
+ * @property {('A'|'AA'|'AAA')} wcagLevel - WCAG conformance level
+ * @property {boolean} cumulativeWcag - Whether to use cumulative WCAG criteria
  *
  * @see {@link https://github.com/colinhacks/zod|Zod Documentation}
  * @see {@link https://www.w3.org/WAI/WCAG21/quickref/|WCAG Quick Reference}
  */
 const schema = z
   .object({
-    content_type: z.enum(['URL', 'HTML']),
-    source_url: z
-      .string()
-      .optional()
-      .refine(
-        val => {
-          if (!val) return true; // Allow empty string
-          // Comprehensive URL regex pattern
-          const urlPattern =
-            /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&/=]*)$/;
-          return urlPattern.test(val);
-        },
-        {
-          message: 'analysis.errors.invalid_url',
-        },
-      ),
-    content_input: z.string().optional(),
-    tool_used: z.enum(['axe_core', 'equal_access', 'both']), // Valores correctos del backend
-    wcag_version: z.enum(['2.0', '2.1', '2.2']),
-    wcag_level: z.enum(['A', 'AA', 'AAA']),
+    inputType: z.enum(['url', 'html']),
+    value: z.string(),
+    tool: z.enum(['axe-core', 'equal-access', 'both']),
+    wcagVersion: z.enum(['2.0', '2.1', '2.2']),
+    wcagLevel: z.enum(['A', 'AA', 'AAA']),
+    cumulativeWcag: z.boolean(),
   })
   .superRefine((data, ctx) => {
-    if (data.content_type === 'URL' && !data.source_url) {
-      ctx.addIssue({
-        path: ['source_url'],
-        code: 'custom',
-        message: 'analysis.errors.required_url',
-      });
-    }
-    if (data.content_type === 'HTML') {
-      if (
-        !data.content_input ||
-        !data.content_input.includes('<') ||
-        !data.content_input.includes('>')
-      ) {
+    if (data.inputType === 'url') {
+      if (!data.value) {
         ctx.addIssue({
-          path: ['content_input'],
+          path: ['value'],
+          code: 'custom',
+          message: 'analysis.errors.required_url',
+        });
+        return;
+      }
+      // Comprehensive URL regex pattern
+      const urlPattern =
+        /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&/=]*)$/;
+      if (!urlPattern.test(data.value)) {
+        ctx.addIssue({
+          path: ['value'],
+          code: 'custom',
+          message: 'analysis.errors.invalid_url',
+        });
+      }
+    }
+    if (data.inputType === 'html') {
+      if (!data.value || !data.value.includes('<') || !data.value.includes('>')) {
+        ctx.addIssue({
+          path: ['value'],
           code: 'custom',
           message: 'analysis.errors.invalid_html',
         });
@@ -450,27 +444,29 @@ export const AnalysisForm = () => {
    * CRITICAL: Memoization prevents infinite re-render loops by ensuring
    * the defaultValues object reference remains stable across renders.
    *
-   * For authenticated users: Uses their saved preferences (wcagVersion, wcagLevel)
-   * For anonymous users: Uses default values (2.1, AA)
+   * For authenticated users: Uses their saved preferences (wcagVersion, wcagLevel, cumulativeWcag)
+   * For anonymous users: Uses default values (2.1, AA, true)
    *
    * @type {Partial<AnalysisFormData>}
-   * @memoized Dependencies: [isAuthenticated, preferences?.wcagVersion, preferences?.wcagLevel]
+   * @memoized Dependencies: [isAuthenticated, preferences?.wcagVersion, preferences?.wcagLevel, preferences?.cumulativeWcag]
    *
    * @default
-   * - content_type: 'URL'
-   * - tool_used: 'both'
-   * - wcag_version: User preference or '2.1' (anonymous)
-   * - wcag_level: User preference or 'AA' (anonymous)
+   * - inputType: 'url'
+   * - tool: 'both'
+   * - wcagVersion: User preference or '2.1' (anonymous)
+   * - wcagLevel: User preference or 'AA' (anonymous)
+   * - cumulativeWcag: User preference or true (anonymous)
    */
   const defaultValues = useMemo(
     () => ({
-      content_type: 'URL' as const,
-      tool_used: 'both' as const,
-      wcag_version:
+      inputType: 'url' as const,
+      tool: 'both' as const,
+      wcagVersion:
         (isAuthenticated && (preferences?.wcagVersion as '2.0' | '2.1' | '2.2')) ||
         ('2.1' as const),
-      wcag_level:
+      wcagLevel:
         (isAuthenticated && (preferences?.wcagLevel as 'A' | 'AA' | 'AAA')) || ('AA' as const),
+      cumulativeWcag: true,
     }),
     [isAuthenticated, preferences?.wcagVersion, preferences?.wcagLevel],
   );
@@ -500,20 +496,20 @@ export const AnalysisForm = () => {
   // ==================== Watched Form Fields ====================
 
   /**
-   * Currently selected content type (URL or HTML).
+   * Currently selected input type (url or html).
    * Used for conditional rendering of input fields.
    *
-   * @type {('URL' | 'HTML')}
+   * @type {('url' | 'html')}
    */
-  const contentType = useWatch({ control, name: 'content_type' });
+  const inputType = useWatch({ control, name: 'inputType' });
 
   /**
-   * Current HTML content input value.
+   * Current content value (URL or HTML).
    * Used to show/hide the HTML preview accordion.
    *
    * @type {string | undefined}
    */
-  const contentInput = useWatch({ control, name: 'content_input' });
+  const value = useWatch({ control, name: 'value' });
 
   // ==================== Form Submission Handler ====================
 
@@ -527,33 +523,30 @@ export const AnalysisForm = () => {
    *
    * @description
    * Processes the form submission:
-   * 1. Converts legacy form format to new Gateway format
-   * 2. Submits to Gateway via useAnalysisSubmit hook
-   * 3. Hook handles authentication detection (anonymous vs authenticated)
-   * 4. Hook navigates to results page automatically
-   * 5. Hook displays toast notifications
+   * 1. Submits form data directly to Gateway via useAnalysisSubmit hook
+   * 2. Hook handles authentication detection (anonymous vs authenticated)
+   * 3. Hook navigates to results page automatically
+   * 4. Hook displays toast notifications
    *
    * @throws {Error} Handled internally by useAnalysisSubmit hook
    *
    * @example
    * ```typescript
    * const data: AnalysisFormData = {
-   *   content_type: 'URL',
-   *   source_url: 'https://example.com',
-   *   tool_used: 'both',
-   *   wcag_version: '2.1',
-   *   wcag_level: 'AA'
+   *   inputType: 'url',
+   *   value: 'https://example.com',
+   *   tool: 'both',
+   *   wcagVersion: '2.1',
+   *   wcagLevel: 'AA',
+   *   cumulativeWcag: true
    * };
    * await onSubmit(data);
    * // Hook handles navigation to results page
    * ```
    */
   const onSubmit = async (data: AnalysisFormData) => {
-    // Convertir formato legacy del formulario al formato del Gateway
-    const gatewayFormData = convertLegacyFormData(data);
-
-    // Enviar análisis (el hook maneja autenticación, navegación y notificaciones)
-    await submitAnalysis(gatewayFormData);
+    // Enviar análisis directamente (el hook maneja autenticación, navegación y notificaciones)
+    await submitAnalysis(data);
   };
 
   // ==================== Component Render ====================
@@ -662,12 +655,12 @@ export const AnalysisForm = () => {
           {t('analysis.form.content_type')}
         </FormLabel>
         <Controller
-          name="content_type"
+          name="inputType"
           control={control}
           render={({ field }) => (
             <RadioGroup row {...field} sx={{ gap: 2 }}>
               <FormControlLabel
-                value="URL"
+                value="url"
                 control={<Radio />}
                 label={t('analysis.form.url')}
                 sx={{
@@ -675,10 +668,10 @@ export const AnalysisForm = () => {
                   m: 0,
                   p: 1.5,
                   border: '2px solid',
-                  borderColor: field.value === 'URL' ? 'primary.main' : 'divider',
+                  borderColor: field.value === 'url' ? 'primary.main' : 'divider',
                   borderRadius: 1.5,
                   bgcolor:
-                    field.value === 'URL' ? alpha(theme.palette.primary.main, 0.05) : 'transparent',
+                    field.value === 'url' ? alpha(theme.palette.primary.main, 0.05) : 'transparent',
                   transition: 'all 0.2s ease',
                   '&:hover': {
                     borderColor: 'primary.main',
@@ -687,7 +680,7 @@ export const AnalysisForm = () => {
                 }}
               />
               <FormControlLabel
-                value="HTML"
+                value="html"
                 control={<Radio />}
                 label={t('analysis.form.html')}
                 sx={{
@@ -695,10 +688,10 @@ export const AnalysisForm = () => {
                   m: 0,
                   p: 1.5,
                   border: '2px solid',
-                  borderColor: field.value === 'HTML' ? 'primary.main' : 'divider',
+                  borderColor: field.value === 'html' ? 'primary.main' : 'divider',
                   borderRadius: 1.5,
                   bgcolor:
-                    field.value === 'HTML'
+                    field.value === 'html'
                       ? alpha(theme.palette.primary.main, 0.05)
                       : 'transparent',
                   transition: 'all 0.2s ease',
@@ -720,20 +713,20 @@ export const AnalysisForm = () => {
        *
        * @field source_url
        * @type string (URL format)
-       * @validation Required when content_type is 'URL'
+       * @validation Required when inputType is 'url'
        * @icon LinkIcon - Visual indicator for URL input
        */}
-      {contentType === 'URL' && (
+      {inputType === 'url' && (
         <Controller
-          name="source_url"
+          name="value"
           control={control}
           render={({ field }) => (
             <TextField
               {...field}
               label={t('analysis.form.source_url')}
               fullWidth
-              error={!!errors.source_url}
-              helperText={errors.source_url && t(errors.source_url.message ?? '')}
+              error={!!errors.value}
+              helperText={errors.value && t(errors.value.message ?? '')}
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
@@ -768,15 +761,15 @@ export const AnalysisForm = () => {
        * - Real-time validation for HTML structure
        * - Collapsible preview accordion with syntax highlighting
        *
-       * @field content_input
+       * @field value
        * @type string (HTML content)
-       * @validation Required when content_type is 'HTML', must contain '<' and '>'
+       * @validation Required when inputType is 'html', must contain '<' and '>'
        * @minRows 6 - Provides adequate space for HTML input
        */}
-      {contentType === 'HTML' && (
+      {inputType === 'html' && (
         <>
           <Controller
-            name="content_input"
+            name="value"
             control={control}
             render={({ field }) => (
               <TextField
@@ -785,8 +778,8 @@ export const AnalysisForm = () => {
                 fullWidth
                 multiline
                 minRows={6}
-                error={!!errors.content_input}
-                helperText={errors.content_input && t(errors.content_input.message ?? '')}
+                error={!!errors.value}
+                helperText={errors.value && t(errors.value.message ?? '')}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 2,
@@ -808,7 +801,7 @@ export const AnalysisForm = () => {
            *
            * @description
            * Collapsible preview panel that displays entered HTML with syntax highlighting.
-           * Only shown when content_input has non-empty trimmed value.
+           * Only shown when value has non-empty trimmed content.
            *
            * @features
            * - Default expanded state for immediate preview
@@ -823,7 +816,7 @@ export const AnalysisForm = () => {
            * - language: 'html'
            * - showLineNumbers: true
            */}
-          {contentInput?.trim() && (
+          {value?.trim() && (
             <Accordion
               defaultExpanded
               sx={{
@@ -869,7 +862,7 @@ export const AnalysisForm = () => {
                   },
                 }}
               >
-                <CodeViewer code={contentInput.trim()} language="html" showLineNumbers />
+                <CodeViewer code={value.trim()} language="html" showLineNumbers />
               </AccordionDetails>
             </Accordion>
           )}
@@ -894,7 +887,7 @@ export const AnalysisForm = () => {
        * @see {@link https://www.ibm.com/able/toolkit/tools|IBM Equal Access}
        */}
       <Controller
-        name="tool_used"
+        name="tool"
         control={control}
         render={({ field }) => (
           <FormControl
@@ -923,8 +916,8 @@ export const AnalysisForm = () => {
               {t('analysis.form.tool_used')}
             </FormLabel>
             <Select {...field}>
-              <MenuItem value="axe_core">{t('analysis.form.axe_core')}</MenuItem>
-              <MenuItem value="equal_access">{t('analysis.form.equal_access')}</MenuItem>
+              <MenuItem value="axe-core">{t('analysis.form.axe_core')}</MenuItem>
+              <MenuItem value="equal-access">{t('analysis.form.equal_access')}</MenuItem>
               <MenuItem value="both">{t('analysis.form.both_tools')}</MenuItem>
             </Select>
           </FormControl>
@@ -960,7 +953,7 @@ export const AnalysisForm = () => {
        */}
       <>
         <Controller
-          name="wcag_version"
+          name="wcagVersion"
           control={control}
           render={({ field }) => (
             <FormControl
@@ -998,7 +991,7 @@ export const AnalysisForm = () => {
         />
 
         <Controller
-          name="wcag_level"
+          name="wcagLevel"
           control={control}
           render={({ field }) => (
             <FormControl

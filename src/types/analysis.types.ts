@@ -287,40 +287,6 @@ export interface AnalysisFormData {
   cumulativeWcag: boolean;
 }
 
-/**
- * Formato legacy del formulario (usado actualmente en AnalysisForm.tsx)
- * Mantener compatibilidad hasta migración completa
- */
-export interface AnalysisFormDataLegacy {
-  content_type: 'URL' | 'HTML';
-  source_url?: string;
-  content_input?: string;
-  tool_used: 'axe_core' | 'equal_access' | 'both';
-  wcag_version: WCAGVersion;
-  wcag_level: WCAGLevel;
-}
-
-/**
- * Convierte datos del formulario legacy al formato nuevo
- */
-export function convertLegacyFormData(legacy: AnalysisFormDataLegacy): AnalysisFormData {
-  // Mapear tool_used a tool
-  const toolMap: Record<string, 'axe-core' | 'equal-access' | 'both'> = {
-    axe_core: 'axe-core',
-    equal_access: 'equal-access',
-    both: 'both',
-  };
-
-  return {
-    inputType: legacy.content_type === 'URL' ? 'url' : 'html',
-    value: legacy.content_type === 'URL' ? (legacy.source_url ?? '') : (legacy.content_input ?? ''),
-    tool: toolMap[legacy.tool_used] ?? 'axe-core',
-    wcagVersion: legacy.wcag_version,
-    wcagLevel: legacy.wcag_level,
-    cumulativeWcag: true, // Default para legacy forms
-  };
-}
-
 // ===============================
 // INTERFACE PRINCIPAL
 // ===============================
