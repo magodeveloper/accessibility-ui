@@ -6,6 +6,7 @@
  * @description
  * Componente altamente reutilizable que muestra una métrica única con diseño consistente,
  * iconografía opcional y sistema de variantes de color para indicar estado o tipo de métrica.
+ * **CONVERTIDO A MATERIAL-UI** - Sin Tailwind CSS.
  *
  * **Características principales:**
  * - **Diseño minimalista**: Layout limpio enfocado en la métrica principal
@@ -15,7 +16,8 @@
  * - **Descripción opcional**: Texto adicional para contexto extra
  * - **Totalmente tipado**: Props con TypeScript para máxima seguridad
  * - **Responsive**: Se adapta a diferentes tamaños de contenedor
- * - **Customizable**: Permite clases CSS adicionales
+ * - **Material-UI nativo**: Usa Paper, Box, Typography de MUI
+ * - **Sistema de tema**: Integrado con MUI theme palette
  *
  * **Estructura visual:**
  * ```
@@ -28,25 +30,25 @@
  * └─────────────────────────────────┘
  * ```
  *
- * **Sistema de variantes:**
+ * **Sistema de variantes (Material-UI):**
  *
- * | Variante | Color de fondo | Color de borde | Color de texto | Uso típico |
+ * | Variante | Usa MUI palette | Color de fondo | Color de texto | Uso típico |
  * |----------|----------------|----------------|----------------|------------|
- * | `default` | Blanco (#fff) | Gris (#e5e7eb) | Gris (#111827) | Métricas neutras |
- * | `success` | Verde claro (#f0fdf4) | Verde (#bbf7d0) | Verde oscuro (#14532d) | Métricas positivas, scores altos |
- * | `warning` | Amarillo claro (#fefce8) | Amarillo (#fef08a) | Amarillo oscuro (#713f12) | Alertas, métricas medias |
- * | `danger` | Rojo claro (#fef2f2) | Rojo (#fecaca) | Rojo oscuro (#7f1d1d) | Errores críticos, problemas |
- * | `info` | Azul claro (#eff6ff) | Azul (#bfdbfe) | Azul oscuro (#1e3a8a) | Información general |
+ * | `default` | grey[50] | Gris muy claro | text.primary | Métricas neutras |
+ * | `success` | success.light | Verde claro | success.dark | Métricas positivas, scores altos |
+ * | `warning` | warning.light | Amarillo claro | warning.dark | Alertas, métricas medias |
+ * | `danger` | error.light | Rojo claro | error.dark | Errores críticos, problemas |
+ * | `info` | info.light | Azul claro | info.dark | Información general |
  *
- * **Colores de iconos por variante:**
+ * **Colores de iconos por variante (MUI palette):**
  *
- * | Variante | Color del icono | Código hex |
- * |----------|-----------------|------------|
- * | `default` | Gris | #4b5563 |
- * | `success` | Verde | #16a34a |
- * | `warning` | Amarillo | #ca8a04 |
- * | `danger` | Rojo | #dc2626 |
- * | `info` | Azul | #2563eb |
+ * | Variante | Color del icono MUI |
+ * |----------|---------------------|
+ * | `default` | grey[600] |
+ * | `success` | success.main |
+ * | `warning` | warning.main |
+ * | `danger` | error.main |
+ * | `info` | info.main |
  *
  * **Casos de uso comunes:**
  * 1. **Score de accesibilidad**: Muestra el puntaje general (0-100)
@@ -57,17 +59,17 @@
  *
  * **Integración con ResultsSummary:**
  * Este componente es utilizado por `ResultsSummary` para mostrar múltiples
- * métricas en un layout de grid, proporcionando una vista rápida del dashboard.
+ * métricas en un layout de Grid MUI, proporcionando una vista rápida del dashboard.
  *
  * @example
- * // Métrica de éxito con icono
+ * // Métrica de éxito con icono (Material-UI)
  * ```tsx
- * import { CheckCircleIcon } from '@heroicons/react/24/outline';
+ * import CheckCircleIcon from '@mui/icons-material/CheckCircle';
  *
  * <MetricCard
  *   label="Score de Accesibilidad"
  *   value="85/100"
- *   icon={<CheckCircleIcon className="h-5 w-5" />}
+ *   icon={<CheckCircleIcon />}
  *   variant="success"
  *   description="Excelente cumplimiento WCAG"
  * />
@@ -85,26 +87,26 @@
  * ```
  *
  * @example
- * // Métrica de error crítico
+ * // Métrica de error crítico con icono MUI
  * ```tsx
- * import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
+ * import ErrorIcon from '@mui/icons-material/Error';
  *
  * <MetricCard
  *   label="Errores Críticos"
  *   value={7}
- *   icon={<ExclamationTriangleIcon className="h-5 w-5" />}
+ *   icon={<ErrorIcon />}
  *   variant="danger"
  * />
  * ```
  *
  * @example
- * // Métrica informativa con formato personalizado
+ * // Métrica informativa con sx prop personalizado
  * ```tsx
  * <MetricCard
  *   label="Duración del Análisis"
  *   value="2.4s"
  *   variant="info"
- *   className="hover:shadow-lg transition-shadow"
+ *   sx={{ '&:hover': { boxShadow: 3 } }}
  * />
  * ```
  *
@@ -121,10 +123,13 @@
  * @see {@link MetricCardProps} Interface de props del componente
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
+ * @updated 2025-11-11
  */
 
+import { Box, Paper, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 
 /**
@@ -141,48 +146,94 @@ export interface MetricCardProps {
   variant?: 'default' | 'success' | 'warning' | 'danger' | 'info';
   /** Descripción adicional opcional */
   description?: string;
-  /** Clase CSS adicional */
-  className?: string;
+  /** Estilos adicionales usando sx prop de MUI */
+  sx?: SxProps<Theme>;
 }
 
 /**
- * Obtiene las clases CSS según la variante
+ * Obtiene los estilos MUI según la variante
  */
-const getVariantClasses = (variant: MetricCardProps['variant']): string => {
+const getVariantStyles = (variant: MetricCardProps['variant']): SxProps<Theme> => {
+  const baseStyles: SxProps<Theme> = {
+    borderRadius: 2,
+    p: 2,
+    border: 1,
+    transition: 'box-shadow 0.2s ease-in-out',
+  };
+
   switch (variant) {
     case 'success':
-      return 'border-green-200 bg-green-50 text-green-900';
+      return {
+        ...baseStyles,
+        borderColor: 'success.light',
+        bgcolor: '#f0fdf4', // green-50 equivalent
+        color: 'success.dark',
+      };
     case 'warning':
-      return 'border-yellow-200 bg-yellow-50 text-yellow-900';
+      return {
+        ...baseStyles,
+        borderColor: 'warning.light',
+        bgcolor: '#fefce8', // yellow-50 equivalent
+        color: 'warning.dark',
+      };
     case 'danger':
-      return 'border-red-200 bg-red-50 text-red-900';
+      return {
+        ...baseStyles,
+        borderColor: 'error.light',
+        bgcolor: '#fef2f2', // red-50 equivalent
+        color: 'error.dark',
+      };
     case 'info':
-      return 'border-blue-200 bg-blue-50 text-blue-900';
+      return {
+        ...baseStyles,
+        borderColor: 'info.light',
+        bgcolor: '#eff6ff', // blue-50 equivalent
+        color: 'info.dark',
+      };
     default:
-      return 'border-gray-200 bg-white text-gray-900';
+      return {
+        ...baseStyles,
+        borderColor: 'grey.300',
+        bgcolor: 'grey.50',
+        color: 'text.primary',
+      };
   }
 };
 
 /**
- * Obtiene las clases CSS del icono según la variante
+ * Obtiene el color del icono según la variante (MUI palette)
  */
-const getIconVariantClasses = (variant: MetricCardProps['variant']): string => {
+const getIconColor = (variant: MetricCardProps['variant']): string => {
   switch (variant) {
     case 'success':
-      return 'text-green-600';
+      return 'success.main';
     case 'warning':
-      return 'text-yellow-600';
+      return 'warning.main';
     case 'danger':
-      return 'text-red-600';
+      return 'error.main';
     case 'info':
-      return 'text-blue-600';
+      return 'info.main';
     default:
-      return 'text-gray-600';
+      return 'grey.600';
   }
 };
 
 /**
- * Card para mostrar una métrica individual
+ * Card para mostrar una métrica individual con Material-UI
+ *
+ * @component
+ * @example
+ * ```tsx
+ * import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+ *
+ * <MetricCard
+ *   label="Score de Accesibilidad"
+ *   value="85/100"
+ *   icon={<CheckCircleIcon />}
+ *   variant="success"
+ *   description="Excelente cumplimiento WCAG"
+ * />
+ * ```
  */
 export function MetricCard({
   label,
@@ -190,21 +241,73 @@ export function MetricCard({
   icon,
   variant = 'default',
   description,
-  className = '',
+  sx,
 }: Readonly<MetricCardProps>) {
-  const variantClasses = getVariantClasses(variant);
-  const iconClasses = getIconVariantClasses(variant);
+  const variantStyles = getVariantStyles(variant);
+  const iconColor = getIconColor(variant);
 
   return (
-    <div className={`rounded-lg border p-4 ${variantClasses} ${className}`}>
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium opacity-75">{label}</p>
-          <p className="mt-2 text-2xl font-bold">{value}</p>
-          {description && <p className="mt-1 text-xs opacity-70">{description}</p>}
-        </div>
-        {icon && <div className={`ml-3 flex-shrink-0 ${iconClasses}`}>{icon}</div>}
-      </div>
-    </div>
+    <Paper elevation={1} sx={[variantStyles, ...(Array.isArray(sx) ? sx : [sx])]}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Box sx={{ flex: 1 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              fontWeight: 500,
+              opacity: 0.75,
+              mb: 1,
+            }}
+          >
+            {label}
+          </Typography>
+
+          <Typography
+            variant="h4"
+            component="p"
+            sx={{
+              fontWeight: 700,
+              mb: description ? 0.5 : 0,
+            }}
+          >
+            {value}
+          </Typography>
+
+          {description && (
+            <Typography
+              variant="caption"
+              sx={{
+                opacity: 0.7,
+                display: 'block',
+              }}
+            >
+              {description}
+            </Typography>
+          )}
+        </Box>
+
+        {icon && (
+          <Box
+            sx={{
+              ml: 1.5,
+              flexShrink: 0,
+              color: iconColor,
+              display: 'flex',
+              alignItems: 'center',
+              '& > svg': {
+                fontSize: '1.5rem',
+              },
+            }}
+          >
+            {icon}
+          </Box>
+        )}
+      </Box>
+    </Paper>
   );
 }

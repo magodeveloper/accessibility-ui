@@ -228,11 +228,12 @@
  * @see {@link AnalysisResults} Componente padre que orquesta
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0
  * @since 2024-11-09
- * @updated 2024-11-09 - Componente creado con sistema de tabs completo
+ * @updated 2025-11-11 - Convertido a Material-UI, eliminado Tailwind
  */
 
+import { Box, Chip, Paper, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -264,7 +265,7 @@ export interface ResultsTabsProps {
 }
 
 /**
- * Configuración de tabs con internacionalización
+ * Configuración de tabs con Material-UI colors
  */
 const getTabConfig = (t: (key: string) => string) =>
   ({
@@ -272,29 +273,25 @@ const getTabConfig = (t: (key: string) => string) =>
       label: t('results.tabs.violations.label'),
       icon: '🔴',
       description: t('results.tabs.violations.description'),
-      color: 'border-red-500 text-red-700 bg-red-50',
-      activeColor: 'border-red-600 bg-red-600 text-white',
+      color: 'error' as const,
     },
     incomplete: {
       label: t('results.tabs.incomplete.label'),
       icon: '🟡',
       description: t('results.tabs.incomplete.description'),
-      color: 'border-yellow-500 text-yellow-700 bg-yellow-50',
-      activeColor: 'border-yellow-600 bg-yellow-600 text-white',
+      color: 'warning' as const,
     },
     passes: {
       label: t('results.tabs.passes.label'),
       icon: '🟢',
       description: t('results.tabs.passes.description'),
-      color: 'border-green-500 text-green-700 bg-green-50',
-      activeColor: 'border-green-600 bg-green-600 text-white',
+      color: 'success' as const,
     },
     inapplicable: {
       label: t('results.tabs.inapplicable.label'),
       icon: '⚪',
       description: t('results.tabs.inapplicable.description'),
-      color: 'border-gray-400 text-gray-700 bg-gray-50',
-      activeColor: 'border-gray-600 bg-gray-600 text-white',
+      color: 'default' as const,
     },
   }) as const;
 
@@ -361,10 +358,20 @@ export function ResultsTabs({
   const groupedData = groupByRuleId(activeData);
 
   return (
-    <div className="space-y-6">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Tabs Navigation */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-2 overflow-x-auto" aria-label="Tabs">
+      <Box>
+        <Tabs
+          value={activeTab}
+          onChange={(_, newValue) => handleTabChange(newValue as TabType)}
+          aria-label="Tabs de resultados"
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={{
+            borderBottom: 1,
+            borderColor: 'divider',
+          }}
+        >
           {(Object.keys(TAB_CONFIG) as TabType[]).map(tab => {
             const config = TAB_CONFIG[tab];
             let count = 0;
@@ -373,65 +380,83 @@ export function ResultsTabs({
             else if (tab === 'passes') count = passes.length;
             else count = inapplicable.length;
 
-            const isActive = activeTab === tab;
-
             return (
-              <button
+              <Tab
                 key={tab}
-                onClick={() => handleTabChange(tab)}
-                className={`
-                  flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors
-                  ${
-                    isActive
-                      ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800'
-                  }
-                `}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className="text-lg">{config.icon}</span>
-                <span>{config.label}</span>
-                <span
-                  className={`
-                    rounded-full px-2 py-0.5 text-xs font-semibold
-                    ${isActive ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'}
-                  `}
-                >
-                  {count}
-                </span>
-              </button>
+                value={tab}
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box component="span" sx={{ fontSize: '1.125rem' }}>
+                      {config.icon}
+                    </Box>
+                    <span>{config.label}</span>
+                    <Chip label={count} size="small" color={config.color} />
+                  </Box>
+                }
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 'medium',
+                  minHeight: 48,
+                }}
+              />
             );
           })}
-        </nav>
-      </div>
+        </Tabs>
+      </Box>
 
       {/* Tab Content */}
-      <div className="space-y-4">
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* Header con descripción */}
-        <div className="flex items-start justify-between">
-          <div>
-            <h3 className="text-lg font-semibold">{TAB_CONFIG[activeTab].label}</h3>
-            <p className="mt-1 text-sm text-gray-600">{TAB_CONFIG[activeTab].description}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-600">{t('results.tabs.total')}</p>
-            <p className="text-2xl font-bold">{activeData.length}</p>
-            <p className="text-xs text-gray-500">
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 2,
+          }}
+        >
+          <Box>
+            <Typography variant="h6" component="h3" fontWeight="semibold">
+              {TAB_CONFIG[activeTab].label}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {TAB_CONFIG[activeTab].description}
+            </Typography>
+          </Box>
+          <Box sx={{ textAlign: 'right', minWidth: 'fit-content' }}>
+            <Typography variant="body2" color="text.secondary">
+              {t('results.tabs.total')}
+            </Typography>
+            <Typography variant="h4" component="p" fontWeight="bold">
+              {activeData.length}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
               {groupedData.length} {t('results.tabs.rules')}
-            </p>
-          </div>
-        </div>
+            </Typography>
+          </Box>
+        </Box>
 
         {/* Lista de errores agrupados */}
         {groupedData.length === 0 ? (
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-12 text-center">
-            <p className="text-lg font-medium text-gray-600">
+          <Paper
+            elevation={0}
+            sx={{
+              border: 1,
+              borderColor: 'divider',
+              bgcolor: 'grey.50',
+              p: 6,
+              textAlign: 'center',
+            }}
+          >
+            <Typography variant="body1" fontWeight="medium" color="text.secondary">
               {t('results.tabs.noData', { tab: TAB_CONFIG[activeTab].label.toLowerCase() })}
-            </p>
-            <p className="mt-2 text-sm text-gray-500">{TAB_CONFIG[activeTab].description}</p>
-          </div>
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              {TAB_CONFIG[activeTab].description}
+            </Typography>
+          </Paper>
         ) : (
-          <div className="space-y-3">
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             {groupedData.map(group => (
               <ErrorGroupCard
                 key={group.ruleId}
@@ -441,9 +466,9 @@ export function ResultsTabs({
                 type={activeTab}
               />
             ))}
-          </div>
+          </Box>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

@@ -28,7 +28,7 @@ import {
   enrichAnalysisData,
   prepareImpactChartData,
   prepareTopIssuesChartData,
-} from '@/utils/analysis/analysisEnrichment';
+} from '@/utils/analysisEnrichment';
 
 /**
  * Resultado del hook de enriquecimiento

@@ -98,9 +98,6 @@ export * from './result.types';
 /** Reportes y exportaciones */
 export * from './report.types';
 
-/** Historial de operaciones */
-export * from './history.types';
-
 /** Criterios WCAG y estándares de accesibilidad */
 export * from './wcagCriteria.types';
 

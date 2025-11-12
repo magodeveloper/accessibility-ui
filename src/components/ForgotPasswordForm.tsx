@@ -39,7 +39,7 @@ export const ForgotPasswordForm = () => {
       // NOTA: Implementar forgot password API cuando esté disponible
       console.log('Forgot password request for:', data.email);
 
-      notify.showSuccess(t('forgot.success'), t('forgot.successMessage'));
+      notify.showSuccess(t('forgot.success'));
     } catch (error) {
       console.error('Recover password error:', error);
       const errorMessage = ErrorHandler.extractErrorMessage(error, t('forgot.serverError'));

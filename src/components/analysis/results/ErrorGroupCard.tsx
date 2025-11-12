@@ -78,16 +78,29 @@
  * @see {@link TabType} Tipos de categorías de resultados
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
+ * @updated 2025-11-11 - Converted from Tailwind to Material-UI with Accordion
  */
 
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Chip,
+  Link,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GatewayAnalysisResultItem } from '@/types/analysis.types';
 
 import type { TabType } from './ResultsTabs';
+import { WcagBadgeWithTooltip } from './WcagTooltip';
 
 /**
  * Props para ErrorGroupCard
@@ -104,38 +117,53 @@ export interface ErrorGroupCardProps {
 }
 
 /**
- * Obtiene el color según el tipo de error
+ * Obtiene el color del borde izquierdo y el fondo según el tipo de error
  */
-const getTypeColor = (type: TabType): string => {
+const getTypeStyles = (type: TabType) => {
   switch (type) {
     case 'violations':
-      return 'border-l-red-500 bg-red-50';
+      return {
+        borderLeft: '4px solid',
+        borderLeftColor: 'error.main',
+        bgcolor: 'error.lighter',
+      };
     case 'incomplete':
-      return 'border-l-yellow-500 bg-yellow-50';
+      return {
+        borderLeft: '4px solid',
+        borderLeftColor: 'warning.main',
+        bgcolor: 'warning.lighter',
+      };
     case 'passes':
-      return 'border-l-green-500 bg-green-50';
+      return {
+        borderLeft: '4px solid',
+        borderLeftColor: 'success.main',
+        bgcolor: 'success.lighter',
+      };
     case 'inapplicable':
-      return 'border-l-gray-400 bg-gray-50';
     default:
-      return 'border-l-gray-400 bg-gray-50';
+      return {
+        borderLeft: '4px solid',
+        borderLeftColor: 'grey.400',
+        bgcolor: 'grey.50',
+      };
   }
 };
 
 /**
- * Obtiene el color del badge de impacto
+ * Obtiene el color del Chip de impacto
  */
-const getImpactColor = (impact: string): string => {
+const getImpactColor = (impact: string): 'error' | 'warning' | 'info' | 'success' | 'default' => {
   switch (impact) {
     case 'critical':
-      return 'bg-red-600 text-white';
+      return 'error';
     case 'serious':
-      return 'bg-orange-600 text-white';
+      return 'warning';
     case 'moderate':
-      return 'bg-yellow-500 text-white';
+      return 'info';
     case 'minor':
-      return 'bg-blue-500 text-white';
+      return 'success';
     default:
-      return 'bg-gray-500 text-white';
+      return 'default';
   }
 };
 
@@ -158,14 +186,29 @@ export function ErrorGroupCard({
   // Contar nodos afectados totales
   const totalNodes = items.reduce((sum, item) => sum + item.nodes.length, 0);
 
+  const typeStyles = getTypeStyles(type);
+
   return (
-    <div
-      className={`rounded-lg border-l-4 ${getTypeColor(type)} border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md`}
+    <Accordion
+      expanded={isExpanded}
+      onChange={() => setIsExpanded(!isExpanded)}
+      sx={{
+        ...typeStyles,
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 1,
+        boxShadow: 1,
+        '&:hover': {
+          boxShadow: 3,
+        },
+        '&:before': {
+          display: 'none', // Remove default MUI divider
+        },
+      }}
     >
       {/* Header - Siempre visible */}
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-6 py-4 text-left"
+      <AccordionSummary
+        expandIcon={<ExpandMoreIcon />}
         aria-label={
           isExpanded
             ? t('analysis.results.errorGroup.collapse', 'Colapsar detalles de {{help}}', {
@@ -175,163 +218,183 @@ export function ErrorGroupCard({
                 help: firstItem.help,
               })
         }
-        {...(isExpanded ? { 'aria-expanded': true } : { 'aria-expanded': false })}
+        sx={{ px: 3, py: 2 }}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            {/* Título y badges */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-semibold text-gray-900">{firstItem.help}</h4>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${getImpactColor(firstItem.impact)}`}
-              >
-                {firstItem.impact}
-              </span>
-              {firstItem.wcag.level && (
-                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
-                  WCAG {firstItem.wcag.level}
-                </span>
-              )}
-            </div>
-
-            {/* Metadata */}
-            <div className="mt-2 flex items-center gap-4 text-sm text-gray-600">
-              <span>
-                <strong>{count}</strong>{' '}
-                {t('analysis.results.errorGroup.occurrences', {
-                  count,
-                  defaultValue: '{{count}} ocurrencia',
-                  defaultValue_other: '{{count}} ocurrencias',
-                })}
-              </span>
-              <span>
-                <strong>{totalNodes}</strong>{' '}
-                {t('analysis.results.errorGroup.nodes', {
-                  count: totalNodes,
-                  defaultValue: '{{count}} nodo afectado',
-                  defaultValue_other: '{{count}} nodos afectados',
-                })}
-              </span>
-              <span>
-                {firstItem.tool === 'axe-core'
-                  ? t('analysis.results.errorGroup.tools.axe', 'Axe Core')
-                  : t('analysis.results.errorGroup.tools.ibm', 'IBM Equal Access')}
-              </span>
-            </div>
-
-            {/* WCAG Criteria */}
-            {firstItem.wcag.criterion && (
-              <div className="mt-2">
-                <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">
-                  {firstItem.wcag.criterion}
-                </span>
-              </div>
+        <Box sx={{ width: '100%', mr: 2 }}>
+          {/* Título y badges */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
+            <Typography variant="subtitle1" fontWeight="semibold">
+              {firstItem.help}
+            </Typography>
+            <Chip
+              label={firstItem.impact.toUpperCase()}
+              color={getImpactColor(firstItem.impact)}
+              size="small"
+              sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}
+            />
+            {firstItem.wcag.level && (
+              <WcagBadgeWithTooltip error={firstItem} variant="secondary" showFullInfo={true} />
             )}
-          </div>
+          </Box>
 
-          {/* Expand icon */}
-          <div className="flex-shrink-0">
-            <svg
-              className={`h-5 w-5 text-gray-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </div>
-        </div>
-      </button>
+          {/* Metadata */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+            <Typography variant="body2" color="text.secondary">
+              <strong>{count}</strong>{' '}
+              {t('analysis.results.errorGroup.occurrences', {
+                count,
+                defaultValue: '{{count}} ocurrencia',
+                defaultValue_other: '{{count}} ocurrencias',
+              })}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              <strong>{totalNodes}</strong>{' '}
+              {t('analysis.results.errorGroup.nodes', {
+                count: totalNodes,
+                defaultValue: '{{count}} nodo afectado',
+                defaultValue_other: '{{count}} nodos afectados',
+              })}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {firstItem.tool === 'axe-core'
+                ? t('analysis.results.errorGroup.tools.axe', 'Axe Core')
+                : t('analysis.results.errorGroup.tools.ibm', 'IBM Equal Access')}
+            </Typography>
+          </Box>
+
+          {/* WCAG Criteria - with tooltip */}
+          {firstItem.wcag.criterion && (
+            <Box sx={{ mt: 1 }}>
+              <WcagBadgeWithTooltip error={firstItem} variant="outline" showFullInfo={false} />
+            </Box>
+          )}
+        </Box>
+      </AccordionSummary>
 
       {/* Expanded Content */}
-      {isExpanded && (
-        <div className="border-t border-gray-200 px-6 py-4">
-          {/* Help URL */}
-          {firstItem.helpUrl && (
-            <div className="mb-4">
-              <a
-                href={firstItem.helpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800"
-                aria-label={t(
-                  'analysis.results.errorGroup.documentation.aria',
-                  'Ver documentación sobre {{help}}',
-                  { help: firstItem.help },
-                )}
-              >
-                {t('analysis.results.errorGroup.documentation.text', 'Ver documentación')}
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                  />
-                </svg>
-              </a>
-            </div>
-          )}
-
-          {/* Nodos afectados */}
-          <div>
-            <h5 className="mb-2 font-semibold text-gray-900">
-              {t('analysis.results.errorGroup.affectedNodes.title', 'Nodos Afectados')}
-            </h5>
-            <div className="space-y-2">
-              {items.map((item, itemIndex) =>
-                item.nodes.map((node, nodeIndex) => (
-                  <div key={`${itemIndex}-${nodeIndex}`} className="rounded bg-gray-50 p-3 text-sm">
-                    {/* Selector */}
-                    {node.target && node.target.length > 0 && (
-                      <div className="mb-2">
-                        <span className="font-medium text-gray-700">
-                          {t('analysis.results.errorGroup.affectedNodes.selector', 'Selector')}:
-                        </span>
-                        <code className="ml-2 rounded bg-gray-800 px-2 py-0.5 text-xs text-gray-100">
-                          {node.target.join(' > ')}
-                        </code>
-                      </div>
-                    )}
-
-                    {/* HTML */}
-                    {node.html && (
-                      <div className="mb-2">
-                        <span className="font-medium text-gray-700">HTML:</span>
-                        <pre className="mt-1 overflow-x-auto rounded bg-gray-800 p-2 text-xs text-gray-100">
-                          {node.html}
-                        </pre>
-                      </div>
-                    )}
-
-                    {/* Failure Summary */}
-                    {node.failureSummary && (
-                      <div>
-                        <span className="font-medium text-gray-700">
-                          {t('analysis.results.errorGroup.affectedNodes.problem', 'Problema')}:
-                        </span>
-                        <p className="mt-1 text-gray-600">{node.failureSummary}</p>
-                      </div>
-                    )}
-                  </div>
-                )),
+      <AccordionDetails sx={{ px: 3, py: 2, borderTop: 1, borderColor: 'divider' }}>
+        {/* Help URL */}
+        {firstItem.helpUrl && (
+          <Box sx={{ mb: 2 }}>
+            <Link
+              href={firstItem.helpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.5,
+                fontSize: '0.875rem',
+                fontWeight: 'medium',
+              }}
+              aria-label={t(
+                'analysis.results.errorGroup.documentation.aria',
+                'Ver documentación sobre {{help}}',
+                { help: firstItem.help },
               )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            >
+              {t('analysis.results.errorGroup.documentation.text', 'Ver documentación')}
+              <OpenInNewIcon sx={{ fontSize: '1rem' }} />
+            </Link>
+          </Box>
+        )}
+
+        {/* Nodos afectados */}
+        <Box>
+          <Typography variant="subtitle2" fontWeight="semibold" sx={{ mb: 1 }}>
+            {t('analysis.results.errorGroup.affectedNodes.title', 'Nodos Afectados')}
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {items.map((item, itemIndex) =>
+              item.nodes.map((node, nodeIndex) => (
+                <Box
+                  key={`${itemIndex}-${nodeIndex}`}
+                  sx={{
+                    bgcolor: 'grey.50',
+                    borderRadius: 1,
+                    p: 1.5,
+                  }}
+                >
+                  {/* Selector */}
+                  {node.target && node.target.length > 0 && (
+                    <Box sx={{ mb: 1 }}>
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        fontWeight="medium"
+                        color="text.secondary"
+                      >
+                        {t('analysis.results.errorGroup.affectedNodes.selector', 'Selector')}:
+                      </Typography>
+                      <Box
+                        component="code"
+                        sx={{
+                          ml: 1,
+                          px: 1,
+                          py: 0.25,
+                          borderRadius: 0.5,
+                          bgcolor: 'grey.800',
+                          color: 'grey.100',
+                          fontSize: '0.75rem',
+                          fontFamily: 'monospace',
+                        }}
+                      >
+                        {node.target.join(' > ')}
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* HTML */}
+                  {node.html && (
+                    <Box sx={{ mb: 1 }}>
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        fontWeight="medium"
+                        color="text.secondary"
+                      >
+                        HTML:
+                      </Typography>
+                      <Box
+                        component="pre"
+                        sx={{
+                          mt: 0.5,
+                          p: 1,
+                          borderRadius: 0.5,
+                          bgcolor: 'grey.800',
+                          color: 'grey.100',
+                          fontSize: '0.75rem',
+                          fontFamily: 'monospace',
+                          overflowX: 'auto',
+                        }}
+                      >
+                        {node.html}
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* Failure Summary */}
+                  {node.failureSummary && (
+                    <Box>
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        fontWeight="medium"
+                        color="text.secondary"
+                      >
+                        {t('analysis.results.errorGroup.affectedNodes.problem', 'Problema')}:
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                        {node.failureSummary}
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
+              )),
+            )}
+          </Box>
+        </Box>
+      </AccordionDetails>
+    </Accordion>
   );
 }

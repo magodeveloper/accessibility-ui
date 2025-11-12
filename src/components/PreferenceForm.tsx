@@ -199,11 +199,11 @@ export const PreferenceForm = () => {
         },
         {
           onSuccess: () => {
-            notify.showSuccess(t('preferences.success'), t('preferences.successMessage'));
+            notify.showSuccess(t('preferences.successMessage'), t('preferences.success'));
 
             // Si el email cambió, cerrar sesión y redirigir al login
             if (emailChanged) {
-              notify.showInfo(t('preferences.emailChanged'), t('preferences.emailChangedMessage'));
+              notify.showInfo(t('preferences.emailChangedMessage'), t('preferences.emailChanged'));
 
               // Esperar 2 segundos para que el usuario vea el mensaje
               setTimeout(async () => {
@@ -247,7 +247,7 @@ export const PreferenceForm = () => {
 
     try {
       resetPreferences();
-      notify.showInfo(t('preferences.restored'), t('preferences.restoredMessage'));
+      notify.showInfo(t('preferences.restoredMessage'), t('preferences.restored'));
     } catch (error) {
       const errorMessage = ErrorHandler.extractErrorMessage(error, t('preferences.serverError'));
       notify.showError(t('preferences.restoreError'), errorMessage);

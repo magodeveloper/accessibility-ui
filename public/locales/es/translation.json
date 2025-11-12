@@ -974,6 +974,18 @@
       "occurrences": "ocurrencias",
       "errors": "Errores",
       "rule": "Regla"
+    },
+    "wcagPrinciples": {
+      "title": "Distribución por Principios WCAG",
+      "description": "Errores agrupados por los cuatro principios WCAG (POUR)",
+      "perceivable": "Perceptible",
+      "operable": "Operable",
+      "understandable": "Comprensible",
+      "robust": "Robusto",
+      "noErrors": "No se encontraron errores de accesibilidad",
+      "errors": "Errores",
+      "totalErrors": "Total de errores: {{count}}",
+      "errorsLabel": "Número de Errores"
     }
   },
   "api": {

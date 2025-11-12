@@ -29,11 +29,7 @@ import type {
   TopIssuesChartData,
   BarChartData,
 } from '@/types/analysis-results.types';
-import type {
-  ProcessedAnalysisData,
-  GatewayAnalysisResultItem,
-  GatewayImpactLevel,
-} from '@/types/analysis.types';
+import type { ProcessedAnalysisData, GatewayImpactLevel } from '@/types/analysis.types';
 import type { WCAGLevel } from '@/types/common.types';
 
 // ===============================
@@ -293,30 +289,42 @@ export function compareTools(data: ProcessedAnalysisData): ToolsComparison | nul
  */
 export function enrichAnalysisData(data: ProcessedAnalysisData): EnrichedAnalysisData {
   console.log('🔵 ===== INICIO enrichAnalysisData =====');
+
+  // ✅ Validaciones defensivas
+  if (!data) {
+    console.error('❌ enrichAnalysisData: data es null o undefined');
+    throw new Error('enrichAnalysisData: data es null o undefined');
+  }
+
+  if (!data.metadata) {
+    console.error('❌ enrichAnalysisData: data.metadata es null o undefined');
+    throw new Error('enrichAnalysisData: data.metadata es null o undefined');
+  }
+
   console.log('📥 INPUT - ProcessedAnalysisData ESTRUCTURA:');
   console.log('  - metadata:', Object.keys(data.metadata));
   console.log('  - combinedStats:', data.combinedStats);
   console.log('  - errorsByType:', {
-    violations: data.errorsByType.violations.length,
-    passes: data.errorsByType.passes.length,
-    incomplete: data.errorsByType.incomplete.length,
-    inapplicable: data.errorsByType.inapplicable.length,
-    needsReview: data.errorsByType.needsReview.length,
-    recommendations: data.errorsByType.recommendations.length,
+    violations: data.errorsByType?.violations?.length || 0,
+    passes: data.errorsByType?.passes?.length || 0,
+    incomplete: data.errorsByType?.incomplete?.length || 0,
+    inapplicable: data.errorsByType?.inapplicable?.length || 0,
+    needsReview: data.errorsByType?.needsReview?.length || 0,
+    recommendations: data.errorsByType?.recommendations?.length || 0,
   });
   console.log('  - errorsByImpact:', {
-    critical: data.errorsByImpact.critical.length,
-    serious: data.errorsByImpact.serious.length,
-    moderate: data.errorsByImpact.moderate.length,
-    minor: data.errorsByImpact.minor.length,
+    critical: data.errorsByImpact?.critical?.length || 0,
+    serious: data.errorsByImpact?.serious?.length || 0,
+    moderate: data.errorsByImpact?.moderate?.length || 0,
+    minor: data.errorsByImpact?.minor?.length || 0,
   });
-  console.log('  - errorsByWCAG:', Object.keys(data.errorsByWCAG).length, 'criterios');
-  console.log('  - allErrors:', data.allErrors.length, 'items');
+  console.log('  - errorsByWCAG:', Object.keys(data.errorsByWCAG || {}).length, 'criterios');
+  console.log('  - allErrors:', data.allErrors?.length || 0, 'items');
   console.log('  - analysisId:', data.analysisId);
   console.log('  - isAnonymous:', data.isAnonymous);
 
   // Muestra ejemplo de un item completo con todos sus detalles
-  if (data.allErrors.length > 0) {
+  if (data.allErrors && data.allErrors.length > 0) {
     console.log('📋 EJEMPLO DE ITEM COMPLETO (primer error):');
     console.log(JSON.stringify(data.allErrors[0], null, 2));
   }

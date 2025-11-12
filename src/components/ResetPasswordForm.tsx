@@ -60,7 +60,7 @@ export const ResetPasswordForm = () => {
         newPassword: data.new_password,
       });
 
-      notify.showSuccess(t('reset.success'), t('reset.successMessage'));
+      notify.showSuccess(t('reset.success'));
 
       // Redirect to login after successful reset
       setTimeout(() => {

@@ -190,11 +190,24 @@
  * @see {@link AnalysisResults} Componente padre que usa los filtros
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
- * @updated 2024-11-09 - Componente creado con sistema de filtrado completo
+ * @updated 2025-11-11 - Converted from Tailwind to Material-UI
  */
 
+import CheckIcon from '@mui/icons-material/Check';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import SearchIcon from '@mui/icons-material/Search';
+import {
+  Box,
+  Button,
+  Chip,
+  Collapse,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -225,13 +238,17 @@ export interface ResultsFiltersProps {
 }
 
 /**
- * Configuración de impactos
+ * Configuración de impactos con colores de MUI
  */
-const IMPACT_OPTIONS: Array<{ value: GatewayImpactLevel; label: string; color: string }> = [
-  { value: 'critical', label: 'Critical', color: 'bg-red-600 text-white' },
-  { value: 'serious', label: 'Serious', color: 'bg-orange-600 text-white' },
-  { value: 'moderate', label: 'Moderate', color: 'bg-yellow-500 text-white' },
-  { value: 'minor', label: 'Minor', color: 'bg-blue-500 text-white' },
+const IMPACT_OPTIONS: Array<{
+  value: GatewayImpactLevel;
+  label: string;
+  color: 'error' | 'warning' | 'info' | 'success';
+}> = [
+  { value: 'critical', label: 'Critical', color: 'error' },
+  { value: 'serious', label: 'Serious', color: 'warning' },
+  { value: 'moderate', label: 'Moderate', color: 'info' },
+  { value: 'minor', label: 'Minor', color: 'success' },
 ];
 
 /**
@@ -309,144 +326,150 @@ export function ResultsFilters({
     filters.impacts.length + filters.tools.length + (filters.searchText ? 1 : 0);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+    <Paper elevation={1} sx={{ border: 1, borderColor: 'divider', borderRadius: 1 }}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center gap-3">
-          <button
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: 1,
+          borderColor: 'divider',
+          px: 3,
+          py: 2,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-2 font-semibold text-gray-900 hover:text-gray-700"
+            sx={{
+              color: 'text.primary',
+              fontWeight: 'semibold',
+              textTransform: 'none',
+              '&:hover': { color: 'text.secondary' },
+            }}
+            startIcon={
+              <ChevronRightIcon
+                sx={{
+                  transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.2s',
+                }}
+              />
+            }
             aria-label={isExpanded ? t('results.filters.collapse') : t('results.filters.expand')}
           >
-            <svg
-              className={`h-5 w-5 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
             {t('results.filters.title')}
-          </button>
+          </Button>
           {activeFiltersCount > 0 && (
-            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
-              {t('results.filters.activeCount', { count: activeFiltersCount })}
-            </span>
+            <Chip
+              label={t('results.filters.activeCount', { count: activeFiltersCount })}
+              size="small"
+              color="primary"
+              sx={{ fontWeight: 'bold', fontSize: '0.75rem' }}
+            />
           )}
-        </div>
+        </Box>
 
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-600">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Typography variant="body2" color="text.secondary">
             {t('results.filters.showing', { filtered: filteredItems, total: totalItems })}
-          </span>
+          </Typography>
           {activeFiltersCount > 0 && (
-            <button
+            <Button
               onClick={resetFilters}
-              className="text-sm font-medium text-blue-600 hover:text-blue-800"
+              size="small"
+              sx={{ textTransform: 'none', fontWeight: 'medium' }}
             >
               {t('results.filters.clearAll')}
-            </button>
+            </Button>
           )}
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Filtros expandibles */}
-      {isExpanded && (
-        <div className="space-y-6 px-6 py-4">
+      <Collapse in={isExpanded}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, px: 3, py: 2 }}>
           {/* Búsqueda */}
-          <div>
-            <label htmlFor="search" className="block text-sm font-medium text-gray-700">
+          <Box>
+            <Typography variant="body2" fontWeight="medium" color="text.primary" sx={{ mb: 1 }}>
               {t('results.filters.search.label')}
-            </label>
-            <div className="relative mt-2">
-              <input
-                type="text"
-                id="search"
-                value={filters.searchText}
-                onChange={e => updateFilters({ searchText: e.target.value })}
-                placeholder={t('results.filters.search.placeholder')}
-                className="w-full rounded-md border border-gray-300 px-4 py-2 pl-10 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
-              <svg
-                className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-          </div>
+            </Typography>
+            <TextField
+              id="search"
+              fullWidth
+              size="small"
+              value={filters.searchText}
+              onChange={e => updateFilters({ searchText: e.target.value })}
+              placeholder={t('results.filters.search.placeholder')}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon sx={{ color: 'text.secondary' }} />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          </Box>
 
           {/* Filtro por impacto */}
-          <div>
-            <p className="block text-sm font-medium text-gray-700">
+          <Box>
+            <Typography variant="body2" fontWeight="medium" color="text.primary" sx={{ mb: 1 }}>
               {t('results.filters.impact.label')}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               {IMPACT_OPTIONS.map(option => {
                 const isSelected = filters.impacts.includes(option.value);
                 return (
-                  <button
+                  <Chip
                     key={option.value}
+                    label={t(`results.filters.impact.${option.value}`)}
                     onClick={() => toggleImpact(option.value)}
-                    className={`
-                      rounded-full px-3 py-1 text-sm font-medium transition-all
-                      ${
-                        isSelected
-                          ? option.color
-                          : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                      }
-                    `}
-                    {...{ 'aria-pressed': isSelected }}
-                  >
-                    {t(`results.filters.impact.${option.value}`)}
-                    {isSelected && ' ✓'}
-                  </button>
+                    color={isSelected ? option.color : 'default'}
+                    variant={isSelected ? 'filled' : 'outlined'}
+                    icon={isSelected ? <CheckIcon /> : undefined}
+                    sx={{
+                      fontWeight: 'medium',
+                      cursor: 'pointer',
+                    }}
+                  />
                 );
               })}
-            </div>
-          </div>
+            </Box>
+          </Box>
 
           {/* Filtro por herramienta */}
-          <div>
-            <p className="block text-sm font-medium text-gray-700">
+          <Box>
+            <Typography variant="body2" fontWeight="medium" color="text.primary" sx={{ mb: 1 }}>
               {t('results.filters.tool.label')}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               {TOOL_OPTIONS.map(option => {
                 const isSelected = filters.tools.includes(option.value);
                 return (
-                  <button
+                  <Chip
                     key={option.value}
+                    label={
+                      option.value === 'axe-core'
+                        ? t('results.filters.tool.axeCore')
+                        : t('results.filters.tool.equalAccess')
+                    }
                     onClick={() => toggleTool(option.value)}
-                    className={`
-                      rounded-full px-3 py-1 text-sm font-medium transition-all
-                      ${
-                        isSelected
-                          ? 'bg-purple-600 text-white'
-                          : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                      }
-                    `}
-                    {...{ 'aria-pressed': isSelected }}
-                  >
-                    {option.value === 'axe-core'
-                      ? t('results.filters.tool.axeCore')
-                      : t('results.filters.tool.equalAccess')}
-                    {isSelected && ' ✓'}
-                  </button>
+                    color={isSelected ? 'secondary' : 'default'}
+                    variant={isSelected ? 'filled' : 'outlined'}
+                    icon={isSelected ? <CheckIcon /> : undefined}
+                    sx={{
+                      fontWeight: 'medium',
+                      cursor: 'pointer',
+                    }}
+                  />
                 );
               })}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            </Box>
+          </Box>
+        </Box>
+      </Collapse>
+    </Paper>
   );
 }

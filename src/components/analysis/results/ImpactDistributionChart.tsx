@@ -6,6 +6,7 @@
  * @description
  * Componente de visualización que muestra la distribución proporcional de errores de accesibilidad
  * agrupados por nivel de impacto (crítico, grave, moderado, menor) mediante un gráfico de donut interactivo.
+ * **CONVERTIDO A MATERIAL-UI** - Sin Tailwind CSS.
  *
  * **Características principales:**
  * - **Gráfico de donut**: Visualización circular con centro hueco para mejor legibilidad
@@ -16,11 +17,12 @@
  * - **Estado vacío**: Mensaje amigable cuando no hay datos para visualizar
  * - **Responsive**: Se adapta automáticamente al tamaño del contenedor
  * - **Filtrado inteligente**: Excluye automáticamente categorías con valor 0
+ * - **Material-UI nativo**: Usa Paper, Box, Typography de MUI
  *
  * **Estructura visual:**
  * ```
  * ┌─────────────────────────────────────┐
- * │ Distribución por Impacto            │ ← Título opcional
+ * │ Distribución por Impacto            │ ← Título opcional (Typography)
  * │                                     │
  * │         ╭─────────╮                 │
  * │      ╭──┤ Critical├──╮              │
@@ -45,6 +47,7 @@
  *
  * **Tecnologías utilizadas:**
  * - Recharts 2.x para renderizado de gráficos
+ * - Material-UI v5 para containers y typography
  * - ResponsiveContainer para adaptabilidad
  * - PieChart con innerRadius para efecto donut
  * - Tooltip personalizado con formato de porcentajes
@@ -57,7 +60,7 @@
  * 4. Identificación visual de problemas críticos
  *
  * @example
- * // Uso básico con datos de impacto
+ * // Uso básico con datos de impacto (Material-UI)
  * ```tsx
  * const impactData = [
  *   { name: 'Critical', value: 5, color: '#dc2626', percentage: 20 },
@@ -79,10 +82,10 @@
  * ```
  *
  * @example
- * // Datos vacíos (muestra estado vacío)
+ * // Datos vacíos (muestra estado vacío con MUI)
  * ```tsx
  * <ImpactDistributionChart data={[]} />
- * // Renderiza: "No hay datos para mostrar"
+ * // Renderiza Paper con mensaje "No hay datos para mostrar"
  * ```
  *
  * @see {@link ResultsSummary} Componente padre que contiene este gráfico
@@ -90,10 +93,12 @@
  * @see {@link PieChartData} Tipo de dato para cada segmento del gráfico
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
+ * @updated 2025-11-11
  */
 
+import { Box, Paper, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
@@ -133,17 +138,40 @@ export function ImpactDistributionChart({
 
   if (filteredData.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-gray-200 bg-gray-50">
-        <p className="text-sm text-gray-600">
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: 256,
+          borderRadius: 1,
+          border: 1,
+          borderColor: 'divider',
+          bgcolor: 'grey.50',
+        }}
+      >
+        <Typography variant="body2" color="text.secondary">
           {t('analysis.results.charts.impact.noData', 'No hay datos para mostrar')}
-        </p>
-      </div>
+        </Typography>
+      </Box>
     );
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      {title && <h3 className="mb-4 text-lg font-semibold">{title}</h3>}
+    <Paper
+      elevation={1}
+      sx={{
+        borderRadius: 1,
+        border: 1,
+        borderColor: 'divider',
+        p: 2,
+      }}
+    >
+      {title && (
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          {title}
+        </Typography>
+      )}
 
       <ResponsiveContainer width="100%" height={height}>
         <PieChart>
@@ -184,6 +212,6 @@ export function ImpactDistributionChart({
           />
         </PieChart>
       </ResponsiveContainer>
-    </div>
+    </Paper>
   );
 }

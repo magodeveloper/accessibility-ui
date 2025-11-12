@@ -7,114 +7,67 @@
  * Archivo índice centralizado que exporta todos los componentes, tipos e interfaces relacionados
  * con la visualización y gestión de resultados de análisis de accesibilidad web.
  *
- * **Propósito:**
- * Facilita las importaciones proporcionando un único punto de entrada para todos los componentes
- * del módulo de resultados. Esto simplifica las declaraciones de import y mantiene el código
- * más limpio y organizado.
- *
  * **Arquitectura del módulo:**
  * ```
- * components/analysis/results/
- * ├── index.ts (este archivo)                     ← Punto de entrada
- * ├── ResultsVisualization.tsx                    ← Container principal
- * ├── ResultsSummary.tsx                          ← Dashboard de métricas
- * ├── ResultsTabs.tsx                             ← Navegación por categorías
- * ├── ResultsFilters.tsx                          ← Controles de filtrado
- * ├── ErrorGroupCard.tsx                          ← Card de grupo de errores
- * ├── MetricCard.tsx                              ← Card de métrica individual
- * ├── ImpactDistributionChart.tsx                 ← Gráfico donut de impactos
- * ├── TopIssuesChart.tsx                          ← Gráfico barras de top issues
- * └── ResultsExportButtons.tsx                    ← Botones de exportación
+ * AnalysisResults.tsx (Vista - data fetching)
+ *   └── AnalysisResultsForm.tsx (Orquestador - enriquecimiento + distribución)
+ *       ├── ResultsHeader.tsx                     ← Header + breadcrumbs
+ *       ├── StatisticsPanel.tsx                   ← Panel de estadísticas
+ *       ├── ResultsExportButtons.tsx              ← Exportación multi-formato
+ *       ├── ResultsSummary.tsx                    ← Dashboard de métricas + gráficos
+ *       ├── ResultsFilters.tsx                    ← Controles de filtrado
+ *       ├── ResultsTabs.tsx                       ← Tabs + navegación
+ *       └── ErrorGroupCard.tsx                    ← Cards de errores agrupados
  * ```
  *
  * **Componentes exportados:**
  *
- * 1. **ResultsVisualization** (Container principal)
- *    - Orquesta toda la vista de resultados
- *    - Maneja carga de datos (anónimo/autenticado)
- *    - Integra todos los componentes hijos
+ * 1. **AnalysisResultsForm** (Orquestador principal)
+ *    - Gestiona carga de datos (anónimo/autenticado)
+ *    - Enriquece datos con métricas calculadas
+ *    - Distribuye datos a componentes especializados
+ *    - Sistema de filtrado y navegación por tabs
  *
- * 2. **ResultsSummary** (Dashboard de métricas)
- *    - Muestra métricas generales del análisis
- *    - Integra gráficos de distribución
+ * 2. **ResultsHeader** (Header + breadcrumbs)
+ *    - Breadcrumbs con navegación
+ *    - Título con icono animado
+ *    - Chips de metadata (fecha, herramienta, duración)
+ *    - Alertas contextuales según dataSource
+ *
+ * 3. **StatisticsPanel** (Panel de estadísticas)
+ *    - Información general del análisis
+ *    - Métricas Axe-core (tabla)
+ *    - Métricas IBM Equal Access (tabla)
+ *    - Hover effects y color-coding
+ *
+ * 4. **ResultsSummary** (Dashboard de métricas)
+ *    - Gráficos de distribución de impacto
+ *    - Top issues más frecuentes
  *    - Cards de métricas clave (score, errores, nodos)
  *
- * 3. **ResultsTabs** (Navegación por categorías)
+ * 5. **ResultsTabs** (Navegación por categorías)
  *    - Tabs para violations, incomplete, passes, inapplicable
  *    - Agrupación de errores por ruleId
  *    - Badges con contadores por categoría
  *
- * 4. **ResultsFilters** (Controles de filtrado)
+ * 6. **ResultsFilters** (Controles de filtrado)
  *    - Filtros por impacto (critical, serious, moderate, minor)
  *    - Filtros por herramienta (axe-core, IBM Equal Access)
  *    - Búsqueda de texto por help o ruleId
  *
- * 5. **ErrorGroupCard** (Card de grupo de errores)
- *    - Agrupa errores por misma regla WCAG
- *    - Vista expandible con detalles de nodos afectados
- *    - Badges de impacto y nivel WCAG
+ * 7. **ResultsExportButtons** (Exportación multi-formato)
+ *    - PDF, Excel, CSV, JSON, HTML (5 formatos)
+ *    - Progreso en tiempo real
+ *    - Arquitectura modular (14 archivos)
  *
- * 6. **MetricCard** (Card de métrica individual)
- *    - Muestra una métrica única con icono y valor
- *    - Variantes de color según tipo de métrica
- *    - Reutilizable en múltiples contextos
- *
- * 7. **ImpactDistributionChart** (Gráfico donut)
- *    - Visualiza distribución de errores por impacto
- *    - Gráfico de donut con Recharts
- *    - Tooltips y leyenda interactiva
- *
- * 8. **TopIssuesChart** (Gráfico de barras)
- *    - Muestra los problemas más frecuentes
- *    - Gráfico de barras horizontales
- *    - Comparación visual de ocurrencias
- *
- * 9. **ResultsExportButtons** (Botones de exportación)
- *    - Exportación a 5 formatos (PDF, Excel, CSV, JSON, Markdown)
- *    - Progreso de exportación en tiempo real
- *    - Historial de exportaciones
- *
- * **Tipos exportados:**
- * - Props interfaces para todos los componentes
- * - TabType: 'violations' | 'incomplete' | 'passes' | 'inapplicable'
- * - FiltersState: Estado de filtros activos
- *
- * **Beneficios del barrel export:**
- * - Importaciones simplificadas y consistentes
- * - Mejor tree-shaking (elimina código no usado)
- * - Encapsulación de la estructura interna
- * - Facilita refactorización sin romper imports externos
- * - Documentación centralizada del módulo
- *
- * @example
- * // Sin barrel export (importaciones verbosas)
+ * **Ejemplo de uso:**
  * ```tsx
- * import { ResultsVisualization } from './components/analysis/results/ResultsVisualization';
- * import { ResultsSummary } from './components/analysis/results/ResultsSummary';
- * import { ResultsTabs } from './components/analysis/results/ResultsTabs';
+ * import { AnalysisResultsForm } from '@/components/analysis/results';
+ *
+ * <AnalysisResultsForm data={processedData} />
  * ```
  *
- * @example
- * // Con barrel export (importaciones limpias)
- * ```tsx
- * import {
- *   ResultsVisualization,
- *   ResultsSummary,
- *   ResultsTabs
- * } from '@/components/analysis/results';
- * ```
- *
- * @example
- * // Importar solo tipos
- * ```tsx
- * import type {
- *   ResultsVisualizationProps,
- *   TabType,
- *   FiltersState
- * } from '@/components/analysis/results';
- * ```
- *
- * @see {@link ResultsVisualization} Componente principal del módulo
+ * @see {@link AnalysisResultsForm} Componente orquestador principal
  * @see {@link ResultsSummary} Dashboard de métricas y gráficos
  * @see {@link ResultsTabs} Sistema de navegación por tabs
  *
@@ -123,8 +76,9 @@
  * @since 2024-11-09
  */
 
-export { ResultsVisualization } from './ResultsVisualization';
-export type { ResultsVisualizationProps } from './ResultsVisualization';
+// Componente orquestador principal
+export { AnalysisResultsForm } from './AnalysisResultsForm';
+export type { AnalysisResultsFormProps } from './AnalysisResultsForm';
 
 export { ResultsSummary } from './ResultsSummary';
 export type { ResultsSummaryProps } from './ResultsSummary';
@@ -146,6 +100,9 @@ export type { ImpactDistributionChartProps } from './ImpactDistributionChart';
 
 export { TopIssuesChart } from './TopIssuesChart';
 export type { TopIssuesChartProps } from './TopIssuesChart';
+
+export { WcagPrinciplesChart } from './WcagPrinciplesChart';
+export type { WcagPrinciplesChartProps } from './WcagPrinciplesChart';
 
 export { ResultsExportButtons } from './ResultsExportButtons';
 export type { ResultsExportButtonsProps } from './ResultsExportButtons';

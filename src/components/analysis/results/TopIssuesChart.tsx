@@ -252,11 +252,12 @@
  * @see {@link AnalysisResults} Componente padre que consume este chart
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
- * @updated 2024-11-09 - Componente creado con gráfico de barras horizontal
+ * @updated 2025-11-11 - Converted from Tailwind to Material-UI
  */
 
+import { Box, Paper, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
@@ -321,15 +322,40 @@ export function TopIssuesChart({
 
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-gray-200 bg-gray-50">
-        <p className="text-sm text-gray-600">{t('results.chart.noData')}</p>
-      </div>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: 256,
+          borderRadius: 1,
+          border: 1,
+          borderColor: 'divider',
+          bgcolor: 'grey.50',
+        }}
+      >
+        <Typography variant="body2" color="text.secondary">
+          {t('results.chart.noData')}
+        </Typography>
+      </Box>
     );
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      {title && <h3 className="mb-4 text-lg font-semibold">{title}</h3>}
+    <Paper
+      elevation={1}
+      sx={{
+        borderRadius: 1,
+        border: 1,
+        borderColor: 'divider',
+        p: 2,
+      }}
+    >
+      {title && (
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          {title}
+        </Typography>
+      )}
 
       <ResponsiveContainer width="100%" height={height}>
         <BarChart
@@ -363,6 +389,6 @@ export function TopIssuesChart({
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </Paper>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Componente de Overlay de Carga para Análisis de Accesibilidad con Animaciones Avanzadas
+ * @fileoverview Componente de Overlay de Carga para Análisis de Accesibilidad (Optimizado)
  *
  * @module components/AnalysisLoadingOverlay
  *
@@ -8,76 +8,72 @@
  * Proporciona feedback visual inmediato al usuario mediante animaciones fluidas, progress circular,
  * mensajes informativos contextuales, y efectos visuales modernos con backdrop blur.
  *
- * **Arquitectura del componente:**
+ * **✅ OPTIMIZACIONES APLICADAS (v2.0):**
+ * - Memoización con React.memo() para evitar re-renders por eventos externos
+ * - Bloqueo completo de eventos del mouse (pointerEvents + cursor + userSelect)
+ * - GPU acceleration con transform: translateZ(0) y willChange: opacity
+ * - Animaciones reducidas de 4 a 2 keyframes (solo fadeIn + spin)
+ * - Elementos decorativos eliminados (de ~8 a 2 elementos animados)
+ * - Backdrop blur reducido de 8px a 4px
+ * - Tamaños optimizados (CircularProgress 100px, ícono 36px)
+ * - Badge "Guardando" sin pulse animation (solo indicador estático)
+ *
+ * **Arquitectura del componente (Simplificada):**
  * ```
- * AnalysisLoadingOverlay (Modal backdrop - z-index alto)
- * ├── Backdrop con blur effect
+ * AnalysisLoadingOverlay (Memoized, z-index alto, GPU-accelerated)
+ * ├── Backdrop con blur (4px) + pointerEvents block
  * └── Container principal
- *     ├── Círculos decorativos (fondo animado)
- *     │   ├── Círculo 1 (300px, gradiente primary, pulse)
- *     │   └── Círculo 2 (250px, gradiente secondary, pulse delayed)
- *     ├── Progress Circular Container
- *     │   ├── CircularProgress (120px, animated)
- *     │   └── Ícono central (AccessibilityNewIcon, rotate + float)
+ *     ├── Progress Circular (100px)
+ *     │   ├── CircularProgress (MUI)
+ *     │   └── Ícono central (spin animation 3s)
  *     ├── Mensajes de Estado
- *     │   ├── Título principal (mensaje o default)
- *     │   └── Subtítulo (instrucción de espera)
+ *     │   ├── Título principal
+ *     │   └── Subtítulo
  *     ├── Indicadores de Proceso
- *     │   ├── Badge "Analizando" (siempre visible)
- *     │   └── Badge "Guardando" (solo si autenticado)
- *     └── Tip informativo (mensaje contextual)
+ *     │   ├── Badge "Analizando"
+ *     │   └── Badge "Guardando" (si autenticado)
+ *     └── Tip informativo
  * ```
  *
  * **Características principales:**
- * - **Animaciones fluidas**: 5 keyframes personalizados (pulse, rotate, fadeIn, float, gradiente)
- * - **Progress circular**: MUI CircularProgress con gradiente y strokeLinecap redondeado
- * - **Backdrop blur**: Efecto glassmorphism con blur(8px) + transparencia
+ * - **Animaciones optimizadas**: 2 keyframes (fadeIn, spin) - GPU accelerated
+ * - **Anti-titileo**: Bloqueo completo de eventos del mouse y optimización GPU
+ * - **Memoización**: React.memo previene re-renders innecesarios
+ * - **Progress circular**: MUI CircularProgress nativo (sin customización pesada)
+ * - **Backdrop blur**: Efecto glassmorphism reducido (4px)
  * - **Mensajes contextuales**: Diferentes textos según estado de autenticación
- * - **Indicadores visuales**: Badges animados para "Analizando" y "Guardando"
  * - **Responsive**: Se adapta a todos los tamaños de pantalla
- * - **Accesible**: z-index alto, contraste adecuado, animaciones suaves
+ * - **Accesible**: z-index alto, contraste adecuado, cursor de espera
  * - **Internacionalizado**: Todos los textos via i18next
- * - **Tema adaptativo**: Usa theme de MUI para colores dinámicos (light/dark mode)
+ * - **Tema adaptativo**: Usa theme de MUI para colores dinámicos
  *
- * **Sistema de animaciones:**
+ * **Sistema de animaciones (Optimizado):**
  *
- * | Animación | Target | Duración | Propósito | Timing |
- * |-----------|--------|----------|-----------|--------|
- * | **pulse** | Círculos decorativos | 3s | Efecto de latido suave | infinite |
- * | **rotate** | Ícono AccessibilityNew | 4s | Rotación continua | infinite linear |
- * | **fadeIn** | Múltiples elementos | 0.3-0.5s | Entrada gradual | ease-out |
- * | **float** | Ícono central | 3s | Movimiento vertical | infinite ease-in-out |
+ * | Animación | Target | Duración | Propósito | GPU | Timing |
+ * |-----------|--------|----------|-----------|-----|--------|
+ * | **fadeIn** | Overlay backdrop | 0.2s | Entrada suave | ✅ | ease-out |
+ * | **spin** | Ícono central | 3s | Rotación continua | ✅ | linear infinite |
  *
  * **Detalles de animaciones:**
  *
- * 1. **pulse** (latido):
+ * 1. **fadeIn** (entrada gradual):
  *    ```css
- *    0%, 100%: opacity: 1, scale: 1
- *    50%: opacity: 0.8, scale: 1.05
+ *    from: opacity: 0
+ *    to: opacity: 1
  *    ```
- *    - Aplicado a círculos decorativos
- *    - Círculo 2 tiene delay de 0.5s para efecto alternado
- *    - Usado también en badge "Guardando"
+ *    - Solo opacity (GPU-friendly)
+ *    - Sin translateY (eliminado para performance)
+ *    - Duración: 0.2s (reducido de 0.3s)
  *
- * 2. **rotate** (rotación):
+ * 2. **spin** (rotación):
  *    ```css
- *    from: rotate(0deg)
- *    to: rotate(360deg)
+ *    from: transform: rotate(0deg)
+ *    to: transform: rotate(360deg)
  *    ```
- *    - Rotación completa en 4s
- *    - Linear timing para movimiento constante
- *    - Aplicado al ícono AccessibilityNewIcon
- *
- * 3. **fadeIn** (entrada gradual):
- *    ```css
- *    from: opacity: 0, translateY: 10px
- *    to: opacity: 1, translateY: 0
- *    ```
- *    - Usado para overlay completo (0.3s)
- *    - Cascada en elementos internos (0.2s, 0.4s, 0.6s, 0.8s delays)
- *    - Creates staggered appearance effect
- *
- * 4. **float** (flotación):
+ *    - Transform rotate (GPU-accelerated)
+ *    - Duración: 3s (más lento que antes)
+ *    - Linear timing para rotación constante
+ *    - Solo aplicado al ícono central
  *    ```css
  *    0%, 100%: translateY(0px)
  *    50%: translateY(-10px)
@@ -378,6 +374,7 @@ import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -400,44 +397,27 @@ export interface AnalysisLoadingOverlayProps {
   isAuthenticated?: boolean;
 }
 
-// Animaciones
-const pulse = keyframes`
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
+// ============================================
+// ANIMACIONES SIMPLIFICADAS (Optimizadas para Performance)
+// ============================================
+// Se han reducido las animaciones para minimizar re-renders y mejorar fluidez
+// Solo animaciones GPU-accelerated (transform, opacity)
+
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
   }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
+  to {
+    opacity: 1;
   }
 `;
 
-const rotate = keyframes`
+const spin = keyframes`
   from {
     transform: rotate(0deg);
   }
   to {
     transform: rotate(360deg);
-  }
-`;
-
-const fadeIn = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const float = keyframes`
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
   }
 `;
 
@@ -453,11 +433,11 @@ const float = keyframes`
  * />
  * ```
  */
-export function AnalysisLoadingOverlay({
+const AnalysisLoadingOverlayComponent = ({
   open,
   message,
   isAuthenticated = false,
-}: Readonly<AnalysisLoadingOverlayProps>) {
+}: Readonly<AnalysisLoadingOverlayProps>) => {
   const { t } = useTranslation();
   const theme = useTheme();
 
@@ -479,9 +459,17 @@ export function AnalysisLoadingOverlay({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: alpha(theme.palette.background.default, 0.9),
-        backdropFilter: 'blur(8px)',
-        animation: `${fadeIn} 0.3s ease-out`,
+        backgroundColor: alpha(theme.palette.background.default, 0.95),
+        backdropFilter: 'blur(4px)', // Reducido de 8px a 4px
+        animation: `${fadeIn} 0.2s ease-out`, // Reducido de 0.3s a 0.2s
+        // ✅ FIX TITILEO: Bloquear completamente eventos del mouse
+        pointerEvents: 'all', // Captura todos los eventos del mouse
+        cursor: 'wait', // Muestra cursor de espera
+        userSelect: 'none', // Deshabilita selección de texto
+        // ✅ Optimización GPU para evitar reflows
+        willChange: 'opacity', // Hint de optimización
+        transform: 'translateZ(0)', // Force GPU layer
+        WebkitFontSmoothing: 'antialiased',
       }}
     >
       {/* Container principal */}
@@ -497,28 +485,6 @@ export function AnalysisLoadingOverlay({
           textAlign: 'center',
         }}
       >
-        {/* Círculos decorativos de fondo */}
-        <Box
-          sx={{
-            position: 'absolute',
-            width: '300px',
-            height: '300px',
-            borderRadius: '50%',
-            background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.1)} 0%, transparent 70%)`,
-            animation: `${pulse} 3s ease-in-out infinite`,
-          }}
-        />
-        <Box
-          sx={{
-            position: 'absolute',
-            width: '250px',
-            height: '250px',
-            borderRadius: '50%',
-            background: `radial-gradient(circle, ${alpha(theme.palette.secondary.main, 0.1)} 0%, transparent 70%)`,
-            animation: `${pulse} 3s ease-in-out infinite 0.5s`,
-          }}
-        />
-
         {/* Contenedor del progress circular */}
         <Box
           sx={{
@@ -526,42 +492,37 @@ export function AnalysisLoadingOverlay({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 120,
-            height: 120,
-            zIndex: 1,
+            width: 100, // Reducido de 120px a 100px
+            height: 100,
           }}
         >
-          {/* Progress circular con gradiente */}
+          {/* Progress circular simplificado */}
           <CircularProgress
-            size={120}
-            thickness={3}
+            size={100}
+            thickness={4} // Aumentado de 3 a 4 para mejor visibilidad
             sx={{
               position: 'absolute',
               color: theme.palette.primary.main,
-              '& .MuiCircularProgress-circle': {
-                strokeLinecap: 'round',
-              },
             }}
           />
 
-          {/* Ícono central animado */}
+          {/* Ícono central - solo rotación simple */}
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 80,
-              height: 80,
+              width: 60, // Reducido de 80px a 60px
+              height: 60,
               borderRadius: '50%',
               backgroundColor: alpha(theme.palette.primary.main, 0.1),
-              animation: `${float} 3s ease-in-out infinite`,
             }}
           >
             <AccessibilityNewIcon
               sx={{
-                fontSize: 40,
+                fontSize: 36, // Reducido de 40 a 36
                 color: theme.palette.primary.main,
-                animation: `${rotate} 4s linear infinite`,
+                animation: `${spin} 3s linear infinite`, // Renamed y velocidad más lenta
               }}
             />
           </Box>
@@ -573,7 +534,6 @@ export function AnalysisLoadingOverlay({
             display: 'flex',
             flexDirection: 'column',
             gap: 1,
-            zIndex: 1,
           }}
         >
           <Typography
@@ -581,7 +541,6 @@ export function AnalysisLoadingOverlay({
             sx={{
               fontWeight: 600,
               color: theme.palette.text.primary,
-              animation: `${fadeIn} 0.5s ease-out 0.2s both`,
             }}
           >
             {message || defaultMessage}
@@ -591,7 +550,6 @@ export function AnalysisLoadingOverlay({
             variant="body2"
             sx={{
               color: theme.palette.text.secondary,
-              animation: `${fadeIn} 0.5s ease-out 0.4s both`,
             }}
           >
             {t('analysis.loading.subtitle', 'Por favor espera mientras procesamos tu solicitud')}
@@ -604,8 +562,6 @@ export function AnalysisLoadingOverlay({
             display: 'flex',
             gap: 2,
             alignItems: 'center',
-            zIndex: 1,
-            animation: `${fadeIn} 0.5s ease-out 0.6s both`,
           }}
         >
           <Box
@@ -654,7 +610,7 @@ export function AnalysisLoadingOverlay({
                   height: 8,
                   borderRadius: '50%',
                   backgroundColor: theme.palette.success.main,
-                  animation: `${pulse} 2s ease-in-out infinite`,
+                  // Pulse animation eliminado - solo indicador estático
                 }}
               />
               <Typography
@@ -677,8 +633,6 @@ export function AnalysisLoadingOverlay({
             color: theme.palette.text.secondary,
             fontStyle: 'italic',
             maxWidth: '400px',
-            zIndex: 1,
-            animation: `${fadeIn} 0.5s ease-out 0.8s both`,
           }}
         >
           {t(
@@ -689,4 +643,21 @@ export function AnalysisLoadingOverlay({
       </Box>
     </Box>
   );
-}
+};
+
+// ✅ Memoizar componente para evitar re-renders por movimientos del mouse
+// Solo se re-renderiza si cambian las props (open, message, isAuthenticated)
+export const AnalysisLoadingOverlay = memo(
+  AnalysisLoadingOverlayComponent,
+  (prevProps, nextProps) => {
+    // Return true si las props son iguales (evita re-render)
+    // Return false si las props cambiaron (permite re-render)
+    return (
+      prevProps.open === nextProps.open &&
+      prevProps.message === nextProps.message &&
+      prevProps.isAuthenticated === nextProps.isAuthenticated
+    );
+  },
+);
+
+AnalysisLoadingOverlay.displayName = 'AnalysisLoadingOverlay';

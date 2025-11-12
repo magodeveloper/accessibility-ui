@@ -60,7 +60,7 @@
  *
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -228,6 +228,7 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
   const { onSuccess, onError, autoNavigate = true } = options;
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
+  const queryClient = useQueryClient();
 
   const [state, setState] = useState<AnalysisSubmitState>({
     isSubmitting: false,
@@ -260,9 +261,8 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
           throw new Error(i18n.t('analysis.errors.no_token', 'Token no disponible'));
         }
 
-        toast.loading(i18n.t('analysis.loading.analyzing', 'Analizando...'), {
-          id: 'analysis-submit',
-        });
+        // ❌ TOAST ELIMINADO - El overlay visual es suficiente durante análisis
+        // toast.loading(...) ya no es necesario
 
         response = await analysisGatewayService.analyzeAuthenticated(formData, user.id, token);
 
@@ -275,7 +275,6 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
 
           if (hasErrors) {
             toast.warning(i18n.t('analysis.warning.partial_save', 'Guardado parcial'), {
-              id: 'analysis-submit',
               description: i18n.t(
                 'analysis.warning.partial_save_desc',
                 'El análisis se completó pero algunos datos no se guardaron correctamente',
@@ -283,7 +282,6 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
             });
           } else {
             toast.success(i18n.t('analysis.success.authenticated', 'Análisis completado'), {
-              id: 'analysis-submit',
               description: i18n.t('analysis.success.saved', {
                 defaultValue: 'Análisis guardado exitosamente (ID: {{analysisId}})',
                 analysisId: response.data.analysisId,
@@ -293,14 +291,12 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
         }
       } else {
         // Usuario anónimo
-        toast.loading(i18n.t('analysis.loading.analyzing', 'Analizando...'), {
-          id: 'analysis-submit',
-        });
+        // ❌ TOAST ELIMINADO - El overlay visual es suficiente durante análisis
+        // toast.loading(...) ya no es necesario
 
         response = await analysisGatewayService.analyzeAnonymous(formData);
 
         toast.success(i18n.t('analysis.success.anonymous', 'Análisis completado'), {
-          id: 'analysis-submit',
           description: i18n.t('analysis.success.temporary', 'Resultados temporales (no guardados)'),
         });
       }
@@ -323,21 +319,43 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
         onSuccess(processedData);
       }
 
+      // ✅ Invalidar cache del historial DESPUÉS de la navegación (no bloquear el render)
+      // Esto fuerza a refetch cuando naveguen a /history
+      if (isAuthenticated && user?.id && processedData.analysisId) {
+        console.log('🔄 Invalidando cache de historial para usuario:', user.id);
+        // Ejecutar invalidación en background (no await aquí para no bloquear)
+        void queryClient.invalidateQueries({
+          queryKey: analysisKeys.byUser(user.id.toString()),
+        });
+        // También invalidar todas las queries de análisis
+        void queryClient.invalidateQueries({
+          queryKey: analysisKeys.all,
+        });
+      }
+
       if (autoNavigate) {
         if (processedData.isAnonymous) {
-          // Guardar en sessionStorage para análisis anónimo
+          // Usuario anónimo: Guardar en sessionStorage (backup para F5)
           sessionStorage.setItem(ANONYMOUS_RESULTS_KEY, JSON.stringify(processedData));
 
-          navigate('/analysis/results/anonymous', {
-            state: { analysisData: processedData },
+          // Navegar con state directo + sessionStorage backup
+          navigate('/analysis/results/new', {
+            state: {
+              analysisData: processedData,
+              fromRealTime: true,
+              isAnonymous: true,
+            },
           });
         } else if (processedData.analysisId) {
-          // Guardar en sessionStorage para análisis autenticado
-          const storageKey = `accessibility_results_${processedData.analysisId}`;
-          sessionStorage.setItem(storageKey, JSON.stringify(processedData));
-
-          navigate(`/analysis/results/${processedData.analysisId}`, {
-            state: { analysisData: processedData },
+          // Usuario autenticado: NO usar sessionStorage, solo state
+          // Los datos ya están en BD, se pueden recuperar con useAnalysisById si hace falta
+          navigate('/analysis/results/new', {
+            state: {
+              analysisData: processedData,
+              fromRealTime: true,
+              isAnonymous: false,
+              analysisId: processedData.analysisId,
+            },
           });
         }
       }
@@ -355,7 +373,6 @@ export function useAnalysisSubmit(options: UseAnalysisSubmitOptions = {}) {
       });
 
       toast.error(i18n.t('analysis.errors.failed', 'Error en análisis'), {
-        id: 'analysis-submit',
         description: errorMessage,
       });
 

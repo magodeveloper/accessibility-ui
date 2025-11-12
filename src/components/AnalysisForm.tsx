@@ -248,8 +248,7 @@ import { AnalysisLoadingOverlay } from '@/components/AnalysisLoadingOverlay';
 import { CodeViewer } from '@/components/CodeViewer';
 import { useAnalysisSubmit } from '@/hooks/useAnalysis';
 import { useAuth } from '@/hooks/useAuth';
-import { usePreferencesStore } from '@/store/preferencesStore';
-import { useUsersStore } from '@/store/usersStore';
+import { usePreferences } from '@/hooks/usePreferences';
 import { convertLegacyFormData } from '@/types/analysis.types';
 
 /**
@@ -422,6 +421,12 @@ export const AnalysisForm = () => {
   const { isAuthenticated } = useAuth();
 
   /**
+   * User preferences from local store.
+   * Contains WCAG defaults for authenticated users.
+   */
+  const { preferences } = usePreferences();
+
+  /**
    * Material-UI theme object for consistent styling across the component.
    * @type {Theme}
    */
@@ -436,32 +441,6 @@ export const AnalysisForm = () => {
     autoNavigate: true,
   });
 
-  // ==================== Store State ====================
-
-  /**
-   * Users store instance for accessing current user data.
-   * @type {UsersStore}
-   */
-  const usersStore = useUsersStore();
-
-  /**
-   * Preferences store instance for accessing user preferences.
-   * @type {PreferencesStore}
-   */
-  const preferencesStore = usePreferencesStore();
-
-  /**
-   * Current authenticated user object, null if not authenticated.
-   * @type {User | null}
-   */
-  const currentUser = isAuthenticated ? usersStore.currentUser : null;
-
-  /**
-   * User preferences object containing WCAG settings, null if not authenticated.
-   * @type {UserPreferences | null}
-   */
-  const preferences = isAuthenticated ? preferencesStore.preferences : null;
-
   // ==================== Form Configuration ====================
 
   /**
@@ -470,7 +449,9 @@ export const AnalysisForm = () => {
    * @description
    * CRITICAL: Memoization prevents infinite re-render loops by ensuring
    * the defaultValues object reference remains stable across renders.
-   * Only recalculates when authentication state or preferences change.
+   *
+   * For authenticated users: Uses their saved preferences (wcagVersion, wcagLevel)
+   * For anonymous users: Uses default values (2.1, AA)
    *
    * @type {Partial<AnalysisFormData>}
    * @memoized Dependencies: [isAuthenticated, preferences?.wcagVersion, preferences?.wcagLevel]
@@ -478,8 +459,8 @@ export const AnalysisForm = () => {
    * @default
    * - content_type: 'URL'
    * - tool_used: 'both'
-   * - wcag_version: User preference or '2.1'
-   * - wcag_level: User preference or 'AA'
+   * - wcag_version: User preference or '2.1' (anonymous)
+   * - wcag_level: User preference or 'AA' (anonymous)
    */
   const defaultValues = useMemo(
     () => ({
@@ -608,10 +589,20 @@ export const AnalysisForm = () => {
         overflow: 'hidden',
         boxShadow: `0 8px 32px ${alpha(theme.palette.primary.main, 0.15)}`,
         transition: 'all 0.3s ease',
-        '&:hover': {
-          boxShadow: `0 12px 40px ${alpha(theme.palette.primary.main, 0.2)}`,
-          transform: 'translateY(-2px)',
-        },
+        // ✅ Deshabilitar hover cuando está en loading para evitar titileo
+        ...(!analysisState.isSubmitting && {
+          '&:hover': {
+            boxShadow: `0 12px 40px ${alpha(theme.palette.primary.main, 0.2)}`,
+            transform: 'translateY(-2px)',
+          },
+        }),
+        // Deshabilitar TODOS los efectos hover en elementos internos durante loading
+        ...(analysisState.isSubmitting && {
+          pointerEvents: 'none',
+          '& *': {
+            pointerEvents: 'none',
+          },
+        }),
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -945,104 +936,105 @@ export const AnalysisForm = () => {
        * WCAG version and level selectors.
        *
        * @description
-       * Only displayed for non-authenticated users. Authenticated users have
-       * these values automatically populated from their saved preferences.
-       *
-       * @condition !currentUser - Hidden when user is logged in
+       * Visible for all users (authenticated and anonymous).
+       * - Authenticated users: Values default to their saved preferences but can be changed per analysis.
+       * - Anonymous users: Values default to '2.1' and 'AA' but can be changed.
        *
        * @fields
        * - wcag_version: Web Content Accessibility Guidelines version (2.0, 2.1, 2.2)
        * - wcag_level: Conformance level (A, AA, AAA)
        *
        * @defaults
-       * - wcag_version: '2.1' (most widely adopted version)
-       * - wcag_level: 'AA' (recommended minimum for compliance)
+       * - wcag_version: User preference or '2.1' (most widely adopted version)
+       * - wcag_level: User preference or 'AA' (recommended minimum for compliance)
        *
        * @note
        * WCAG 2.2 is the latest version (2023) and includes additional success criteria.
        * Level AA is required by most accessibility laws and regulations.
        *
+       * @rationale
+       * Selectores always visible to allow flexibility: authenticated users may want
+       * to run specific analyses with different WCAG parameters than their preferences.
+       *
        * @see {@link https://www.w3.org/WAI/WCAG22/quickref/|WCAG 2.2 Quick Reference}
        */}
-      {!currentUser && (
-        <>
-          <Controller
-            name="wcag_version"
-            control={control}
-            render={({ field }) => (
-              <FormControl
-                fullWidth
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: 2,
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.1)}`,
-                    },
-                    '&.Mui-focused': {
-                      boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
-                    },
+      <>
+        <Controller
+          name="wcag_version"
+          control={control}
+          render={({ field }) => (
+            <FormControl
+              fullWidth
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.1)}`,
                   },
+                  '&.Mui-focused': {
+                    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
+                  },
+                },
+              }}
+            >
+              <FormLabel
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '0.95rem',
+                  mb: 1,
+                  color: 'text.primary',
                 }}
               >
-                <FormLabel
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: '0.95rem',
-                    mb: 1,
-                    color: 'text.primary',
-                  }}
-                >
-                  {t('analysis.form.wcag_version')}
-                </FormLabel>
-                <Select {...field}>
-                  <MenuItem value="2.0">WCAG 2.0</MenuItem>
-                  <MenuItem value="2.1">WCAG 2.1</MenuItem>
-                  <MenuItem value="2.2">WCAG 2.2</MenuItem>
-                </Select>
-              </FormControl>
-            )}
-          />
+                {t('analysis.form.wcag_version')}
+              </FormLabel>
+              <Select {...field}>
+                <MenuItem value="2.0">WCAG 2.0</MenuItem>
+                <MenuItem value="2.1">WCAG 2.1</MenuItem>
+                <MenuItem value="2.2">WCAG 2.2</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+        />
 
-          <Controller
-            name="wcag_level"
-            control={control}
-            render={({ field }) => (
-              <FormControl
-                fullWidth
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: 2,
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.1)}`,
-                    },
-                    '&.Mui-focused': {
-                      boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
-                    },
+        <Controller
+          name="wcag_level"
+          control={control}
+          render={({ field }) => (
+            <FormControl
+              fullWidth
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.1)}`,
                   },
+                  '&.Mui-focused': {
+                    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`,
+                  },
+                },
+              }}
+            >
+              <FormLabel
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '0.95rem',
+                  mb: 1,
+                  color: 'text.primary',
                 }}
               >
-                <FormLabel
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: '0.95rem',
-                    mb: 1,
-                    color: 'text.primary',
-                  }}
-                >
-                  {t('analysis.form.wcag_level')}
-                </FormLabel>
-                <Select {...field}>
-                  <MenuItem value="A">Nivel A (Mínimo)</MenuItem>
-                  <MenuItem value="AA">Nivel AA (Recomendado)</MenuItem>
-                  <MenuItem value="AAA">Nivel AAA (Óptimo)</MenuItem>
-                </Select>
-              </FormControl>
-            )}
-          />
-        </>
-      )}
+                {t('analysis.form.wcag_level')}
+              </FormLabel>
+              <Select {...field}>
+                <MenuItem value="A">Nivel A (Mínimo)</MenuItem>
+                <MenuItem value="AA">Nivel AA (Recomendado)</MenuItem>
+                <MenuItem value="AAA">Nivel AAA (Óptimo)</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+        />
+      </>
 
       {/* ==================== Submit Button ==================== */}
       {/**

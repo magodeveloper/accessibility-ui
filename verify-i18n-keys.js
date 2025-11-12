@@ -140,8 +140,8 @@ import { resolve } from 'node:path';
  * @property {string} en - Ruta al archivo de traducción en inglés
  */
 const TRANSLATION_FILES = {
-    es: 'public/locales/es/translation.json',
-    en: 'public/locales/en/translation.json',
+  es: 'public/locales/es/translation.json',
+  en: 'public/locales/en/translation.json',
 };
 
 /**
@@ -152,17 +152,17 @@ const TRANSLATION_FILES = {
  * Estos mensajes se usan en el errorHandler para mostrar errores amigables.
  */
 const HTTP_ERROR_CODES = [
-    '400', // Bad Request
-    '401', // Unauthorized
-    '403', // Forbidden
-    '404', // Not Found
-    '409', // Conflict
-    '422', // Unprocessable Entity
-    '429', // Too Many Requests
-    '500', // Internal Server Error
-    '502', // Bad Gateway
-    '503', // Service Unavailable
-    '504', // Gateway Timeout
+  '400', // Bad Request
+  '401', // Unauthorized
+  '403', // Forbidden
+  '404', // Not Found
+  '409', // Conflict
+  '422', // Unprocessable Entity
+  '429', // Too Many Requests
+  '500', // Internal Server Error
+  '502', // Bad Gateway
+  '503', // Service Unavailable
+  '504', // Gateway Timeout
 ];
 
 /**
@@ -170,8 +170,8 @@ const HTTP_ERROR_CODES = [
  * @constant {Object} SEPARATORS
  */
 const SEPARATORS = {
-    line: '='.repeat(60),
-    thin: '-'.repeat(60),
+  line: '='.repeat(60),
+  thin: '-'.repeat(60),
 };
 
 // ============================================================================
@@ -190,15 +190,15 @@ const SEPARATORS = {
  * // { common: { loading: 'Cargando...' }, ... }
  */
 function loadTranslationFile(relativePath) {
-    try {
-        const absolutePath = resolve(process.cwd(), relativePath);
-        const content = readFileSync(absolutePath, 'utf8');
-        return JSON.parse(content);
-    } catch (error) {
-        console.error(`❌ Error al cargar ${relativePath}:`);
-        console.error(`   ${error.message}`);
-        process.exit(1);
-    }
+  try {
+    const absolutePath = resolve(process.cwd(), relativePath);
+    const content = readFileSync(absolutePath, 'utf8');
+    return JSON.parse(content);
+  } catch (error) {
+    console.error(`❌ Error al cargar ${relativePath}:`);
+    console.error(`   ${error.message}`);
+    process.exit(1);
+  }
 }
 
 /**
@@ -227,22 +227,22 @@ function loadTranslationFile(relativePath) {
  * Usa Set para deduplicación automática y lookup O(1)
  */
 function getAllKeys(obj, prefix = '') {
-    const keys = new Set();
+  const keys = new Set();
 
-    for (const [key, value] of Object.entries(obj)) {
-        const fullKey = prefix ? `${prefix}.${key}` : key;
-        keys.add(fullKey);
+  for (const [key, value] of Object.entries(obj)) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    keys.add(fullKey);
 
-        // Recursión solo para objetos (no arrays ni valores primitivos)
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
-            const nestedKeys = getAllKeys(value, fullKey);
-            for (const nestedKey of nestedKeys) {
-                keys.add(nestedKey);
-            }
-        }
+    // Recursión solo para objetos (no arrays ni valores primitivos)
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nestedKeys = getAllKeys(value, fullKey);
+      for (const nestedKey of nestedKeys) {
+        keys.add(nestedKey);
+      }
     }
+  }
 
-    return keys;
+  return keys;
 }
 
 /**
@@ -259,7 +259,7 @@ function getAllKeys(obj, prefix = '') {
  * // ['error.404']
  */
 function findMissingKeys(sourceKeys, targetKeys) {
-    return [...sourceKeys].filter((key) => !targetKeys.has(key)).sort();
+  return [...sourceKeys].filter(key => !targetKeys.has(key)).sort();
 }
 
 /**
@@ -274,20 +274,20 @@ function findMissingKeys(sourceKeys, targetKeys) {
  * tengan su traducción correspondiente en ambos idiomas bajo 'error.http.*'
  */
 function verifyHttpErrorKeys(esKeys, enKeys) {
-    let allPresent = true;
+  let allPresent = true;
 
-    for (const code of HTTP_ERROR_CODES) {
-        const key = `error.http.${code}`;
-        const esHas = esKeys.has(key);
-        const enHas = enKeys.has(key);
+  for (const code of HTTP_ERROR_CODES) {
+    const key = `error.http.${code}`;
+    const esHas = esKeys.has(key);
+    const enHas = enKeys.has(key);
 
-        if (!esHas || !enHas) {
-            console.log(`   ❌ ${key} - ES: ${esHas ? '✓' : '✗'}, EN: ${enHas ? '✓' : '✗'}`);
-            allPresent = false;
-        }
+    if (!esHas || !enHas) {
+      console.log(`   ❌ ${key} - ES: ${esHas ? '✓' : '✗'}, EN: ${enHas ? '✓' : '✗'}`);
+      allPresent = false;
     }
+  }
 
-    return allPresent;
+  return allPresent;
 }
 
 // ============================================================================
@@ -302,9 +302,9 @@ function verifyHttpErrorKeys(esKeys, enKeys) {
  * @returns {void}
  */
 function printStatistics(esKeys, enKeys) {
-    console.log(`📊 Estadísticas:`);
-    console.log(`   - Keys en Español: ${esKeys.size}`);
-    console.log(`   - Keys en Inglés: ${enKeys.size}\n`);
+  console.log(`📊 Estadísticas:`);
+  console.log(`   - Keys en Español: ${esKeys.size}`);
+  console.log(`   - Keys en Inglés: ${enKeys.size}\n`);
 }
 
 /**
@@ -315,13 +315,13 @@ function printStatistics(esKeys, enKeys) {
  * @returns {void}
  */
 function printMissingKeys(missingKeys, language) {
-    if (missingKeys.length > 0) {
-        console.log(`❌ Keys faltantes en ${language} (${missingKeys.length}):`);
-        for (const key of missingKeys) {
-            console.log(`   - ${key}`);
-        }
-        console.log('');
+  if (missingKeys.length > 0) {
+    console.log(`❌ Keys faltantes en ${language} (${missingKeys.length}):`);
+    for (const key of missingKeys) {
+      console.log(`   - ${key}`);
     }
+    console.log('');
+  }
 }
 
 /**
@@ -331,12 +331,12 @@ function printMissingKeys(missingKeys, language) {
  * @returns {void}
  */
 function printSummary(totalMissing) {
-    console.log(SEPARATORS.line);
-    if (totalMissing === 0) {
-        console.log('✅ ¡TODAS LAS TRADUCCIONES ESTÁN SINCRONIZADAS! 🎉');
-    } else {
-        console.log(`⚠️  ENCONTRADAS ${totalMissing} INCONSISTENCIAS`);
-    }
+  console.log(SEPARATORS.line);
+  if (totalMissing === 0) {
+    console.log('✅ ¡TODAS LAS TRADUCCIONES ESTÁN SINCRONIZADAS! 🎉');
+  } else {
+    console.log(`⚠️  ENCONTRADAS ${totalMissing} INCONSISTENCIAS`);
+  }
 }
 
 // ============================================================================
@@ -357,39 +357,39 @@ function printSummary(totalMissing) {
  * 6. Sale con código apropiado
  */
 function main() {
-    console.log('🔍 VERIFICANDO CONSISTENCIA DE TRADUCCIONES...\n');
+  console.log('🔍 VERIFICANDO CONSISTENCIA DE TRADUCCIONES...\n');
 
-    // Cargar archivos de traducción
-    const esTranslations = loadTranslationFile(TRANSLATION_FILES.es);
-    const enTranslations = loadTranslationFile(TRANSLATION_FILES.en);
+  // Cargar archivos de traducción
+  const esTranslations = loadTranslationFile(TRANSLATION_FILES.es);
+  const enTranslations = loadTranslationFile(TRANSLATION_FILES.en);
 
-    // Extraer todas las keys
-    const esKeys = getAllKeys(esTranslations);
-    const enKeys = getAllKeys(enTranslations);
+  // Extraer todas las keys
+  const esKeys = getAllKeys(esTranslations);
+  const enKeys = getAllKeys(enTranslations);
 
-    // Mostrar estadísticas
-    printStatistics(esKeys, enKeys);
+  // Mostrar estadísticas
+  printStatistics(esKeys, enKeys);
 
-    // Verificar keys faltantes bidireccional
-    const missingInEn = findMissingKeys(esKeys, enKeys);
-    const missingInEs = findMissingKeys(enKeys, esKeys);
+  // Verificar keys faltantes bidireccional
+  const missingInEn = findMissingKeys(esKeys, enKeys);
+  const missingInEs = findMissingKeys(enKeys, esKeys);
 
-    printMissingKeys(missingInEn, 'INGLÉS');
-    printMissingKeys(missingInEs, 'ESPAÑOL');
+  printMissingKeys(missingInEn, 'INGLÉS');
+  printMissingKeys(missingInEs, 'ESPAÑOL');
 
-    // Verificar keys críticas de error HTTP
-    console.log('🌐 Verificando keys de error HTTP...');
-    const httpKeysOk = verifyHttpErrorKeys(esKeys, enKeys);
+  // Verificar keys críticas de error HTTP
+  console.log('🌐 Verificando keys de error HTTP...');
+  const httpKeysOk = verifyHttpErrorKeys(esKeys, enKeys);
 
-    if (httpKeysOk) {
-        console.log('   ✅ Todas las keys de error HTTP están presentes\n');
-    }
+  if (httpKeysOk) {
+    console.log('   ✅ Todas las keys de error HTTP están presentes\n');
+  }
 
-    // Resumen y exit code
-    const totalMissing = missingInEn.length + missingInEs.length;
-    printSummary(totalMissing);
+  // Resumen y exit code
+  const totalMissing = missingInEn.length + missingInEs.length;
+  printSummary(totalMissing);
 
-    process.exit(totalMissing === 0 ? 0 : 1);
+  process.exit(totalMissing === 0 ? 0 : 1);
 }
 
 // Ejecutar script

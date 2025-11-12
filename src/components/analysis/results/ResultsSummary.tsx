@@ -235,10 +235,12 @@
  * @see {@link AnalysisResults} Componente padre que orquesta la vista completa
  *
  * @author Accessibility Team
- * @version 1.0.0
+ * @version 2.0.0 (Converted to Material-UI)
  * @since 2024-11-09
- * @updated 2024-11-09 - Componente creado con dashboard ejecutivo completo
+ * @updated 2025-11-11 - Converted from Tailwind to Material-UI
  */
+
+import { Box, Paper, Typography } from '@mui/material';
 
 import type {
   BarChartData,
@@ -251,6 +253,7 @@ import type {
 import { ImpactDistributionChart } from './ImpactDistributionChart';
 import { MetricCard } from './MetricCard';
 import { TopIssuesChart } from './TopIssuesChart';
+import { WcagPrinciplesChart } from './WcagPrinciplesChart';
 
 /**
  * Props para ResultsSummary
@@ -302,12 +305,34 @@ export function ResultsSummary({
     ? topIssuesChartData
     : topIssuesChartData.data;
 
+  // Mapear allErrors al formato esperado por WcagPrinciplesChart
+  const wcagChartErrors = enrichedData.allErrors.map(error => ({
+    id: error.id,
+    impact: error.impact,
+    wcagCriterion: error.wcag.criterion || 'unknown',
+    description: error.help,
+    html: error.nodes[0]?.html,
+    selector: error.nodes[0]?.target.join(', '),
+  }));
+
   return (
-    <div className="space-y-6">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Sección de métricas principales */}
-      <div>
-        <h2 className="mb-4 text-2xl font-bold">Métricas Principales</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Box>
+        <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
+          Métricas Principales
+        </Typography>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, 1fr)',
+              lg: 'repeat(4, 1fr)',
+            },
+            gap: 2,
+          }}
+        >
           {/* Score de accesibilidad */}
           <MetricCard
             label="Score de Accesibilidad"
@@ -377,13 +402,21 @@ export function ResultsSummary({
               </svg>
             }
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Sección de priorización */}
-      <div>
-        <h2 className="mb-4 text-2xl font-bold">Errores por Prioridad</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <Box>
+        <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
+          Errores por Prioridad
+        </Typography>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+            gap: 2,
+          }}
+        >
           <MetricCard
             label="🔴 Must Fix"
             value={groupedByPriority.mustFix.length}
@@ -402,11 +435,17 @@ export function ResultsSummary({
             variant="success"
             description="Minor"
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Gráficos */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, 1fr)' },
+          gap: 3,
+        }}
+      >
         {/* Distribución por impacto */}
         <ImpactDistributionChart
           data={impactData}
@@ -416,35 +455,66 @@ export function ResultsSummary({
 
         {/* Top errores */}
         <TopIssuesChart data={topIssuesData} title="Top 10 Errores Más Frecuentes" height={320} />
-      </div>
+
+        {/* Distribución por principios WCAG */}
+        <Box sx={{ gridColumn: { xs: '1', lg: '1 / -1' } }}>
+          <WcagPrinciplesChart errors={wcagChartErrors} />
+        </Box>
+      </Box>
 
       {/* Comparación de herramientas (si aplica) */}
       {hasMultipleTools && toolsComparison && (
-        <div>
-          <h2 className="mb-4 text-2xl font-bold">Comparación de Herramientas</h2>
-          <div className="rounded-lg border border-gray-200 bg-white p-6">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Errores Comunes</p>
-                <p className="mt-2 text-3xl font-bold text-gray-900">
+        <Box>
+          <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
+            Comparación de Herramientas
+          </Typography>
+          <Paper
+            elevation={1}
+            sx={{
+              borderRadius: 1,
+              border: 1,
+              borderColor: 'divider',
+              p: 3,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+                gap: 3,
+              }}
+            >
+              <Box>
+                <Typography variant="body2" fontWeight="medium" color="text.secondary">
+                  Errores Comunes
+                </Typography>
+                <Typography variant="h3" fontWeight="bold" sx={{ mt: 1 }}>
                   {toolsComparison.commonIssues}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
                   {toolsComparison.agreement.toFixed(1)}% de acuerdo
-                </p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-600">Solo Axe Core</p>
-                <p className="mt-2 text-3xl font-bold text-blue-600">{toolsComparison.axeOnly}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-600">Solo IBM Equal Access</p>
-                <p className="mt-2 text-3xl font-bold text-purple-600">{toolsComparison.ibmOnly}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" fontWeight="medium" color="text.secondary">
+                  Solo Axe Core
+                </Typography>
+                <Typography variant="h3" fontWeight="bold" color="primary" sx={{ mt: 1 }}>
+                  {toolsComparison.axeOnly}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" fontWeight="medium" color="text.secondary">
+                  Solo IBM Equal Access
+                </Typography>
+                <Typography variant="h3" fontWeight="bold" color="secondary" sx={{ mt: 1 }}>
+                  {toolsComparison.ibmOnly}
+                </Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }
