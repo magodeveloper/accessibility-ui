@@ -342,6 +342,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ExportButtons } from '@/components/ExportButtons';
+import { useWcagCriteria } from '@/hooks/useWcagCriteria';
 import type { EnrichedAccessibilityResult } from '@/types/analysis.types';
 
 interface Props {
@@ -350,20 +351,25 @@ interface Props {
 
 export const WcagResultsTable = ({ results }: Props) => {
   const { t } = useTranslation();
+  const { WCAG_PRINCIPLES } = useWcagCriteria(); // ⭐ Track 2: Hook para enriquecimiento
   const [page, setPage] = useState(0);
   const [rowsPerPage] = useState(10);
   const [filterTool, setFilterTool] = useState<string>('');
   const [filterLevel, setFilterLevel] = useState<string>('');
   const [filterCriterion, setFilterCriterion] = useState<string>('');
+  const [filterPrinciple, setFilterPrinciple] = useState<string>(''); // ⭐ Track 2: Nuevo filtro
+  const [filterCategory, setFilterCategory] = useState<string>(''); // ⭐ Track 2: Nuevo filtro
 
   const filteredResults = useMemo(() => {
     return results.filter(r => {
       const toolMatch = filterTool ? r.tool === filterTool : true;
       const levelMatch = filterLevel ? r.wcagLevel === filterLevel : true;
       const criterionMatch = filterCriterion ? r.wcagCriteria?.includes(filterCriterion) : true;
-      return toolMatch && levelMatch && criterionMatch;
+      const principleMatch = filterPrinciple ? r.wcagPrinciple === filterPrinciple : true; // ⭐ Track 2
+      const categoryMatch = filterCategory ? r.category === filterCategory : true; // ⭐ Track 2
+      return toolMatch && levelMatch && criterionMatch && principleMatch && categoryMatch;
     });
-  }, [results, filterTool, filterLevel, filterCriterion]);
+  }, [results, filterTool, filterLevel, filterCriterion, filterPrinciple, filterCategory]);
 
   const paginatedResults = useMemo(() => {
     const start = page * rowsPerPage;
@@ -372,6 +378,67 @@ export const WcagResultsTable = ({ results }: Props) => {
 
   const handleChangePage = (_: unknown, newPage: number) => {
     setPage(newPage);
+  };
+
+  // ⭐ Track 2: Helper functions para nuevas columnas
+  const getImpactColor = (
+    impact?: string,
+  ): 'error' | 'warning' | 'info' | 'success' | 'default' => {
+    switch (impact) {
+      case 'critical':
+        return 'error';
+      case 'serious':
+        return 'warning';
+      case 'moderate':
+        return 'info';
+      case 'minor':
+        return 'success';
+      default:
+        return 'default';
+    }
+  };
+
+  const getImpactIcon = (impact?: string) => {
+    switch (impact) {
+      case 'critical':
+        return <ErrorIcon fontSize="small" />;
+      case 'serious':
+        return <WarningIcon fontSize="small" />;
+      case 'moderate':
+        return <InfoIcon fontSize="small" />;
+      case 'minor':
+        return <CheckCircleIcon fontSize="small" />;
+      default:
+        return <HelpIcon fontSize="small" />;
+    }
+  };
+
+  const getPrincipleColor = (principle?: string): string => {
+    switch (principle) {
+      case 'perceivable':
+        return '#4CAF50'; // Verde
+      case 'operable':
+        return '#2196F3'; // Azul
+      case 'understandable':
+        return '#FF9800'; // Naranja
+      case 'robust':
+        return '#9C27B0'; // Púrpura
+      default:
+        return '#757575'; // Gris
+    }
+  };
+
+  const getCategoryColor = (category?: string): 'error' | 'warning' | 'success' | 'default' => {
+    switch (category) {
+      case 'violation':
+        return 'error';
+      case 'incomplete':
+        return 'warning';
+      case 'pass':
+        return 'success';
+      default:
+        return 'default';
+    }
   };
 
   const getTypeIcon = (type: string) => {
@@ -509,6 +576,66 @@ export const WcagResultsTable = ({ results }: Props) => {
             ))}
           </Select>
         </FormControl>
+
+        {/* ⭐ Track 2: Filtro Principio WCAG */}
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 180,
+            '& .MuiOutlinedInput-root': {
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                boxShadow: 2,
+              },
+              '&.Mui-focused': {
+                boxShadow: 3,
+              },
+            },
+          }}
+        >
+          <InputLabel>{t('WcagResultsTable.filters.principle')}</InputLabel>
+          <Select
+            value={filterPrinciple}
+            onChange={e => setFilterPrinciple(e.target.value)}
+            label={t('WcagResultsTable.filters.principle')}
+          >
+            <MenuItem value="">{t('export.principles.all')}</MenuItem>
+            <MenuItem value="perceivable">{t('export.principles.perceivable')}</MenuItem>
+            <MenuItem value="operable">{t('export.principles.operable')}</MenuItem>
+            <MenuItem value="understandable">{t('export.principles.understandable')}</MenuItem>
+            <MenuItem value="robust">{t('export.principles.robust')}</MenuItem>
+          </Select>
+        </FormControl>
+
+        {/* ⭐ Track 2: Filtro Categoría */}
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 160,
+            '& .MuiOutlinedInput-root': {
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                boxShadow: 2,
+              },
+              '&.Mui-focused': {
+                boxShadow: 3,
+              },
+            },
+          }}
+        >
+          <InputLabel>{t('WcagResultsTable.filters.category')}</InputLabel>
+          <Select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            label={t('WcagResultsTable.filters.category')}
+          >
+            <MenuItem value="">{t('export.categories.all')}</MenuItem>
+            <MenuItem value="violation">{t('export.categories.violation')}</MenuItem>
+            <MenuItem value="incomplete">{t('export.categories.incomplete')}</MenuItem>
+            <MenuItem value="pass">{t('export.categories.pass')}</MenuItem>
+            <MenuItem value="inapplicable">{t('export.categories.inapplicable')}</MenuItem>
+          </Select>
+        </FormControl>
       </Stack>
 
       <Box sx={{ mb: 2 }}>
@@ -560,11 +687,15 @@ export const WcagResultsTable = ({ results }: Props) => {
           <TableHead>
             <TableRow>
               <TableCell>{t('WcagResultsTable.table.rule')}</TableCell>
+              <TableCell>{t('WcagResultsTable.table.impact')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.message')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.snippet')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.path')}</TableCell>
+              <TableCell>{t('WcagResultsTable.table.principle')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.level')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.criteria')}</TableCell>
+              <TableCell>{t('WcagResultsTable.table.guideline')}</TableCell>
+              <TableCell>{t('WcagResultsTable.table.category')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.versions')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.tool')}</TableCell>
               <TableCell>{t('WcagResultsTable.table.resultType')}</TableCell>
@@ -573,6 +704,7 @@ export const WcagResultsTable = ({ results }: Props) => {
           <TableBody>
             {paginatedResults.map((r, index) => (
               <TableRow key={`${r.ruleId}-${index}`}>
+                {/* Regla */}
                 <TableCell>
                   <Tooltip title={t('WcagResultsTable.table.ruleIdTooltip')}>
                     <Typography variant="body2" noWrap>
@@ -580,11 +712,36 @@ export const WcagResultsTable = ({ results }: Props) => {
                     </Typography>
                   </Tooltip>
                 </TableCell>
+
+                {/* ⭐ NUEVO: Impacto */}
+                <TableCell>
+                  {r.impact ? (
+                    <Chip
+                      label={r.impact}
+                      size="small"
+                      color={getImpactColor(r.impact)}
+                      icon={getImpactIcon(r.impact)}
+                      sx={{
+                        fontWeight: 600,
+                        minWidth: 90,
+                        textTransform: 'capitalize',
+                      }}
+                    />
+                  ) : (
+                    <Typography variant="caption" color="text.disabled">
+                      N/A
+                    </Typography>
+                  )}
+                </TableCell>
+
+                {/* Mensaje */}
                 <TableCell>
                   <Typography variant="body2" noWrap>
                     <InfoIcon fontSize="small" sx={{ mr: 0.5 }} /> {r.message}
                   </Typography>
                 </TableCell>
+
+                {/* Snippet */}
                 <TableCell>
                   <Tooltip title={r.snippet}>
                     <Typography variant="body2" noWrap>
@@ -592,6 +749,8 @@ export const WcagResultsTable = ({ results }: Props) => {
                     </Typography>
                   </Tooltip>
                 </TableCell>
+
+                {/* Path */}
                 <TableCell>
                   <Tooltip title={r.path}>
                     <Typography variant="body2" noWrap>
@@ -599,6 +758,29 @@ export const WcagResultsTable = ({ results }: Props) => {
                     </Typography>
                   </Tooltip>
                 </TableCell>
+
+                {/* ⭐ NUEVO: Principio WCAG */}
+                <TableCell>
+                  {r.wcagPrinciple ? (
+                    <Chip
+                      label={WCAG_PRINCIPLES[r.wcagPrinciple] || r.wcagPrinciple}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        borderColor: getPrincipleColor(r.wcagPrinciple),
+                        color: getPrincipleColor(r.wcagPrinciple),
+                        fontWeight: 600,
+                        borderWidth: 2,
+                      }}
+                    />
+                  ) : (
+                    <Typography variant="caption" color="text.disabled">
+                      N/A
+                    </Typography>
+                  )}
+                </TableCell>
+
+                {/* Nivel */}
                 <TableCell>
                   {r.wcagLevel &&
                     (() => {
@@ -619,6 +801,8 @@ export const WcagResultsTable = ({ results }: Props) => {
                       );
                     })()}
                 </TableCell>
+
+                {/* Criterios */}
                 <TableCell>
                   {r.wcagCriteria?.map(c => (
                     <Chip
@@ -642,6 +826,42 @@ export const WcagResultsTable = ({ results }: Props) => {
                     />
                   ))}
                 </TableCell>
+
+                {/* ⭐ NUEVO: Guideline */}
+                <TableCell>
+                  {r.wcagGuideline ? (
+                    <Tooltip title={r.wcagGuideline}>
+                      <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
+                        {r.wcagGuideline}
+                      </Typography>
+                    </Tooltip>
+                  ) : (
+                    <Typography variant="caption" color="text.disabled">
+                      N/A
+                    </Typography>
+                  )}
+                </TableCell>
+
+                {/* ⭐ NUEVO: Categoría */}
+                <TableCell>
+                  {r.category ? (
+                    <Chip
+                      label={r.category}
+                      size="small"
+                      color={getCategoryColor(r.category)}
+                      sx={{
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                      }}
+                    />
+                  ) : (
+                    <Typography variant="caption" color="text.disabled">
+                      N/A
+                    </Typography>
+                  )}
+                </TableCell>
+
+                {/* Versiones */}
                 <TableCell>
                   {r.wcagVersions?.map(v => (
                     <Chip
@@ -659,6 +879,8 @@ export const WcagResultsTable = ({ results }: Props) => {
                     />
                   ))}
                 </TableCell>
+
+                {/* Herramienta */}
                 <TableCell>
                   <Chip
                     label={t(`WcagResultsTable.tools.${r.tool}`)}
@@ -670,6 +892,8 @@ export const WcagResultsTable = ({ results }: Props) => {
                     }}
                   />
                 </TableCell>
+
+                {/* Tipo de Resultado */}
                 <TableCell>
                   <Tooltip title={t(`WcagResultsTable.resultDescriptions.${r.level}`)}>
                     <Chip

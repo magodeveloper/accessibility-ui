@@ -510,26 +510,70 @@ export interface ExportHistoryItem {
  * ));
  */
 export const AVAILABLE_COLUMNS: ExportColumn[] = [
-  { id: 'id', label: 'ID', description: 'Identificador único del error', required: true },
-  { id: 'tool', label: 'Herramienta', description: 'Axe Core o IBM Equal Access' },
-  { id: 'type', label: 'Tipo', description: 'Violation, Incomplete, Passes, etc.' },
+  {
+    id: 'id',
+    label: 'export.columns.id',
+    description: 'export.columnDescriptions.id',
+    required: true,
+  },
+  {
+    id: 'tool',
+    label: 'export.columns.tool',
+    description: 'export.columnDescriptions.tool',
+  },
+  { id: 'type', label: 'export.columns.type', description: 'export.columnDescriptions.type' },
   {
     id: 'impact',
-    label: 'Impacto',
-    description: 'Critical, Serious, Moderate, Minor',
+    label: 'export.columns.impact',
+    description: 'export.columnDescriptions.impact',
     required: true,
   },
   {
     id: 'description',
-    label: 'Descripción',
-    description: 'Descripción completa del error',
+    label: 'export.columns.description',
+    description: 'export.columnDescriptions.description',
     required: true,
   },
-  { id: 'wcagVersion', label: 'WCAG Versión', description: 'Versión de WCAG (2.0, 2.1, 2.2)' },
-  { id: 'wcagLevel', label: 'WCAG Nivel', description: 'Nivel de conformidad (A, AA, AAA)' },
-  { id: 'wcagCriterion', label: 'Criterio WCAG', description: 'Criterio de éxito específico' },
-  { id: 'nodes', label: 'Nodos Afectados', description: 'Cantidad de elementos con el error' },
-  { id: 'helpUrl', label: 'URL de Ayuda', description: 'Enlace a documentación' },
+  {
+    id: 'wcagVersion',
+    label: 'export.columns.wcagVersion',
+    description: 'export.columnDescriptions.wcagVersion',
+  },
+  {
+    id: 'wcagLevel',
+    label: 'export.columns.wcagLevel',
+    description: 'export.columnDescriptions.wcagLevel',
+  },
+  {
+    id: 'wcagCriterion',
+    label: 'export.columns.wcagCriterion',
+    description: 'export.columnDescriptions.wcagCriterion',
+  },
+  {
+    id: 'wcagPrinciple',
+    label: 'export.columns.wcagPrinciple',
+    description: 'export.columnDescriptions.wcagPrinciple',
+  },
+  {
+    id: 'wcagGuideline',
+    label: 'export.columns.wcagGuideline',
+    description: 'export.columnDescriptions.wcagGuideline',
+  },
+  {
+    id: 'category',
+    label: 'export.columns.category',
+    description: 'export.columnDescriptions.category',
+  },
+  {
+    id: 'nodes',
+    label: 'export.columns.nodes',
+    description: 'export.columnDescriptions.nodes',
+  },
+  {
+    id: 'helpUrl',
+    label: 'export.columns.helpUrl',
+    description: 'export.columnDescriptions.helpUrl',
+  },
 ];
 
 /**

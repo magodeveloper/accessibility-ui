@@ -43,7 +43,7 @@
 
 import type { TFunction } from 'i18next';
 
-import type { EnrichedAnalysisData } from '@/types/analysis-results.types';
+import type { GatewayAnalysisResultItem } from '@/types/analysis.types';
 
 /**
  * @typedef {Object} ColumnDefinition
@@ -53,7 +53,7 @@ import type { EnrichedAnalysisData } from '@/types/analysis-results.types';
  */
 interface ColumnDefinition {
   header: string;
-  getValue: (error: EnrichedAnalysisData['allErrors'][0]) => string;
+  getValue: (error: GatewayAnalysisResultItem) => string;
 }
 
 /**
@@ -119,10 +119,7 @@ const createColumnMap = (t: TFunction): ColumnMap => {
     tool: {
       header: t('export.columns.tool', 'Tool'),
       getValue: error => {
-        const toolName =
-          error.tool === 'axe-core'
-            ? t('export.tools.axe-core', 'Axe Core')
-            : t('export.tools.equal-access', 'IBM Equal Access');
+        const toolName = error.tool || notAvailable;
         return escapeCSVValue(toolName);
       },
     },
@@ -150,9 +147,22 @@ const createColumnMap = (t: TFunction): ColumnMap => {
       header: t('export.columns.wcagCriterion', 'WCAG Criterion'),
       getValue: error => escapeCSVValue(error.wcag?.criterion || notAvailable),
     },
+    // ⭐ Track 2: Nuevas columnas enriquecidas
+    wcagPrinciple: {
+      header: t('export.columns.wcagPrinciple', 'WCAG Principle'),
+      getValue: error => escapeCSVValue(error.wcagPrinciple || notAvailable),
+    },
+    wcagGuideline: {
+      header: t('export.columns.wcagGuideline', 'WCAG Guideline'),
+      getValue: error => escapeCSVValue(error.wcagGuideline || notAvailable),
+    },
+    category: {
+      header: t('export.columns.category', 'Category'),
+      getValue: error => escapeCSVValue(error.category || notAvailable),
+    },
     nodes: {
       header: t('export.columns.nodes', 'Affected Nodes'),
-      getValue: error => error.nodes?.length?.toString() || '0',
+      getValue: error => escapeCSVValue(error.nodes?.length?.toString() || notAvailable),
     },
     helpUrl: {
       header: t('export.columns.helpUrl', 'Help URL'),
@@ -167,7 +177,7 @@ const createColumnMap = (t: TFunction): ColumnMap => {
  * Genera el contenido completo del archivo CSV a partir de los datos y columnas seleccionadas.
  * Crea las filas de headers y datos, uniéndolas en un string CSV válido.
  *
- * @param {EnrichedAnalysisData} data - Datos de análisis enriquecidos
+ * @param {EnrichedAccessibilityResult[]} results - Array de resultados enriquecidos
  * @param {string[]} columns - IDs de columnas a incluir en el export
  * @param {ColumnMap} columnMap - Mapeo de definiciones de columnas
  * @returns {string} Contenido CSV completo con headers y datos
@@ -175,11 +185,11 @@ const createColumnMap = (t: TFunction): ColumnMap => {
  * @throws {Error} Si alguna columna seleccionada no existe en el columnMap
  *
  * @example
- * const csvContent = generateCSVContent(data, ['id', 'tool', 'type'], columnMap);
+ * const csvContent = generateCSVContent(results, ['id', 'tool', 'type'], columnMap);
  * // Returns: "ID,Tool,Type\naria-hidden-focus,Axe Core,violation\n..."
  */
 const generateCSVContent = (
-  data: EnrichedAnalysisData,
+  results: GatewayAnalysisResultItem[],
   columns: string[],
   columnMap: ColumnMap,
 ): string => {
@@ -187,7 +197,7 @@ const generateCSVContent = (
   const headers = columns.map(col => columnMap[col]?.header || col);
 
   // Generar filas de datos
-  const rows = data.allErrors.map((error: EnrichedAnalysisData['allErrors'][0]) => {
+  const rows = results.map((error: GatewayAnalysisResultItem) => {
     return columns.map(col => columnMap[col]?.getValue(error) || '').join(',');
   });
 
@@ -246,12 +256,7 @@ const downloadCSVFile = (csvContent: string, filename: string): void => {
  * Genera un archivo CSV compatible con Excel y otras aplicaciones de hojas de cálculo,
  * con soporte completo para internacionalización y manejo robusto de valores especiales.
  *
- * @param {EnrichedAnalysisData} data - Datos de análisis enriquecidos que contienen:
- *   - `allErrors`: Array de errores de accesibilidad
- *   - `metadata`: Información sobre el análisis (tool, URL, etc.)
- *   - `errorsByType`: Errores agrupados por tipo
- *   - `errorsByImpact`: Errores agrupados por impacto
- *   - `errorsByWCAG`: Errores agrupados por criterio WCAG
+ * @param {EnrichedAccessibilityResult[]} results - Array de resultados enriquecidos
  *
  * @param {string} filename - Nombre del archivo CSV a descargar (ej: "report-2024.csv")
  *   - Debe incluir la extensión .csv
@@ -259,16 +264,19 @@ const downloadCSVFile = (csvContent: string, filename: string): void => {
  *
  * @param {string[]} columns - IDs de columnas a incluir en el export
  *   Columnas disponibles:
- *   - `id`: Identificador de la regla
- *   - `tool`: Herramienta de análisis (Axe Core / IBM Equal Access)
- *   - `type`: Tipo de resultado (violation, needsReview, etc.)
+ *   - `id`: Identificador de la regla (ruleId)
+ *   - `tool`: Herramienta de análisis
+ *   - `type`: Tipo de resultado (level: violation, recommendation, etc.)
  *   - `impact`: Nivel de impacto (critical, serious, moderate, minor)
- *   - `description`: Descripción del problema
+ *   - `description`: Descripción del problema (message)
  *   - `wcagVersion`: Versión WCAG (2.0, 2.1, 2.2)
  *   - `wcagLevel`: Nivel WCAG (A, AA, AAA)
- *   - `wcagCriterion`: Criterio WCAG específico (ej: 1.1.1)
- *   - `nodes`: Cantidad de nodos HTML afectados
- *   - `helpUrl`: URL con más información sobre el problema
+ *   - `wcagCriterion`: Criterios WCAG (array)
+ *   - `wcagPrinciple`: Principio WCAG (perceivable, operable, understandable, robust)
+ *   - `wcagGuideline`: Guideline WCAG
+ *   - `category`: Categoría (violation, incomplete, pass, inapplicable)
+ *   - `snippet`: Fragmento de código HTML
+ *   - `path`: Ruta del elemento en el DOM
  *
  * @param {TFunction} t - Función de traducción de react-i18next para i18n
  *   - Debe provenir del hook `useTranslation()`
@@ -276,7 +284,7 @@ const downloadCSVFile = (csvContent: string, filename: string): void => {
  *
  * @returns {void} No retorna valor, descarga el archivo directamente
  *
- * @throws {Error} Si data.allErrors es null o undefined
+ * @throws {Error} Si results es null o undefined
  * @throws {Error} Si columns está vacío
  * @throws {Error} Si alguna columna especificada no existe
  *
@@ -285,29 +293,18 @@ const downloadCSVFile = (csvContent: string, filename: string): void => {
  * import { exportToCSV } from './exporters/exportToCSV';
  * import { useTranslation } from 'react-i18next';
  *
- * function ExportButton({ data }: { data: EnrichedAnalysisData }) {
+ * function ExportButton({ results }: { results: EnrichedAccessibilityResult[] }) {
  *   const { t } = useTranslation();
  *
  *   const handleExport = () => {
  *     const columns = ['id', 'tool', 'type', 'impact', 'description', 'wcagCriterion'];
  *     const filename = `accessibility-report-${new Date().toISOString()}.csv`;
  *
- *     exportToCSV(data, filename, columns, t);
+ *     exportToCSV(results, filename, columns, t);
  *   };
  *
  *   return <Button onClick={handleExport}>Export CSV</Button>;
  * }
- * ```
- *
- * @example
- * ```typescript
- * // Exportar solo columnas críticas
- * exportToCSV(
- *   enrichedData,
- *   'critical-issues.csv',
- *   ['id', 'impact', 'description', 'wcagCriterion'],
- *   t
- * );
  * ```
  *
  * @remarks
@@ -324,36 +321,18 @@ const downloadCSVFile = (csvContent: string, filename: string): void => {
  * - Valores "N/A" traducidos
  * - Soporte para español (es) e inglés (en)
  *
- * ### Compatibilidad:
- * - ✅ Microsoft Excel (Windows/Mac)
- * - ✅ Google Sheets
- * - ✅ LibreOffice Calc
- * - ✅ Apple Numbers
- * - ✅ Cualquier aplicación compatible con RFC 4180
- *
- * @performance
- * - Tiempo de ejecución: O(n) donde n = cantidad de errores
- * - Memoria: O(n) para almacenar contenido CSV temporalmente
- * - Sin console.logs innecesarios para mejor rendimiento en producción
- *
- * @accessibility
- * Esta función es parte del sistema de exportación de análisis de accesibilidad web.
- * Los datos exportados ayudan a documentar y rastrear problemas de accesibilidad
- * según las pautas WCAG 2.0/2.1/2.2.
- *
  * @see {@link https://datatracker.ietf.org/doc/html/rfc4180 RFC 4180 - CSV Format}
  * @see {@link https://www.w3.org/WAI/WCAG21/quickref/ WCAG 2.1 Quick Reference}
- * @see {@link https://react.i18next.com/ react-i18next Documentation}
  */
 export function exportToCSV(
-  data: EnrichedAnalysisData,
+  results: GatewayAnalysisResultItem[],
   filename: string,
   columns: string[],
   t: TFunction,
 ): void {
   // Validación de entrada
-  if (!data?.allErrors || !Array.isArray(data.allErrors)) {
-    throw new Error('Invalid data: allErrors must be a non-empty array');
+  if (!results || !Array.isArray(results)) {
+    throw new Error('Invalid data: results must be a non-empty array');
   }
 
   if (!columns || columns.length === 0) {
@@ -364,7 +343,7 @@ export function exportToCSV(
   const columnMap = createColumnMap(t);
 
   // Generar contenido CSV
-  const csvContent = generateCSVContent(data, columns, columnMap);
+  const csvContent = generateCSVContent(results, columns, columnMap);
 
   // Descargar archivo
   downloadCSVFile(csvContent, filename);

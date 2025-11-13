@@ -70,6 +70,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 import { WcagCriteriaForm } from '@/components/WcagCriteriaForm';
 
@@ -98,6 +99,7 @@ export const WcagCriteria = () => {
   return (
     <MainLayout>
       <Container maxWidth="lg" sx={{ py: 5 }}>
+        <AppBreadcrumbs />
         <Box
           component="main"
           aria-labelledby="wcag-title"

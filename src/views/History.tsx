@@ -171,10 +171,13 @@
  * @lastModified 2025-11-11
  */
 
+// Imports MUI
+import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { HistoryForm } from '@/components/HistoryForm';
 import { MainLayout } from '@/components/MainLayout';
 import { useAnalysesByUser } from '@/hooks/useAnalysis';
@@ -267,6 +270,9 @@ export const History = () => {
   return (
     <MainLayout>
       <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
+          <AppBreadcrumbs />
+        </Box>
         {/* Título de página internacionalizado */}
         <Typography variant="h4" gutterBottom>
           {t('history.title', 'Historial de análisis')}

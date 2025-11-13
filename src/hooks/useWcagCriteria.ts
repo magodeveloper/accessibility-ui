@@ -432,10 +432,10 @@ interface WcagStats {
   levelAA: number;
   levelAAA: number;
   principles: {
-    perceptible: number;
+    perceivable: number;
     operable: number;
-    comprensible: number;
-    robusto: number;
+    understandable: number;
+    robust: number;
   };
   guidelines: Record<string, number>;
 }
@@ -473,13 +473,6 @@ const QUERY_KEYS = {
   validations: (projectId?: string) => ['wcag_validations', projectId],
 } as const;
 
-const WCAG_PRINCIPLES: Record<WCAGPrinciple, string> = {
-  perceptible: 'Perceptible',
-  operable: 'Operable',
-  comprensible: 'Comprensible',
-  robusto: 'Robusto',
-} as const;
-
 const WCAG_LEVELS: WCAGLevel[] = ['A', 'AA', 'AAA'] as const;
 
 const isDev = import.meta.env.DEV;
@@ -505,10 +498,10 @@ const calculateWcagStats = (criteria: WCAGCriterion[]): WcagStats => {
     levelAA: 0,
     levelAAA: 0,
     principles: {
-      perceptible: 0,
+      perceivable: 0,
       operable: 0,
-      comprensible: 0,
-      robusto: 0,
+      understandable: 0,
+      robust: 0,
     },
     guidelines: {},
   };
@@ -529,17 +522,17 @@ const calculateWcagStats = (criteria: WCAGCriterion[]): WcagStats => {
 
     // Contar por principios
     switch (criterion.principle) {
-      case 'perceptible':
-        stats.principles.perceptible++;
+      case 'perceivable':
+        stats.principles.perceivable++;
         break;
       case 'operable':
         stats.principles.operable++;
         break;
-      case 'comprensible':
-        stats.principles.comprensible++;
+      case 'understandable':
+        stats.principles.understandable++;
         break;
-      case 'robusto':
-        stats.principles.robusto++;
+      case 'robust':
+        stats.principles.robust++;
         break;
     }
 
@@ -561,27 +554,29 @@ const filterWcagCriteria = (criteria: WCAGCriterion[], filters: WcagFilters): WC
     filtered = filtered.filter(criterion => criterion.level === filters.level);
   }
 
-  // Filtrar por principio
+  // Filtrar por principio (case-insensitive y normalizado)
   if (filters.principle && filters.principle !== 'all') {
-    filtered = filtered.filter(criterion => criterion.principle === filters.principle);
+    const normalizedFilter = filters.principle.toLowerCase();
+    filtered = filtered.filter(criterion => criterion.principle.toLowerCase() === normalizedFilter);
   }
 
-  // Filtrar por guideline
+  // Filtrar por guideline (case-insensitive en guideline code)
   if (filters.guideline) {
+    const normalizedGuideline = filters.guideline.toLowerCase();
     filtered = filtered.filter(criterion => {
       const parsed = parseWcagCode(criterion.code);
-      return parsed?.guideline === filters.guideline;
+      return parsed?.guideline.toLowerCase() === normalizedGuideline;
     });
   }
 
-  // Filtrar por búsqueda
+  // Filtrar por búsqueda (ya era case-insensitive, mantenemos igual)
   if (filters.search) {
     const search = filters.search.toLowerCase();
     filtered = filtered.filter(
       criterion =>
         criterion.description.toLowerCase().includes(search) ||
         criterion.guideline.toLowerCase().includes(search) ||
-        criterion.code.includes(search),
+        criterion.code.toLowerCase().includes(search),
     );
   }
 
@@ -602,6 +597,20 @@ export function useWcagCriteria(options: WcagHookOptions = {}) {
   );
 
   const { criteria, setCriteria, resetCriteria } = useWCAGCriteriaStore();
+
+  /**
+   * Principios WCAG traducidos dinámicamente según idioma actual
+   * @const WCAG_PRINCIPLES
+   */
+  const WCAG_PRINCIPLES = useMemo(
+    () => ({
+      perceivable: t('wcag.principles.perceivable'),
+      operable: t('wcag.principles.operable'),
+      understandable: t('wcag.principles.understandable'),
+      robust: t('wcag.principles.robust'),
+    }),
+    [t],
+  );
 
   const [validations, setValidations] = useState<WcagValidation[]>([]);
   const [activeFilters, setActiveFilters] = useState<WcagFilters>({});

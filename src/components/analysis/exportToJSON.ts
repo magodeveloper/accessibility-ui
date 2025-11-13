@@ -113,70 +113,25 @@
  * @see {@link https://www.w3.org/WAI/WCAG21/quickref/ WCAG 2.1 Quick Reference}
  */
 
-import type { EnrichedAnalysisData } from '@/types/analysis-results.types';
+import type { GatewayAnalysisResultItem } from '@/types/analysis.types';
 
 /**
  * @interface JSONExportData
- * @description Estructura del JSON exportado con todos los datos del análisis
- *
- * @property {Object} metadata - Metadatos del análisis y la exportación
- * @property {string} metadata.exportDate - Fecha ISO 8601 de la exportación
- * @property {string} metadata.analysisId - ID único del análisis
- * @property {string} metadata.tool - Herramienta utilizada (axe-core | equal-access | both)
- * @property {string} metadata.inputType - Tipo de entrada analizada (url | html)
- * @property {number} metadata.duration - Duración del análisis en milisegundos
- *
- * @property {Object} metrics - Métricas calculadas del análisis
- * @property {number} metrics.accessibilityScore - Score de 0 a 100
- * @property {number} metrics.totalIssues - Total de problemas detectados
- * @property {number} metrics.criticalIssues - Problemas críticos
- * @property {number} metrics.totalTests - Tests ejecutados
- * @property {number} metrics.testsPassed - Tests pasados exitosamente
- * @property {number} metrics.successRate - Porcentaje de éxito
- * @property {Object} metrics.wcagCompliance - Cumplimiento por nivel WCAG
- *
- * @property {Object} summary - Resumen de errores por tipo
- * @property {number} summary.totalErrors - Total de errores
- * @property {number} summary.violations - Violaciones que deben corregirse
- * @property {number} summary.incomplete - Elementos que necesitan revisión manual
- * @property {number} summary.passes - Tests que pasaron correctamente
- *
- * @property {Object} priority - Agrupación por prioridad de corrección
- * @property {number} priority.mustFix - Critical + Serious (prioridad alta)
- * @property {number} priority.shouldFix - Moderate (prioridad media)
- * @property {number} priority.couldFix - Minor (prioridad baja)
- *
- * @property {Array} topIssues - Top errores más frecuentes con porcentajes
- * @property {Array} errors - Lista completa de todos los errores detectados
+ * @description Estructura del JSON exportado con todos los resultados enriquecidos
  */
 interface JSONExportData {
   metadata: {
     exportDate: string;
-    analysisId: string | number | null;
-    tool: string;
-    inputType: string;
-    duration: number;
+    filename: string;
+    totalResults: number;
   };
-  metrics: EnrichedAnalysisData['metrics'];
-  summary: {
-    totalErrors: number;
-    violations: number;
-    incomplete: number;
-    passes: number;
-  };
-  priority: {
-    mustFix: number;
-    shouldFix: number;
-    couldFix: number;
-  };
-  topIssues: EnrichedAnalysisData['topIssues'];
-  errors: EnrichedAnalysisData['allErrors'];
+  results: GatewayAnalysisResultItem[];
 }
 
 /**
  * @function exportToJSON
  * @description
- * Exporta los datos enriquecidos del análisis de accesibilidad a un archivo JSON
+ * Exporta los resultados enriquecidos del análisis de accesibilidad a un archivo JSON
  * estructurado, bien formateado y listo para consumo programático o almacenamiento.
  *
  * La función genera un JSON con indentación de 2 espacios para facilitar la lectura
@@ -224,31 +179,20 @@ interface JSONExportData {
  * - Genera un Blob URL temporal en memoria
  * - Dispara la descarga del archivo en el navegador
  * - Limpia el Blob URL después de la descarga
+ *
+ * @param {GatewayAnalysisResultItem[]} results - Array de resultados enriquecidos
+ * @param {string} filename - Nombre del archivo JSON a descargar
+ * @returns {void}
  */
-export const exportToJSON = (data: EnrichedAnalysisData, filename: string): void => {
+export const exportToJSON = (results: GatewayAnalysisResultItem[], filename: string): void => {
   // Estructura optimizada del JSON exportado
   const exportData: JSONExportData = {
     metadata: {
       exportDate: new Date().toISOString(),
-      analysisId: data.analysisId,
-      tool: data.metadata.tool,
-      inputType: data.metadata.inputType,
-      duration: data.metadata.duration,
+      filename,
+      totalResults: results.length,
     },
-    metrics: data.metrics,
-    summary: {
-      totalErrors: data.allErrors.length,
-      violations: data.errorsByType.violations.length,
-      incomplete: data.errorsByType.incomplete.length,
-      passes: data.errorsByType.passes.length,
-    },
-    priority: {
-      mustFix: data.groupedByPriority.mustFix.length,
-      shouldFix: data.groupedByPriority.shouldFix.length,
-      couldFix: data.groupedByPriority.couldFix.length,
-    },
-    topIssues: data.topIssues,
-    errors: data.allErrors,
+    results,
   };
 
   // Serializar a JSON con formato legible (indentación de 2 espacios)

@@ -72,20 +72,20 @@ function calculateWCAGCompliance(data: ProcessedAnalysisData): WCAGCompliance {
   const levelAAA: WCAGComplianceLevel = { passed: 0, failed: 0, percentage: 0 };
 
   // Contar violaciones por nivel WCAG
-  data.errorsByType.violations.forEach(error => {
+  for (const error of data.errorsByType.violations) {
     const level = error.wcag.level;
     if (level === 'A') levelA.failed++;
     else if (level === 'AA') levelAA.failed++;
     else if (level === 'AAA') levelAAA.failed++;
-  });
+  }
 
   // Contar pases por nivel WCAG
-  data.errorsByType.passes.forEach(error => {
+  for (const error of data.errorsByType.passes) {
     const level = error.wcag.level;
     if (level === 'A') levelA.passed++;
     else if (level === 'AA') levelAA.passed++;
     else if (level === 'AAA') levelAAA.passed++;
-  });
+  }
 
   // Calcular porcentajes
   const totalA = levelA.passed + levelA.failed;
@@ -141,7 +141,8 @@ export function calculateAccessibilityScore(data: ProcessedAnalysisData): number
  * Calcula todas las métricas de análisis
  */
 export function calculateMetrics(data: ProcessedAnalysisData): AnalysisMetrics {
-  const totalIssues = data.allErrors.filter(e => e.type === 'violation').length;
+  // ✅ FIX: Contar TODOS los tipos de errores (violations + needsReview + incomplete + recommendations)
+  const totalIssues = data.allErrors.length;
   const criticalIssues = data.errorsByImpact.critical.length;
   const totalTests =
     data.combinedStats.total.violations +
@@ -149,6 +150,30 @@ export function calculateMetrics(data: ProcessedAnalysisData): AnalysisMetrics {
     data.combinedStats.total.incomplete;
   const testsPassed = data.combinedStats.total.passes;
   const successRate = totalTests > 0 ? Math.round((testsPassed / totalTests) * 100) : 0;
+
+  console.log('📊 [METRICS CALCULATION DEBUG]');
+  console.log('  totalIssues (ALL TYPES):', totalIssues);
+  console.log('  criticalIssues:', criticalIssues);
+  console.log('  combinedStats.total:', data.combinedStats.total);
+  console.log('  errorsByImpact counts:', {
+    critical: data.errorsByImpact.critical.length,
+    serious: data.errorsByImpact.serious.length,
+    moderate: data.errorsByImpact.moderate.length,
+    minor: data.errorsByImpact.minor.length,
+    total:
+      data.errorsByImpact.critical.length +
+      data.errorsByImpact.serious.length +
+      data.errorsByImpact.moderate.length +
+      data.errorsByImpact.minor.length,
+  });
+  console.log('  allErrors by type:', {
+    violation: data.allErrors.filter(e => e.type === 'violation').length,
+    needsReview: data.allErrors.filter(e => e.type === 'needsReview').length,
+    recommendation: data.allErrors.filter(e => e.type === 'recommendation').length,
+    pass: data.allErrors.filter(e => e.type === 'pass').length,
+    incomplete: data.allErrors.filter(e => e.type === 'incomplete').length,
+    inapplicable: data.allErrors.filter(e => e.type === 'inapplicable').length,
+  });
 
   return {
     totalIssues,
@@ -173,10 +198,40 @@ export function calculateMetrics(data: ProcessedAnalysisData): AnalysisMetrics {
  * - couldFix: Minor (podrían corregirse)
  */
 export function groupByPriority(data: ProcessedAnalysisData): GroupedByPriority {
+  const mustFix = [...data.errorsByImpact.critical, ...data.errorsByImpact.serious];
+  const shouldFix = data.errorsByImpact.moderate;
+  const couldFix = data.errorsByImpact.minor;
+
+  console.log('🎯 [GROUP BY PRIORITY DEBUG]');
+  console.log('  mustFix count:', mustFix.length);
+  console.log('  mustFix by type:', {
+    violation: mustFix.filter(e => e.type === 'violation').length,
+    needsReview: mustFix.filter(e => e.type === 'needsReview').length,
+    recommendation: mustFix.filter(e => e.type === 'recommendation').length,
+    other: mustFix.filter(e => !['violation', 'needsReview', 'recommendation'].includes(e.type))
+      .length,
+  });
+  console.log('  shouldFix count:', shouldFix.length);
+  console.log('  shouldFix by type:', {
+    violation: shouldFix.filter(e => e.type === 'violation').length,
+    needsReview: shouldFix.filter(e => e.type === 'needsReview').length,
+    recommendation: shouldFix.filter(e => e.type === 'recommendation').length,
+    other: shouldFix.filter(e => !['violation', 'needsReview', 'recommendation'].includes(e.type))
+      .length,
+  });
+  console.log('  couldFix count:', couldFix.length);
+  console.log('  couldFix by type:', {
+    violation: couldFix.filter(e => e.type === 'violation').length,
+    needsReview: couldFix.filter(e => e.type === 'needsReview').length,
+    recommendation: couldFix.filter(e => e.type === 'recommendation').length,
+    other: couldFix.filter(e => !['violation', 'needsReview', 'recommendation'].includes(e.type))
+      .length,
+  });
+
   return {
-    mustFix: [...data.errorsByImpact.critical, ...data.errorsByImpact.serious],
-    shouldFix: data.errorsByImpact.moderate,
-    couldFix: data.errorsByImpact.minor,
+    mustFix,
+    shouldFix,
+    couldFix,
   };
 }
 
@@ -205,7 +260,7 @@ export function getTopIssues(data: ProcessedAnalysisData, limit = 10): TopIssue[
   // Solo contar violaciones (no pases, ni incompletos)
   const violations = data.allErrors.filter(e => e.type === 'violation');
 
-  violations.forEach(error => {
+  for (const error of violations) {
     const existing = issueMap.get(error.id);
     if (existing) {
       existing.count++;
@@ -220,7 +275,7 @@ export function getTopIssues(data: ProcessedAnalysisData, limit = 10): TopIssue[
         helpUrl: error.helpUrl,
       });
     }
-  });
+  }
 
   const totalViolations = violations.length;
 
@@ -250,32 +305,49 @@ export function getTopIssues(data: ProcessedAnalysisData, limit = 10): TopIssue[
 export function compareTools(data: ProcessedAnalysisData): ToolsComparison | null {
   if (data.metadata.tool !== 'both') return null;
 
-  // Conjuntos de IDs de reglas por herramienta
-  const axeIssues = new Set(
-    data.allErrors.filter(e => e.tool === 'axe-core' && e.type === 'violation').map(e => e.id),
+  // ✅ FIX: Comparar por WCAG criterion en lugar de error.id
+  // Extraer criterios WCAG únicos por herramienta (solo violations)
+  const axeViolations = data.allErrors.filter(e => e.tool === 'axe-core' && e.type === 'violation');
+  const ibmViolations = data.allErrors.filter(
+    e => e.tool === 'equal-access' && e.type === 'violation',
   );
 
-  const ibmIssues = new Set(
-    data.allErrors.filter(e => e.tool === 'equal-access' && e.type === 'violation').map(e => e.id),
+  // Conjuntos de criterios WCAG (filtrar null/undefined)
+  const axeCriteria = new Set(
+    axeViolations.map(e => e.wcag?.criterion).filter((c): c is string => !!c),
   );
 
-  // Reglas detectadas por ambas
-  const commonIssues = new Set([...axeIssues].filter(id => ibmIssues.has(id)));
+  const ibmCriteria = new Set(
+    ibmViolations.map(e => e.wcag?.criterion).filter((c): c is string => !!c),
+  );
 
-  // Calcular métricas
-  const axeOnly = axeIssues.size - commonIssues.size;
-  const ibmOnly = ibmIssues.size - commonIssues.size;
-  const totalUnique = axeIssues.size + ibmIssues.size - commonIssues.size;
-  const agreement = totalUnique > 0 ? Math.round((commonIssues.size / totalUnique) * 100) : 0;
+  // DEBUG: Ver qué criterios WCAG tiene cada herramienta
+  console.log('🔧 [TOOLS COMPARISON DEBUG - By WCAG Criterion]');
+  console.log('  Axe Criteria:', Array.from(axeCriteria));
+  console.log('  IBM Criteria:', Array.from(ibmCriteria));
+
+  // Criterios detectados por ambas herramientas
+  const commonCriteria = new Set([...axeCriteria].filter(c => ibmCriteria.has(c)));
+
+  console.log('  Common Criteria:', Array.from(commonCriteria));
+  console.log('  Axe unique criteria count:', axeCriteria.size);
+  console.log('  IBM unique criteria count:', ibmCriteria.size);
+  console.log('  Common criteria count:', commonCriteria.size);
+
+  // Calcular métricas basadas en criterios WCAG
+  const axeOnly = axeCriteria.size - commonCriteria.size;
+  const ibmOnly = ibmCriteria.size - commonCriteria.size;
+  const totalUnique = axeCriteria.size + ibmCriteria.size - commonCriteria.size;
+  const agreement = totalUnique > 0 ? Math.round((commonCriteria.size / totalUnique) * 100) : 0;
 
   return {
-    commonIssues: commonIssues.size,
+    commonIssues: commonCriteria.size,
     axeOnly,
     ibmOnly,
     agreement,
     distribution: {
-      'axe-core': axeIssues.size,
-      'equal-access': ibmIssues.size,
+      'axe-core': axeViolations.length,
+      'equal-access': ibmViolations.length,
     },
   };
 }
@@ -420,7 +492,7 @@ export function prepareImpactChartData(data: EnrichedAnalysisData): ImpactChartD
  */
 export function prepareTopIssuesChartData(data: EnrichedAnalysisData): TopIssuesChartData {
   const chartData: BarChartData[] = data.topIssues.map(issue => ({
-    name: issue.ruleId,
+    name: issue.wcagCriterion, // Usar criterio WCAG en lugar de descripción técnica
     value: issue.count,
     color: IMPACT_COLORS[issue.impact],
     label: `${issue.count} (${issue.percentage}%)`,

@@ -538,35 +538,59 @@ const getVariantStyles = (variant: MetricCardProps['variant']): SxProps<Theme> =
       return {
         ...baseStyles,
         borderColor: 'success.light',
-        bgcolor: '#f0fdf4', // green-50 equivalent
+        bgcolor: 'success.50',
         color: 'success.dark',
+        // Dark mode support
+        '.MuiPaper-root.MuiPaper-elevation &': {
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'success.dark' : 'success.50'),
+          color: theme => (theme.palette.mode === 'dark' ? 'success.light' : 'success.dark'),
+          borderColor: theme => (theme.palette.mode === 'dark' ? 'success.main' : 'success.light'),
+        },
       };
     case 'warning':
       return {
         ...baseStyles,
         borderColor: 'warning.light',
-        bgcolor: '#fefce8', // yellow-50 equivalent
+        bgcolor: 'warning.50',
         color: 'warning.dark',
+        // Dark mode support
+        '.MuiPaper-root.MuiPaper-elevation &': {
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'warning.dark' : 'warning.50'),
+          color: theme => (theme.palette.mode === 'dark' ? 'warning.light' : 'warning.dark'),
+          borderColor: theme => (theme.palette.mode === 'dark' ? 'warning.main' : 'warning.light'),
+        },
       };
     case 'danger':
       return {
         ...baseStyles,
         borderColor: 'error.light',
-        bgcolor: '#fef2f2', // red-50 equivalent
+        bgcolor: 'error.50',
         color: 'error.dark',
+        // Dark mode support
+        '.MuiPaper-root.MuiPaper-elevation &': {
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'error.dark' : 'error.50'),
+          color: theme => (theme.palette.mode === 'dark' ? 'error.light' : 'error.dark'),
+          borderColor: theme => (theme.palette.mode === 'dark' ? 'error.main' : 'error.light'),
+        },
       };
     case 'info':
       return {
         ...baseStyles,
         borderColor: 'info.light',
-        bgcolor: '#eff6ff', // blue-50 equivalent
+        bgcolor: 'info.50',
         color: 'info.dark',
+        // Dark mode support
+        '.MuiPaper-root.MuiPaper-elevation &': {
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'info.dark' : 'info.50'),
+          color: theme => (theme.palette.mode === 'dark' ? 'info.light' : 'info.dark'),
+          borderColor: theme => (theme.palette.mode === 'dark' ? 'info.main' : 'info.light'),
+        },
       };
     default:
       return {
         ...baseStyles,
-        borderColor: 'grey.300',
-        bgcolor: 'grey.50',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         color: 'text.primary',
       };
   }

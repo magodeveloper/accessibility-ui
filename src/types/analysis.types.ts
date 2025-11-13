@@ -106,6 +106,10 @@ export interface GatewayAnalysisResultItem {
   helpUrl: string;
   nodes: GatewayAffectedNode[];
   wcag: GatewayWCAGInfo;
+  // ⭐ Track 2: Campos enriquecidos opcionales para exportadores
+  wcagPrinciple?: 'perceivable' | 'operable' | 'understandable' | 'robust';
+  wcagGuideline?: string;
+  category?: 'violation' | 'incomplete' | 'pass' | 'inapplicable';
 }
 
 /**
@@ -343,6 +347,10 @@ export interface EnrichedAccessibilityResult {
   selector?: string;
   tags?: string[];
   severity?: 'high' | 'medium' | 'low';
+  // ⭐ Track 2: Campos enriquecidos para visualización avanzada
+  wcagPrinciple?: 'perceivable' | 'operable' | 'understandable' | 'robust';
+  wcagGuideline?: string;
+  category?: 'violation' | 'incomplete' | 'pass' | 'inapplicable';
 }
 
 // ===============================

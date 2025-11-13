@@ -37,10 +37,76 @@ import { useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
 import { AnalysisResultsForm } from '@/components/analysis';
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 import { useAnalysisById } from '@/hooks/useAnalysis';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
 import type { ProcessedAnalysisData, CompleteAnalysis } from '@/types/analysis.types';
+import { getWcagCriterionFromRuleId } from '@/utils/wcag-mapping';
+
+/**
+ * Enriquece los datos con criterios WCAG si faltan
+ */
+const enrichWcagCriteria = (data: ProcessedAnalysisData): ProcessedAnalysisData => {
+  console.log('🔧 Enriqueciendo criterios WCAG en datos del historial...');
+
+  // Enriquecer allErrors
+  const enrichedAllErrors = data.allErrors.map(item => {
+    if (
+      !item.wcag.criterion ||
+      item.wcag.criterion === 'N/A' ||
+      item.wcag.criterion === 'unknown'
+    ) {
+      const mappedCriterion = getWcagCriterionFromRuleId(item.id);
+      if (mappedCriterion) {
+        console.log(`  ✅ Mapeado: ${item.id} → ${mappedCriterion}`);
+        return {
+          ...item,
+          wcag: {
+            ...item.wcag,
+            criterion: mappedCriterion,
+          },
+        };
+      }
+    }
+    return item;
+  });
+
+  // Re-agrupar errores por criterio WCAG con los datos enriquecidos
+  const errorsByWCAG: Record<string, typeof enrichedAllErrors> = {};
+  for (const item of enrichedAllErrors) {
+    const criterion = item.wcag.criterion ?? 'unknown';
+    if (!errorsByWCAG[criterion]) {
+      errorsByWCAG[criterion] = [];
+    }
+    errorsByWCAG[criterion].push(item);
+  }
+
+  console.log(
+    '✅ Enriquecimiento completado. Criterios WCAG:',
+    Object.keys(errorsByWCAG).filter(k => k !== 'unknown').length,
+  );
+
+  return {
+    ...data,
+    allErrors: enrichedAllErrors,
+    errorsByWCAG,
+    errorsByType: {
+      violations: enrichedAllErrors.filter(item => item.type === 'violation'),
+      needsReview: enrichedAllErrors.filter(item => item.type === 'needsReview'),
+      recommendations: enrichedAllErrors.filter(item => item.type === 'recommendation'),
+      passes: enrichedAllErrors.filter(item => item.type === 'pass'),
+      incomplete: enrichedAllErrors.filter(item => item.type === 'incomplete'),
+      inapplicable: enrichedAllErrors.filter(item => item.type === 'inapplicable'),
+    },
+    errorsByImpact: {
+      critical: enrichedAllErrors.filter(item => item.impact === 'critical'),
+      serious: enrichedAllErrors.filter(item => item.impact === 'serious'),
+      moderate: enrichedAllErrors.filter(item => item.impact === 'moderate'),
+      minor: enrichedAllErrors.filter(item => item.impact === 'minor'),
+    },
+  };
+};
 
 /**
  * ✨ FUNCIÓN CLAVE: Convierte CompleteAnalysis (historial) a ProcessedAnalysisData
@@ -61,14 +127,17 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
       const parsedData = JSON.parse(analysis.resultJson) as ProcessedAnalysisData;
 
       console.log('✅ resultJson parseado exitosamente');
-      console.log('🔍 Validando estructura del processedData parseado:', {
+      const validation = {
         hasMetadata: !!parsedData.metadata,
         hasCombinedStats: !!parsedData.combinedStats,
         hasErrorsByType: !!parsedData.errorsByType,
         hasAllErrors: !!parsedData.allErrors,
+        hasErrorsByImpact: !!parsedData.errorsByImpact,
+        hasErrorsByWCAG: !!parsedData.errorsByWCAG,
         hasAnalysisId: !!parsedData.analysisId,
         hasTimestamp: !!parsedData.timestamp,
-      });
+      };
+      console.log('🔍 Validando estructura del processedData parseado:', validation);
 
       // Validar que tenga TODAS las propiedades requeridas
       const isValidStructure =
@@ -80,14 +149,16 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
         parsedData.errorsByWCAG;
 
       if (isValidStructure) {
-        console.log('✅ resultJson válido con estructura completa');
+        console.log('✅ resultJson válido con estructura completa - ENRIQUECIENDO Y USANDO DATOS');
         // Asegurar que tenga analysisId y timestamp
-        processedData = {
+        const baseData = {
           ...parsedData,
           analysisId: parsedData.analysisId || analysis.id,
           timestamp: parsedData.timestamp || analysis.dateAnalysis,
           isAnonymous: false,
         };
+        // Enriquecer con criterios WCAG
+        processedData = enrichWcagCriteria(baseData);
         return processedData;
       } else {
         console.warn('⚠️ resultJson no tiene estructura completa, reconstruyendo desde results');
@@ -100,6 +171,7 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
   // CASO 2: Reconstruir ProcessedAnalysisData desde CompleteAnalysis.results
   console.log('🔄 Reconstruyendo ProcessedAnalysisData desde CompleteAnalysis');
   console.log('📊 analysis.results?.length:', analysis.results?.length);
+  console.log('📊 analysis.results (primeros 3):', analysis.results?.slice(0, 3));
   console.log('📊 analysis.toolUsed:', analysis.toolUsed);
   console.log('📊 analysis.axeViolations:', analysis.axeViolations);
   console.log('📊 analysis.eaViolations:', analysis.eaViolations);
@@ -149,13 +221,51 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     console.log('✅ metadata["equal-access"] agregado:', metadata['equal-access']);
   }
 
+  // Función auxiliar para mapear severity de BD a impact del sistema
+  const mapSeverityToImpact = (
+    severity: string | undefined,
+  ): 'critical' | 'serious' | 'moderate' | 'minor' => {
+    const severityMap: Record<string, 'critical' | 'serious' | 'moderate' | 'minor'> = {
+      CRITICAL: 'critical',
+      HIGH: 'serious',
+      MEDIUM: 'moderate',
+      LOW: 'minor',
+      // Mapeo legacy por si acaso
+      critical: 'critical',
+      serious: 'serious',
+      moderate: 'moderate',
+      minor: 'minor',
+    };
+    return severityMap[severity?.toUpperCase() || ''] || 'minor';
+  };
+
+  // ✅ NUEVO: Detectar herramienta desde el errorCode
+  // IBM Equal Access usa códigos con GUIONES BAJOS: element_tabbable_unobscured, style_color_misuse
+  // También: WCAG20_*, RPT_*, IBMA_*, Rpt_*, HAAC_*
+  // axe-core usa códigos con GUIONES: aria-input-field-name, color-contrast, html-has-lang
+  let detectionCount = 0;
+  const detectToolFromErrorCode = (errorCode: string): 'axe-core' | 'equal-access' => {
+    // Estrategia: IBM usa guiones bajos (_), axe-core usa guiones (-)
+    // Si tiene guiones bajos O empieza con prefijos conocidos de IBM → equal-access
+    const ibmPatterns = /^(WCAG\d+_|RPT_|IBMA_|Rpt_|HAAC_)|_/i;
+    const detected = ibmPatterns.test(errorCode) ? 'equal-access' : 'axe-core';
+
+    // DEBUG: Log primeros 10 errores para verificar detección
+    if (detectionCount < 10) {
+      console.log(`  🔍 Detecting [${detectionCount + 1}]: "${errorCode}" → ${detected}`);
+      detectionCount++;
+    }
+
+    return detected;
+  };
+
   // Reconstruir allErrors desde results (esto es una aproximación)
   // ✅ Manejar caso de results vacío
   const allErrors: ProcessedAnalysisData['allErrors'] = analysis.results?.length
     ? analysis.results.flatMap(result =>
         result.errors.map(error => ({
           id: error.errorCode,
-          tool: tool === 'both' ? 'axe-core' : tool,
+          tool: tool === 'both' ? detectToolFromErrorCode(error.errorCode) : tool,
           type: result.level as
             | 'violation'
             | 'needsReview'
@@ -163,7 +273,7 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
             | 'pass'
             | 'incomplete'
             | 'inapplicable',
-          impact: result.severity as 'critical' | 'serious' | 'moderate' | 'minor',
+          impact: mapSeverityToImpact(result.severity),
           help: result.description,
           helpUrl: '',
           nodes: [
@@ -182,6 +292,20 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
       )
     : []; // Array vacío si no hay results
 
+  // ✅ DEBUG: Verificar detección de herramientas
+  const toolCounts = allErrors.reduce(
+    (acc, err) => {
+      acc[err.tool] = (acc[err.tool] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+  console.log('🔧 [TOOL DETECTION] Tool distribution in allErrors:', toolCounts);
+  console.log(
+    '🔧 [TOOL DETECTION] Sample error codes:',
+    allErrors.slice(0, 10).map(e => ({ code: e.id, tool: e.tool })),
+  );
+
   // Agrupar errores por tipo
   const errorsByType: ProcessedAnalysisData['errorsByType'] = {
     violations: allErrors.filter(e => e.type === 'violation'),
@@ -199,6 +323,15 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
     moderate: allErrors.filter(e => e.impact === 'moderate'),
     minor: allErrors.filter(e => e.impact === 'minor'),
   };
+
+  console.log('📊 errorsByImpact counts:', {
+    critical: errorsByImpact.critical.length,
+    serious: errorsByImpact.serious.length,
+    moderate: errorsByImpact.moderate.length,
+    minor: errorsByImpact.minor.length,
+    totalInAllErrors: allErrors.length,
+    sampleImpacts: allErrors.slice(0, 5).map(e => e.impact),
+  });
 
   // Agrupar por WCAG (agrupar errores por criterio WCAG)
   const errorsByWCAG: ProcessedAnalysisData['errorsByWCAG'] = {};
@@ -294,7 +427,10 @@ const AnalysisResults = () => {
     // CASO 1: Flujo tiempo real con state (autenticado o anónimo)
     if (isRealTimeFlow && locationState?.analysisData) {
       console.log('🟢 Flujo TIEMPO REAL - Usando state de navegación');
-      return { displayData: locationState.analysisData, dataSource: 'realtime' as const };
+      console.log('🔧 Aplicando enriquecimiento WCAG al flujo de tiempo real...');
+      const enrichedData = enrichWcagCriteria(locationState.analysisData);
+      console.log('✅ Enriquecimiento aplicado al flujo de tiempo real');
+      return { displayData: enrichedData, dataSource: 'realtime' as const };
     }
 
     // CASO 2: Flujo tiempo real SIN state (F5 reload) - intentar recuperar de sessionStorage
@@ -306,7 +442,10 @@ const AnalysisResults = () => {
         try {
           const parsedData = JSON.parse(cachedData) as ProcessedAnalysisData;
           console.log('✅ Recuperado de sessionStorage (anónimo)');
-          return { displayData: parsedData, dataSource: 'session' as const };
+          console.log('🔧 Aplicando enriquecimiento WCAG a datos de sessionStorage...');
+          const enrichedData = enrichWcagCriteria(parsedData);
+          console.log('✅ Enriquecimiento aplicado a sessionStorage');
+          return { displayData: enrichedData, dataSource: 'session' as const };
         } catch (error) {
           console.error('❌ Error al parsear sessionStorage:', error);
         }
@@ -385,7 +524,12 @@ const AnalysisResults = () => {
   // ✅ Render unificado: SIEMPRE usa AnalysisResultsForm (3 flujos homogéneos)
   return (
     <MainLayout>
-      <AnalysisResultsForm data={displayData} />
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
+          <AppBreadcrumbs />
+        </Box>
+        <AnalysisResultsForm data={displayData} />
+      </Container>
     </MainLayout>
   );
 };

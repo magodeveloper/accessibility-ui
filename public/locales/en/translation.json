@@ -17,7 +17,8 @@
     "almostReady": "Almost ready...",
     "finalizing": "Finalizing...",
     "close": "Close",
-    "timeRemaining": "Time remaining"
+    "timeRemaining": "Time remaining",
+    "retry": "Retry"
   },
 
   "error": {
@@ -263,7 +264,8 @@
     "language": "Language",
     "languageSelector": "Language selector",
     "drawerMenu": "Sidebar navigation menu",
-    "goToPreferences": "Go to user preferences"
+    "goToPreferences": "Go to user preferences",
+    "menu": "Menu"
   },
   "languages": {
     "es": "Spanish",
@@ -600,7 +602,14 @@
       "wcag_version": "WCAG Version",
       "wcag_level": "WCAG Level",
       "preview": "Code Preview",
-      "submit": "Start Analysis"
+      "submit": "Start Analysis",
+      "wcag_version_tooltip": "Select the WCAG version. The badge shows the total criteria available for this version.",
+      "wcag_level_tooltip": "Select the WCAG conformance level. The badge shows applicable criteria (cumulative: A ⊂ AA ⊂ AAA).",
+      "wcag_preview_title": "WCAG Criteria Preview",
+      "criteria_applicable": "criteria",
+      "criteria_will_be_evaluated": "The following criteria will be evaluated based on the selected configuration:",
+      "view_criteria_list": "View criteria list",
+      "and_more_criteria": "...and {{count}} more criteria"
     },
     "errors": {
       "required_url": "A valid URL must be provided.",
@@ -772,6 +781,31 @@
       "errors": "Errors",
       "totalErrors": "Total errors: {{count}}",
       "errorsLabel": "Number of Errors"
+    },
+    "impacts": {
+      "critical": "Critical",
+      "serious": "Serious",
+      "moderate": "Moderate",
+      "minor": "Minor"
+    },
+    "ai": {
+      "title": "AI Interpretation",
+      "description": "Get natural language recommendations about the issues found",
+      "button": "Generate Recommendations",
+      "authRequired": "You must log in to use AI recommendations",
+      "resultsTitle": "AI Recommendations",
+      "loading": "Generating interpretation...",
+      "loadingHint": "This may take a few seconds",
+      "error": "Error generating interpretation. Please try again.",
+      "regenerate": "Regenerate",
+      "language": "Language",
+      "detailLevel": "Detail level",
+      "issuesAnalyzed": "Issues analyzed",
+      "levels": {
+        "basic": "Basic",
+        "intermediate": "Intermediate",
+        "detailed": "Detailed"
+      }
     }
   },
 
@@ -916,7 +950,49 @@
       "snippet": "HTML Snippet",
       "path": "Element Path",
       "wcagCriteria": "WCAG Criteria",
-      "wcagVersions": "WCAG Versions"
+      "wcagVersions": "WCAG Versions",
+      "wcagPrinciple": "WCAG Principle",
+      "wcagGuideline": "WCAG Guideline",
+      "category": "Category"
+    },
+
+    "columnDescriptions": {
+      "id": "Unique error identifier",
+      "tool": "Axe Core or IBM Equal Access",
+      "type": "Violation, Incomplete, Passes, etc.",
+      "impact": "Critical, Serious, Moderate, Minor",
+      "description": "Complete error description",
+      "wcagVersion": "WCAG version (2.0, 2.1, 2.2)",
+      "wcagLevel": "Conformance level (A, AA, AAA)",
+      "wcagCriterion": "Specific success criterion",
+      "wcagPrinciple": "Accessibility principle (1-4)",
+      "wcagGuideline": "Accessibility guideline (e.g., 1.1, 2.3)",
+      "category": "Error accessibility category",
+      "nodes": "Number of elements with the error",
+      "helpUrl": "Link to documentation"
+    },
+
+    "impacts": {
+      "critical": "Critical",
+      "serious": "Serious",
+      "moderate": "Moderate",
+      "minor": "Minor"
+    },
+
+    "principles": {
+      "perceivable": "Perceivable",
+      "operable": "Operable",
+      "understandable": "Understandable",
+      "robust": "Robust",
+      "all": "All Principles"
+    },
+
+    "categories": {
+      "violation": "Violation",
+      "incomplete": "Incomplete",
+      "pass": "Pass",
+      "inapplicable": "Inapplicable",
+      "all": "All Categories"
     },
 
     "tools": {
@@ -1057,6 +1133,8 @@
       "tool": "Tool",
       "level": "WCAG Level",
       "criterion": "WCAG Criterion",
+      "principle": "WCAG Principle",
+      "category": "Category",
       "all": "All"
     },
     "tools": {
@@ -1110,6 +1188,7 @@
     "table": {
       "id": "ID",
       "date": "Date",
+      "content": "Content",
       "url": "URL/Source",
       "tool": "Tool",
       "wcag": "WCAG",

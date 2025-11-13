@@ -224,6 +224,21 @@ const createColumnMap = (t: TFunction): ColumnMap => {
       getValue: error => error.helpUrl || notAvailable,
       width: 50,
     },
+    wcagPrinciple: {
+      header: t('export.columns.wcagPrinciple', 'WCAG Principle'),
+      getValue: error => error.wcagPrinciple || notAvailable,
+      width: 18,
+    },
+    wcagGuideline: {
+      header: t('export.columns.wcagGuideline', 'WCAG Guideline'),
+      getValue: error => error.wcagGuideline || notAvailable,
+      width: 40,
+    },
+    category: {
+      header: t('export.columns.category', 'Category'),
+      getValue: error => error.category || notAvailable,
+      width: 15,
+    },
   };
 };
 

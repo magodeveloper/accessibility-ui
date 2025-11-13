@@ -381,7 +381,7 @@ export function ColumnSelectorModal({
                       component="span"
                       sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                     >
-                      {column.label}
+                      {t(column.label)}
                       {column.required && (
                         <Typography component="span" color="error.main">
                           *
@@ -389,7 +389,7 @@ export function ColumnSelectorModal({
                       )}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                      {column.description}
+                      {t(column.description)}
                     </Typography>
                   </Box>
                 }

@@ -497,9 +497,11 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useAnalysisEnrichment } from '@/hooks/useAnalysisEnrichment';
+import { useAuthStore } from '@/store/authStore';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
 import type { GatewayAnalysisResultItem, ProcessedAnalysisData } from '@/types/analysis.types';
 
+import { AiInterpretationPanel } from './AiInterpretationPanel';
 import { ResultsExportButtons } from './ResultsExportButtons';
 import { ResultsFilters } from './ResultsFilters';
 import type { FiltersState } from './ResultsFilters';
@@ -507,7 +509,6 @@ import { ResultsHeader } from './ResultsHeader';
 import { ResultsSummary } from './ResultsSummary';
 import { ResultsTabs } from './ResultsTabs';
 import type { TabType } from './ResultsTabs';
-import { StatisticsPanel } from './StatisticsPanel';
 
 /**
  * Props del componente AnalysisResultsForm
@@ -536,6 +537,9 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Obtener estado de autenticación para AI
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
   const [processedData, setProcessedData] = useState<ProcessedAnalysisData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -656,17 +660,35 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
         errors = enrichmentResult.enrichedData.allErrors;
     }
 
+    // DEBUG: Log de filtros y errores
+    console.log('🔍 [FILTERS DEBUG]', {
+      activeTab,
+      totalErrors: errors.length,
+      filters,
+      sampleErrorImpacts: errors.slice(0, 5).map(e => ({ id: e.id, impact: e.impact })),
+    });
+
     // Aplicar filtros
     let filtered = errors;
 
     // Filtro por impacto
     if (filters.impacts.length > 0) {
       filtered = filtered.filter(error => filters.impacts.includes(error.impact));
+      console.log('🔍 [IMPACT FILTER]', {
+        requestedImpacts: filters.impacts,
+        before: errors.length,
+        after: filtered.length,
+      });
     }
 
     // Filtro por herramienta
     if (filters.tools.length > 0) {
       filtered = filtered.filter(error => filters.tools.includes(error.tool));
+      console.log('🔍 [TOOL FILTER]', {
+        requestedTools: filters.tools,
+        before: errors.length,
+        after: filtered.length,
+      });
     }
 
     // Filtro por búsqueda de texto
@@ -677,7 +699,17 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
           error.help.toLowerCase().includes(searchLower) ||
           error.id.toLowerCase().includes(searchLower),
       );
+      console.log('🔍 [SEARCH FILTER]', {
+        searchText: filters.searchText,
+        before: errors.length,
+        after: filtered.length,
+      });
     }
+
+    console.log('🔍 [FINAL RESULT]', {
+      originalCount: errors.length,
+      filteredCount: filtered.length,
+    });
 
     return filtered;
   }, [enrichmentResult, activeTab, filters]);
@@ -754,12 +786,54 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
 
   // Calcular métricas por herramienta
   const calculateMetricsByTool = (tool: 'axe-core' | 'equal-access') => {
-    return {
-      violations: enrichedData.errorsByType.violations.filter(e => e.tool === tool).length,
-      incomplete: enrichedData.errorsByType.incomplete.filter(e => e.tool === tool).length,
+    // 🔍 DEBUG: Ver qué valores de tool tienen realmente los errores
+    const violationsForTool = enrichedData.errorsByType.violations.filter(e => e.tool === tool);
+    console.log(`🔎 [FILTER DEBUG for ${tool}]`);
+    console.log(`  Total violations: ${enrichedData.errorsByType.violations.length}`);
+    console.log(`  Filtering by tool="${tool}"`);
+    console.log(`  Matched: ${violationsForTool.length}`);
+    console.log(
+      `  First 3 matched:`,
+      violationsForTool.slice(0, 3).map(e => `${e.code}→${e.tool}`),
+    );
+
+    const metrics = {
+      violations: violationsForTool.length,
+      needsReview: enrichedData.errorsByType.needsReview.filter(e => e.tool === tool).length,
+      recommendations: enrichedData.errorsByType.recommendations.filter(e => e.tool === tool)
+        .length,
       passes: enrichedData.errorsByType.passes.filter(e => e.tool === tool).length,
+      incomplete: enrichedData.errorsByType.incomplete.filter(e => e.tool === tool).length,
       inapplicable: enrichedData.errorsByType.inapplicable.filter(e => e.tool === tool).length,
     };
+
+    // Obtener TODOS los valores únicos de tool en violations
+    const uniqueTools = [...new Set(enrichedData.errorsByType.violations.map(e => e.tool))];
+
+    console.log(`📊 [METRICS BY TOOL - ${tool}]`, metrics);
+    console.log(`  Total errors in errorsByType:`, {
+      violations: enrichedData.errorsByType.violations.length,
+      needsReview: enrichedData.errorsByType.needsReview.length,
+      passes: enrichedData.errorsByType.passes.length,
+      incomplete: enrichedData.errorsByType.incomplete.length,
+    });
+    console.log(`  🔧 UNIQUE TOOLS in violations:`, uniqueTools);
+    console.log(
+      `  Sample tools from violations (first 10):`,
+      enrichedData.errorsByType.violations.slice(0, 10).map(e => `${e.code}→${e.tool}`),
+    );
+
+    // ✅ DIAGNÓSTICO: Contar cuántos errores tienen cada tool
+    const toolCount = enrichedData.errorsByType.violations.reduce(
+      (acc, e) => {
+        acc[e.tool] = (acc[e.tool] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
+    console.log(`  🔢 TOOL DISTRIBUTION in violations:`, toolCount);
+
+    return metrics;
   };
 
   const axeMetrics =
@@ -771,6 +845,11 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
     enrichedData.metadata.tool === 'equal-access' || enrichedData.metadata.tool === 'both'
       ? calculateMetricsByTool('equal-access')
       : undefined;
+
+  // ✅ DEBUG: Verificar métricas antes de pasarlas a StatisticsPanel
+  console.log('📊 [PROPS TO STATISTICS PANEL]');
+  console.log('  axeMetrics:', axeMetrics);
+  console.log('  ibmMetrics:', ibmMetrics);
 
   // Render principal
   return (
@@ -786,54 +865,19 @@ export function AnalysisResultsForm({ data: propData }: Readonly<AnalysisResults
         isAnonymous={isAnonymous}
         axeMetrics={axeMetrics}
         ibmMetrics={ibmMetrics}
+        wcagVersion="2.1"
+        wcagLevel="AA"
+        status="completed"
+        summaryResult={`${enrichedData.combinedStats.total.violations} violaciones, ${enrichedData.combinedStats.total.passes} pasados`}
       />
 
-      {/* Panel de estadísticas generales + Botones de exportación */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mb: 4 }}>
-        <StatisticsPanel
-          dateAnalysis={enrichedData.timestamp}
-          sourceUrl={enrichedData.metadata.value}
-          toolUsed={enrichedData.metadata.tool}
-          durationMs={enrichedData.metadata.duration}
-          wcagVersion="2.1"
-          wcagLevel="AA"
-          status="completed"
-          summaryResult={`${enrichedData.combinedStats.total.violations} violaciones, ${enrichedData.combinedStats.total.passes} pasados`}
-          axeMetrics={{
-            violations:
-              enrichedData.metadata['axe-core']?.violations ||
-              enrichedData.errorsByType.violations.filter(e => e.tool === 'axe-core').length,
-            needsReview:
-              enrichedData.metadata['axe-core']?.needsReview ||
-              enrichedData.errorsByType.incomplete.filter(e => e.tool === 'axe-core').length,
-            passes:
-              enrichedData.metadata['axe-core']?.passes ||
-              enrichedData.errorsByType.passes.filter(e => e.tool === 'axe-core').length,
-            incomplete:
-              enrichedData.metadata['axe-core']?.incomplete ||
-              enrichedData.errorsByType.inapplicable.filter(e => e.tool === 'axe-core').length,
-          }}
-          eaMetrics={{
-            violations:
-              enrichedData.metadata['equal-access']?.violations ||
-              enrichedData.errorsByType.violations.filter(e => e.tool === 'equal-access').length,
-            needsReview:
-              enrichedData.metadata['equal-access']?.needsReview ||
-              enrichedData.errorsByType.incomplete.filter(e => e.tool === 'equal-access').length,
-            passes:
-              enrichedData.metadata['equal-access']?.passes ||
-              enrichedData.errorsByType.passes.filter(e => e.tool === 'equal-access').length,
-            incomplete:
-              enrichedData.metadata['equal-access']?.incomplete ||
-              enrichedData.errorsByType.inapplicable.filter(e => e.tool === 'equal-access').length,
-          }}
-        />
-
-        {/* Botones de exportación */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <ResultsExportButtons enrichedData={enrichedData} />
-        </Box>
+      {/* Botones de exportación */}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 4 }}>
+        <ResultsExportButtons enrichedData={enrichedData} />
       </Box>
+
+      {/* Panel de Interpretación con IA */}
+      <AiInterpretationPanel data={enrichedData} isAuthenticated={isAuthenticated} />
 
       {/* Filtros + Tabs con errores agrupados */}
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>

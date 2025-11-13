@@ -282,12 +282,85 @@ import type { WCAGLevel, WCAGVersion } from './common.types';
 /**
  * Principio WCAG al que pertenece un criterio
  * @typedef {string} WCAGPrinciple
- * @property {'perceptible'} perceptible - Contenido perceptible por los usuarios
+ * @property {'perceivable'} perceivable - Contenido perceptible por los usuarios
  * @property {'operable'} operable - Interfaz operable por todos los usuarios
- * @property {'comprensible'} comprensible - Información y operación comprensibles
- * @property {'robusto'} robusto - Contenido robusto con tecnologías actuales y futuras
+ * @property {'understandable'} understandable - Información y operación comprensibles
+ * @property {'robust'} robust - Contenido robusto con tecnologías actuales y futuras
+ *
+ * @note Valores en inglés siguiendo estándar WCAG oficial del W3C
+ * @see https://www.w3.org/WAI/WCAG21/Understanding/intro#understanding-the-four-principles-of-accessibility
  */
-export type WCAGPrinciple = 'perceptible' | 'operable' | 'comprensible' | 'robusto';
+export type WCAGPrinciple = 'perceivable' | 'operable' | 'understandable' | 'robust';
+
+/**
+ * Campos traducibles de un criterio WCAG
+ * @interface WCAGTranslatable
+ * @description
+ * Estructura para campos que tienen traducciones en múltiples idiomas.
+ * Se usa en el JSON unificado antes de extraer el idioma específico.
+ *
+ * @property {string} es - Texto en español
+ * @property {string} en - Texto en inglés
+ *
+ * @example
+ * const guideline: WCAGTranslatable = {
+ *   es: "Alternativas textuales",
+ *   en: "Text Alternatives"
+ * };
+ */
+export interface WCAGTranslatable {
+  es: string;
+  en: string;
+}
+
+/**
+ * Criterio WCAG en formato RAW (bilingüe) desde JSON
+ * @interface WCAGCriterionRaw
+ * @description
+ * Formato intermedio que contiene campos traducibles en múltiples idiomas.
+ * Este formato se usa en el archivo wcag_criteria.json unificado.
+ * El servicio transforma este tipo a WCAGCriterion extrayendo el idioma correcto.
+ *
+ * @property {number} id - ID del criterio (0 si no tiene)
+ * @property {string} code - Código único del criterio (formato: "X.X.X")
+ * @property {WCAGPrinciple} principle - Principio WCAG normalizado
+ * @property {WCAGTranslatable} guideline - Nombre del criterio en ES/EN
+ * @property {WCAGTranslatable} description - Descripción completa en ES/EN
+ * @property {WCAGLevel} level - Nivel de conformidad (A, AA, AAA)
+ * @property {WCAGVersion} version - Versión WCAG
+ * @property {string} createdAt - Timestamp de creación
+ * @property {string} updatedAt - Timestamp de actualización
+ *
+ * @example
+ * const rawCriterion: WCAGCriterionRaw = {
+ *   id: 0,
+ *   code: '1.1.1',
+ *   principle: 'perceivable',
+ *   guideline: {
+ *     es: 'Alternativas textuales',
+ *     en: 'Text Alternatives'
+ *   },
+ *   description: {
+ *     es: 'Todo contenido no textual tiene alternativa textual',
+ *     en: 'All non-text content has text alternative'
+ *   },
+ *   level: 'A',
+ *   version: '2.0',
+ *   createdAt: '2025-08-05 17:02:15',
+ *   updatedAt: '2025-08-05 17:02:15'
+ * };
+ */
+export interface WCAGCriterionRaw {
+  id: number;
+  code: string;
+  principle: WCAGPrinciple;
+  guideline: WCAGTranslatable;
+  description: WCAGTranslatable;
+  level: WCAGLevel;
+  version: WCAGVersion;
+  createdAt: string;
+  updatedAt: string;
+}
 
 /**
  * Criterio WCAG completo con metadatos y relaciones
@@ -299,11 +372,15 @@ export type WCAGPrinciple = 'perceptible' | 'operable' | 'comprensible' | 'robus
  * @property {string} description - Descripción completa del criterio
  * @property {WCAGLevel} level - Nivel de conformidad (A, AA, AAA)
  * @property {WCAGVersion} version - Versión WCAG donde se introdujo
+ *
+ * @note Este es el tipo final que se usa en toda la aplicación.
+ * Los campos guideline y description ya están en el idioma correcto.
+ *
  * @example
  * const criterion: WCAGCriterion = {
  *   id: 'uuid-123',
  *   code: '1.1.1',
- *   principle: 'perceptible',
+ *   principle: 'perceivable',
  *   guideline: 'Text Alternatives',
  *   description: 'All non-text content that is presented to the user has a text alternative...',
  *   level: 'A',

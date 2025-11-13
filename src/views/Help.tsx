@@ -8,6 +8,7 @@ import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 
 export const Help = () => {
@@ -16,6 +17,9 @@ export const Help = () => {
   return (
     <MainLayout>
       <Container maxWidth="md" sx={{ py: 6 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
+          <AppBreadcrumbs />
+        </Box>
         <Typography variant="h4" gutterBottom>
           {t('help.title')}
         </Typography>

@@ -422,10 +422,10 @@ export function ExportHistoryModal({
       >
         <Box>
           <Typography variant="h6" component="div" fontWeight="bold">
-            {t('analysis.export.history.title')}
+            {t('export.history.title')}
           </Typography>
           <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.9)', mt: 0.5 }}>
-            {t('analysis.export.history.subtitle', { count: history.length })}
+            {t('export.history.subtitle', { count: history.length })}
           </Typography>
         </Box>
         <IconButton
@@ -434,7 +434,7 @@ export function ExportHistoryModal({
             color: 'white',
             '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' },
           }}
-          aria-label={t('analysis.export.history.close')}
+          aria-label={t('export.history.close')}
         >
           <CloseIcon />
         </IconButton>
@@ -456,10 +456,10 @@ export function ExportHistoryModal({
           >
             <DescriptionIcon sx={{ fontSize: 80, color: 'grey.300', mb: 2 }} />
             <Typography variant="h6" color="text.secondary" fontWeight="medium">
-              {t('analysis.export.history.empty.title')}
+              {t('export.history.empty.title')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              {t('analysis.export.history.empty.description')}
+              {t('export.history.empty.description')}
             </Typography>
           </Box>
         ) : (
@@ -536,7 +536,7 @@ export function ExportHistoryModal({
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <ViewColumnIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
                         <Typography variant="caption" color="text.secondary">
-                          {t('analysis.export.history.columns', { count: item.columnsCount })}
+                          {t('export.history.columns', { count: item.columnsCount })}
                         </Typography>
                       </Box>
                     )}
@@ -575,7 +575,7 @@ export function ExportHistoryModal({
             sx={{
               '&:hover': { bgcolor: 'error.50' },
             }}
-            aria-label={t('analysis.export.history.clearHistory')}
+            aria-label={t('export.history.clearHistory')}
           >
             <CloseIcon />
           </IconButton>

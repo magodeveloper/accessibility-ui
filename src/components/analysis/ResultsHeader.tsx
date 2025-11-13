@@ -326,19 +326,21 @@
  */
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import HomeIcon from '@mui/icons-material/Home';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import {
   Alert,
   Box,
-  Breadcrumbs,
   Button,
   Chip,
-  Link,
+  Divider,
   Paper,
   Stack,
   Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Tabs,
   Typography,
 } from '@mui/material';
@@ -372,6 +374,14 @@ interface ResultsHeaderProps {
   axeMetrics?: ToolMetrics;
   /** Métricas de IBM Equal Access (opcional) */
   ibmMetrics?: ToolMetrics;
+  /** Versión WCAG */
+  wcagVersion?: string;
+  /** Nivel WCAG */
+  wcagLevel?: string;
+  /** Estado del análisis */
+  status?: string;
+  /** Resumen del análisis */
+  summaryResult?: string;
 }
 
 /**
@@ -413,60 +423,65 @@ function formatToolName(tool: string): string {
 function MetricsCard({
   title,
   metrics,
-  t,
 }: Readonly<{ title: string; metrics: ToolMetrics; t: (key: string) => string }>) {
+  const isAxeCore = title.includes('Axe-core');
+
   return (
-    <Paper
-      elevation={2}
-      sx={{
-        p: 3,
-        background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <Typography variant="h6" gutterBottom fontWeight={600} color="text.primary">
-        {title}
-      </Typography>
-      <Stack
-        direction="row"
-        spacing={2}
-        sx={{ mt: 2, flexWrap: 'wrap', justifyContent: 'space-around' }}
+    <Box>
+      <Typography
+        variant="h5"
+        gutterBottom
+        color={isAxeCore ? 'primary' : 'secondary'}
+        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
       >
-        <Box sx={{ textAlign: 'center', minWidth: 120 }}>
-          <Typography variant="h4" fontWeight="bold" color="error.main">
-            {metrics.violations}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('analysis.results.header.violations')}
-          </Typography>
-        </Box>
-        <Box sx={{ textAlign: 'center', minWidth: 120 }}>
-          <Typography variant="h4" fontWeight="bold" color="warning.main">
-            {metrics.incomplete}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('analysis.results.header.incomplete')}
-          </Typography>
-        </Box>
-        <Box sx={{ textAlign: 'center', minWidth: 120 }}>
-          <Typography variant="h4" fontWeight="bold" color="success.main">
-            {metrics.passes}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('analysis.results.header.passes')}
-          </Typography>
-        </Box>
-        <Box sx={{ textAlign: 'center', minWidth: 120 }}>
-          <Typography variant="h4" fontWeight="bold" color="info.main">
-            {metrics.inapplicable}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t('analysis.results.header.inapplicable')}
-          </Typography>
-        </Box>
-      </Stack>
-    </Paper>
+        🔍 {isAxeCore ? 'Axe-core' : 'IBM Equal Access'}
+      </Typography>
+      <Divider sx={{ my: 2 }} />
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={{ bgcolor: isAxeCore ? 'primary.50' : 'secondary.50' }}>
+              <TableCell>
+                <strong>Métrica</strong>
+              </TableCell>
+              <TableCell align="right">
+                <strong>Valor</strong>
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <TableRow>
+              <TableCell>Violaciones</TableCell>
+              <TableCell align="right">
+                <Chip
+                  label={metrics.violations}
+                  color={metrics.violations ? 'error' : 'success'}
+                  size="small"
+                />
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Necesita Revisión</TableCell>
+              <TableCell align="right">
+                <Chip label={metrics.incomplete} size="small" color="warning" />
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Aprobadas</TableCell>
+              <TableCell align="right">
+                <Chip label={metrics.passes} color="success" size="small" />
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Incompletas</TableCell>
+              <TableCell align="right">
+                <Chip label={metrics.inapplicable} color="info" size="small" />
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Box>
   );
 }
 
@@ -479,10 +494,14 @@ export function ResultsHeader({
   dateAnalysis,
   toolUsed,
   durationMs,
-  dataSource,
-  isAnonymous = false,
+  dataSource: _dataSource,
+  isAnonymous: _isAnonymous = false,
   axeMetrics,
   ibmMetrics,
+  wcagVersion = '2.1',
+  wcagLevel = 'AA',
+  status = 'completed',
+  summaryResult,
 }: Readonly<ResultsHeaderProps>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -497,48 +516,8 @@ export function ResultsHeader({
 
   return (
     <Box>
-      {/* Breadcrumbs y Botón Volver alineados */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />} aria-label="breadcrumb">
-          <Link
-            underline="hover"
-            color="inherit"
-            href="/"
-            onClick={e => {
-              e.preventDefault();
-              navigate('/');
-            }}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              '&:hover': { color: 'primary.main' },
-            }}
-          >
-            <HomeIcon fontSize="small" />
-            {t('analysis.results.header.home')}
-          </Link>
-          <Link
-            underline="hover"
-            color="inherit"
-            href={isRealTimeFlow ? '/analysis' : '/history'}
-            onClick={e => {
-              e.preventDefault();
-              navigate(isRealTimeFlow ? '/analysis' : '/history');
-            }}
-            sx={{ '&:hover': { color: 'primary.main' } }}
-          >
-            {isRealTimeFlow
-              ? t('analysis.results.header.analysis')
-              : t('analysis.results.header.history')}
-          </Link>
-          <Typography color="text.primary">
-            {isRealTimeFlow
-              ? t('analysis.results.header.results')
-              : t('analysis.results.header.analysisNumber', { id: analysisId })}
-          </Typography>
-        </Breadcrumbs>
-
+      {/* Botón Volver */}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 3 }}>
         <Button
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(isRealTimeFlow ? '/analysis' : '/history')}
@@ -615,82 +594,86 @@ export function ResultsHeader({
         {/* Panel Información General */}
         {activeTab === 0 && (
           <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-              <AssessmentIcon
-                sx={{
-                  fontSize: 48,
-                  color: 'primary.main',
-                  animation: 'pulse 2s infinite',
-                  '@keyframes pulse': {
-                    '0%, 100%': { opacity: 1 },
-                    '50%': { opacity: 0.7 },
-                  },
-                }}
-              />
-              <Box>
+            <Typography
+              variant="h5"
+              gutterBottom
+              sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+            >
+              📋 Información General
+            </Typography>
+            <Divider sx={{ my: 2 }} />
+            <Stack spacing={2}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  Fecha:
+                </Typography>
+                <Typography component="span">{formatDate(dateAnalysis)}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  URL:
+                </Typography>
                 <Typography
-                  variant="h4"
-                  component="h1"
+                  component="span"
                   sx={{
-                    fontWeight: 700,
-                    background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  {isRealTimeFlow
-                    ? t('analysis.results.header.analysisResults')
-                    : t('analysis.results.header.analysisNumber', { id: analysisId })}
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
-                  {sourceUrl}
+                  {sourceUrl || 'N/A'}
                 </Typography>
               </Box>
-            </Box>
-
-            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
-              <Chip
-                label={formatDate(dateAnalysis)}
-                size="medium"
-                color="default"
-                variant="outlined"
-              />
-              <Chip
-                label={formatToolName(toolUsed)}
-                size="medium"
-                color="primary"
-                variant="filled"
-              />
-              <Chip
-                label={t('analysis.results.header.duration', {
-                  duration: formatDuration(durationMs),
-                })}
-                size="medium"
-                color="secondary"
-                variant="outlined"
-              />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  Herramienta:
+                </Typography>
+                <Chip label={formatToolName(toolUsed)} size="small" color="primary" />
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  Duración:
+                </Typography>
+                <Chip
+                  label={formatDuration(durationMs)}
+                  size="small"
+                  color="secondary"
+                  variant="outlined"
+                />
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  WCAG:
+                </Typography>
+                <Typography component="span">
+                  {wcagVersion} / {wcagLevel}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography component="span" fontWeight="bold" color="text.secondary">
+                  Estado:
+                </Typography>
+                <Chip label={status} color="success" size="small" />
+              </Box>
+              {summaryResult && (
+                <Box
+                  sx={{
+                    p: 2,
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'grey.900' : 'grey.50'),
+                    borderRadius: 1,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
+                >
+                  <Typography fontWeight="bold" color="text.secondary" gutterBottom>
+                    Resumen:
+                  </Typography>
+                  <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.6 }}>
+                    {summaryResult}
+                  </Typography>
+                </Box>
+              )}
             </Stack>
-
-            {dataSource === 'realtime' && (
-              <Alert severity="info" icon="🚀">
-                {t('analysis.results.header.realtimeAlert', {
-                  status: isAnonymous
-                    ? t('analysis.results.header.realtimeNotSaved')
-                    : t('analysis.results.header.realtimeSaved'),
-                })}
-              </Alert>
-            )}
-            {dataSource === 'session' && (
-              <Alert severity="warning" icon="💾">
-                {t('analysis.results.header.sessionAlert')}
-              </Alert>
-            )}
-            {dataSource === 'fetch' && (
-              <Alert severity="success" icon="📊">
-                {t('analysis.results.header.fetchAlert')}
-              </Alert>
-            )}
           </Box>
         )}
 

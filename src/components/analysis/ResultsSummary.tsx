@@ -407,6 +407,11 @@ export function ResultsSummary({
                 />
               </svg>
             }
+            sx={{
+              '& .MuiTypography-h4': {
+                fontSize: '1.25rem', // Reducido de 2.125rem (h4) a 1.25rem (h6)
+              },
+            }}
           />
         </Box>
       </Box>

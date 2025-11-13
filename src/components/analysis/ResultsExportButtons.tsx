@@ -508,11 +508,13 @@ export function ResultsExportButtons({
       } else {
         switch (format) {
           case 'json':
-            exportToJSON(enrichedData, fullFilename);
+            exportToJSON(enrichedData.allErrors, fullFilename);
             break;
           case 'html':
             exportToHTML(enrichedData, t, fullFilename);
             break;
+          default:
+            throw new Error(`Formato de exportación no soportado: ${format}`);
         }
       }
 
@@ -572,7 +574,7 @@ export function ResultsExportButtons({
       );
 
       if (pendingFormat === 'csv') {
-        exportToCSV(enrichedData, fullFilename, selectedColumns, t);
+        exportToCSV(enrichedData.allErrors, fullFilename, selectedColumns, t);
       } else if (pendingFormat === 'excel') {
         // Simular progreso para Excel
         const progressPromise = simulateProgress(

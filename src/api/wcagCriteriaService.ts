@@ -35,7 +35,7 @@
 import { toast } from 'sonner';
 
 import i18n from '@/i18n/config';
-import type { WCAGCriterion } from '@/types/wcagCriteria.types';
+import type { WCAGCriterion, WCAGCriterionRaw } from '@/types/wcagCriteria.types';
 
 /**
  * Servicio para gestionar operaciones relacionadas con criterios WCAG
@@ -43,8 +43,8 @@ import type { WCAGCriterion } from '@/types/wcagCriteria.types';
  */
 export const wcagCriteriaService = {
   /**
-   * Obtiene todos los criterios WCAG disponibles desde archivos JSON locales
-   * Los criterios se cargan automáticamente según el idioma actual de la aplicación
+   * Obtiene todos los criterios WCAG desde archivo JSON unificado
+   * Los criterios se cargan y se extraen las traducciones según el idioma actual
    *
    * @async
    * @function getAll
@@ -53,11 +53,10 @@ export const wcagCriteriaService = {
    *
    * @implementation
    * - Detecta el idioma actual de la UI (es o en, por defecto en)
-   * - Carga dinámicamente el archivo JSON correspondiente:
-   *   - /data/wcag_criteria_es.json para español
-   *   - /data/wcag_criteria_en.json para inglés
-   * - Utiliza fetch para cargar el archivo desde la carpeta public
-   * - Cachea automáticamente los archivos JSON en el navegador
+   * - Carga el archivo JSON unificado: /data/wcag_criteria.json
+   * - Extrae los campos traducibles (guideline, description) según idioma
+   * - Transforma WCAGCriterionRaw → WCAGCriterion
+   * - Convierte timestamps string → Date objects
    *
    * @example
    * try {
@@ -72,10 +71,8 @@ export const wcagCriteriaService = {
       // Determinar el idioma actual (español o inglés)
       const lang = ['en', 'es'].includes(i18n.language) ? i18n.language : 'en';
 
-      // Construir la ruta del archivo JSON según el idioma
-      const jsonPath = `/data/wcag_criteria_${lang}.json`;
-
-      // Cargar el archivo JSON desde la carpeta public
+      // Cargar el archivo JSON unificado desde la carpeta public
+      const jsonPath = `/data/wcag_criteria.json`;
       const response = await fetch(jsonPath);
 
       // Verificar si la respuesta es exitosa
@@ -83,10 +80,23 @@ export const wcagCriteriaService = {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      // Parsear el JSON
-      const data: WCAGCriterion[] = await response.json();
+      // Parsear el JSON como WCAGCriterionRaw[]
+      const rawData: WCAGCriterionRaw[] = await response.json();
 
-      return data ?? [];
+      // Transformar a WCAGCriterion extrayendo el idioma correcto
+      const transformedData: WCAGCriterion[] = rawData.map(raw => ({
+        id: raw.id,
+        code: raw.code,
+        principle: raw.principle,
+        guideline: raw.guideline[lang as 'es' | 'en'], // Extraer idioma
+        description: raw.description[lang as 'es' | 'en'], // Extraer idioma
+        level: raw.level,
+        version: raw.version,
+        createdAt: raw.createdAt, // Ya es string
+        updatedAt: raw.updatedAt, // Ya es string
+      }));
+
+      return transformedData ?? [];
     } catch {
       toast.error(i18n.t('wcagCriteriaService.errors.fetchAll'));
 

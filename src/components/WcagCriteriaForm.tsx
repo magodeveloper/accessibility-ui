@@ -259,7 +259,7 @@ import type { WCAGLevel, WCAGVersion } from '@/types/common.types';
 
 export const WcagCriteriaForm = () => {
   const { t, i18n } = useTranslation();
-  const { criteria, isLoading, isError, refreshCriteria } = useWcagCriteria();
+  const { criteria, isLoading, isError, refreshCriteria, WCAG_PRINCIPLES } = useWcagCriteria();
 
   const [filters, setFilters] = useState<{
     principle: string;
@@ -324,7 +324,7 @@ export const WcagCriteriaForm = () => {
             <MenuItem value="">{t('wcag.filters.all')}</MenuItem>
             {uniqueValues.principles.map(principle => (
               <MenuItem key={principle} value={principle}>
-                {principle}
+                {WCAG_PRINCIPLES[principle as keyof typeof WCAG_PRINCIPLES] || principle}
               </MenuItem>
             ))}
           </Select>
@@ -411,7 +411,9 @@ export const WcagCriteriaForm = () => {
                   <strong>{t('wcag.labels.level')}:</strong> {item.level}
                 </Typography>
                 <Typography variant="caption">
-                  <strong>{t('wcag.labels.principle')}:</strong> {item.principle}
+                  <strong>{t('wcag.labels.principle')}:</strong>{' '}
+                  {WCAG_PRINCIPLES[item.principle as keyof typeof WCAG_PRINCIPLES] ||
+                    item.principle}
                 </Typography>
               </Box>
             </Paper>

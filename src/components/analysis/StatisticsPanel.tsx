@@ -461,7 +461,7 @@ export function StatisticsPanel({
             <Box
               sx={{
                 p: 2,
-                bgcolor: 'grey.50',
+                bgcolor: theme => (theme.palette.mode === 'dark' ? 'grey.900' : 'grey.50'),
                 borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',

@@ -205,6 +205,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 import { AnalysisForm } from '@/components/AnalysisForm';
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 
 /**
@@ -265,6 +266,7 @@ export const Analysis = () => {
   return (
     <MainLayout>
       <Container maxWidth="md" sx={{ py: 5 }} component="main">
+        <AppBreadcrumbs />
         <Box
           aria-labelledby="analysis-title"
           display="flex"

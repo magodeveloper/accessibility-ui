@@ -496,9 +496,11 @@ export function ResultsFilters({
    * Toggle impact filter
    */
   const toggleImpact = (impact: GatewayImpactLevel) => {
+    console.log('🎯 [TOGGLE IMPACT]', { impact, currentFilters: filters.impacts });
     const impacts = filters.impacts.includes(impact)
       ? filters.impacts.filter(i => i !== impact)
       : [...filters.impacts, impact];
+    console.log('🎯 [NEW IMPACTS]', impacts);
     updateFilters({ impacts });
   };
 
@@ -506,9 +508,11 @@ export function ResultsFilters({
    * Toggle tool filter
    */
   const toggleTool = (tool: 'axe-core' | 'equal-access') => {
+    console.log('🎯 [TOGGLE TOOL]', { tool, currentFilters: filters.tools });
     const tools = filters.tools.includes(tool)
       ? filters.tools.filter(t => t !== tool)
       : [...filters.tools, tool];
+    console.log('🎯 [NEW TOOLS]', tools);
     updateFilters({ tools });
   };
 

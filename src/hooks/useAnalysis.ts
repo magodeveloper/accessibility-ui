@@ -71,6 +71,7 @@ import i18n from '@/i18n/config';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
 import { ErrorHandler } from '@/utils/errorHandler';
 import { SecureStorage } from '@/utils/secureStorage';
+import { getWcagCriterionFromRuleId } from '@/utils/wcag-mapping';
 
 import type {
   AnalysisFilter,
@@ -152,8 +153,48 @@ function processGatewayResponse(response: GatewayAnalysisResponse): ProcessedAna
     }
   }
 
-  // Recopilar todos los items de resultados
-  const allErrors = data.results.flatMap(toolResult => toolResult.items);
+  // Recopilar todos los items de resultados y enriquecer con WCAG criterion si falta
+  console.log('🔍 [TIEMPO REAL] Procesando items de resultados...');
+  console.log('  - Total de resultados (tools):', data.results.length);
+  console.log('  - Herramientas:', data.results.map(r => r.tool).join(', '));
+
+  const allErrors = data.results
+    .flatMap(toolResult => {
+      console.log(`  - Tool "${toolResult.tool}": ${toolResult.items.length} items`);
+      return toolResult.items;
+    })
+    .map((item, index) => {
+      // Si el criterio WCAG está vacío o es null, intentar mapearlo desde el ruleId
+      if (!item.wcag.criterion || item.wcag.criterion === 'N/A') {
+        const mappedCriterion = getWcagCriterionFromRuleId(item.id);
+        if (mappedCriterion) {
+          if (index < 5) {
+            console.log(`  ✅ Enriquecido [${index}]: ${item.id} → ${mappedCriterion}`);
+          }
+          return {
+            ...item,
+            wcag: {
+              ...item.wcag,
+              criterion: mappedCriterion,
+            },
+          };
+        } else {
+          if (index < 5) {
+            console.log(`  ⚠️ No mapeado [${index}]: ${item.id} (sin mapping disponible)`);
+          }
+        }
+      } else {
+        if (index < 5) {
+          console.log(`  ℹ️ Ya tiene criterion [${index}]: ${item.id} → ${item.wcag.criterion}`);
+        }
+      }
+      return item;
+    });
+
+  console.log(`✅ Total items procesados: ${allErrors.length}`);
+  console.log(
+    `  - Con criterio WCAG válido: ${allErrors.filter(e => e.wcag.criterion && e.wcag.criterion !== 'N/A' && e.wcag.criterion !== 'unknown').length}`,
+  );
 
   // Agrupar errores por tipo
   const errorsByType = {
@@ -174,6 +215,7 @@ function processGatewayResponse(response: GatewayAnalysisResponse): ProcessedAna
   };
 
   // Agrupar errores por criterio WCAG
+  console.log('📊 Agrupando errores por criterio WCAG...');
   const errorsByWCAG: Record<string, typeof allErrors> = {};
   for (const item of allErrors) {
     const criterion = item.wcag.criterion ?? 'unknown';
@@ -182,6 +224,13 @@ function processGatewayResponse(response: GatewayAnalysisResponse): ProcessedAna
     }
     errorsByWCAG[criterion].push(item);
   }
+
+  const wcagKeys = Object.keys(errorsByWCAG);
+  console.log(`  - Total criterios WCAG: ${wcagKeys.length}`);
+  console.log(
+    `  - Criterios: ${wcagKeys.slice(0, 10).join(', ')}${wcagKeys.length > 10 ? '...' : ''}`,
+  );
+  console.log(`  - Errores con "unknown": ${errorsByWCAG['unknown']?.length || 0}`);
 
   return {
     metadata: data.meta,

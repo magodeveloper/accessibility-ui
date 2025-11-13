@@ -219,25 +219,38 @@
  */
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import CircleIcon from '@mui/icons-material/Circle';
 import CodeIcon from '@mui/icons-material/Code';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import InfoIcon from '@mui/icons-material/Info';
+import LayersIcon from '@mui/icons-material/Layers';
 import Link from '@mui/icons-material/Link';
+import ListAltIcon from '@mui/icons-material/ListAlt';
 import SearchIcon from '@mui/icons-material/Search';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
+import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
 import InputAdornment from '@mui/material/InputAdornment';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
+import Paper from '@mui/material/Paper';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import Select from '@mui/material/Select';
 import { alpha, useTheme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -249,6 +262,7 @@ import { CodeViewer } from '@/components/CodeViewer';
 import { useAnalysisSubmit } from '@/hooks/useAnalysis';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferences } from '@/hooks/usePreferences';
+import { useWcagCriteria } from '@/hooks/useWcagCriteria';
 
 /**
  * Zod validation schema for the accessibility analysis form.
@@ -406,7 +420,7 @@ export const AnalysisForm = () => {
    * Internationalization hook for multi-language support.
    * @type {TFunction}
    */
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   /**
    * Authentication context providing user authentication state.
@@ -434,6 +448,20 @@ export const AnalysisForm = () => {
   const { state: analysisState, submitAnalysis } = useAnalysisSubmit({
     autoNavigate: true,
   });
+
+  /**
+   * WCAG Criteria hook for enrichment features.
+   * Provides access to 86 WCAG criteria with translations and statistics.
+   * @type {UseWcagCriteriaReturn}
+   */
+  const {
+    criteria,
+    WCAG_PRINCIPLES,
+    // wcagStats, // TODO: Will be used in Phase 1.3 (Preview Box)
+    // getCriteriaByLevel, // TODO: Will be used in Phase 1.4 (Accordion)
+    // WCAG_LEVELS, // TODO: Will be used in Phase 1.2 (Badges)
+    // isLoading: isLoadingCriteria, // TODO: Will be used for loading states
+  } = useWcagCriteria({ language: i18n.language });
 
   // ==================== Form Configuration ====================
 
@@ -510,6 +538,74 @@ export const AnalysisForm = () => {
    * @type {string | undefined}
    */
   const value = useWatch({ control, name: 'value' });
+
+  /**
+   * Selected WCAG version for criteria filtering.
+   * Watches form field to update applicable criteria in real-time.
+   *
+   * @type {string | undefined}
+   */
+  const selectedVersion = useWatch({ control, name: 'wcagVersion' });
+
+  /**
+   * Selected WCAG conformance level for criteria filtering.
+   * Watches form field to update applicable criteria in real-time.
+   *
+   * @type {string | undefined}
+   */
+  const selectedLevel = useWatch({ control, name: 'wcagLevel' });
+
+  // ==================== WCAG Criteria Calculations ====================
+
+  /**
+   * Calculate applicable WCAG criteria based on selected version and level.
+   *
+   * @description
+   * Filters the 86 WCAG criteria to show only those that match:
+   * - Selected WCAG version (2.0, 2.1, or 2.2)
+   * - Selected conformance level (A includes only A, AA includes A+AA, AAA includes all)
+   *
+   * @returns {WCAGCriterion[]} Array of applicable criteria
+   */
+  const applicableCriteria = useMemo(() => {
+    if (!selectedVersion || !selectedLevel) return [];
+
+    return criteria.filter(c => {
+      const matchesVersion = c.version === selectedVersion;
+      let matchesLevel = false;
+      if (selectedLevel === 'A') {
+        matchesLevel = c.level === 'A';
+      } else if (selectedLevel === 'AA') {
+        matchesLevel = ['A', 'AA'].includes(c.level);
+      } else {
+        matchesLevel = ['A', 'AA', 'AAA'].includes(c.level);
+      }
+
+      return matchesVersion && matchesLevel;
+    });
+  }, [criteria, selectedVersion, selectedLevel]);
+
+  /**
+   * Calculate distribution of applicable criteria by WCAG principle.
+   *
+   * @description
+   * Groups applicable criteria by the 4 WCAG principles:
+   * - Perceivable (users must be able to perceive the information)
+   * - Operable (users must be able to operate the interface)
+   * - Understandable (users must be able to understand the information)
+   * - Robust (content must be robust enough for various user agents)
+   *
+   * @returns {Array<{principle: string, label: string, count: number}>}
+   */
+  const principleDistribution = useMemo(() => {
+    return Object.keys(WCAG_PRINCIPLES)
+      .map(principleKey => ({
+        principle: principleKey,
+        label: WCAG_PRINCIPLES[principleKey as keyof typeof WCAG_PRINCIPLES],
+        count: applicableCriteria.filter(c => c.principle === principleKey).length,
+      }))
+      .filter(p => p.count > 0);
+  }, [applicableCriteria, WCAG_PRINCIPLES]);
 
   // ==================== Form Submission Handler ====================
 
@@ -971,16 +1067,61 @@ export const AnalysisForm = () => {
                 },
               }}
             >
-              <FormLabel
+              <Box
                 sx={{
-                  fontWeight: 600,
-                  fontSize: '0.95rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
                   mb: 1,
-                  color: 'text.primary',
                 }}
               >
-                {t('analysis.form.wcag_version')}
-              </FormLabel>
+                <FormLabel
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: '0.95rem',
+                    color: 'text.primary',
+                  }}
+                >
+                  {t('analysis.form.wcag_version')}
+                </FormLabel>
+                <Tooltip
+                  title={t('analysis.form.wcag_version_tooltip', {
+                    defaultValue:
+                      'Selecciona la versión de WCAG. El badge muestra el total de criterios disponibles para esta versión.',
+                  })}
+                  arrow
+                  placement="top"
+                >
+                  <InfoIcon
+                    sx={{
+                      fontSize: '1rem',
+                      color: 'text.secondary',
+                      cursor: 'help',
+                    }}
+                  />
+                </Tooltip>
+                {selectedVersion && (
+                  <Badge
+                    badgeContent={criteria.filter(c => c.version === selectedVersion).length}
+                    color="primary"
+                    sx={{
+                      '& .MuiBadge-badge': {
+                        fontSize: '0.7rem',
+                        height: '18px',
+                        minWidth: '18px',
+                        fontWeight: 600,
+                      },
+                    }}
+                  >
+                    <LayersIcon
+                      sx={{
+                        fontSize: '1.1rem',
+                        color: 'primary.main',
+                      }}
+                    />
+                  </Badge>
+                )}
+              </Box>
               <Select {...field}>
                 <MenuItem value="2.0">WCAG 2.0</MenuItem>
                 <MenuItem value="2.1">WCAG 2.1</MenuItem>
@@ -1009,16 +1150,61 @@ export const AnalysisForm = () => {
                 },
               }}
             >
-              <FormLabel
+              <Box
                 sx={{
-                  fontWeight: 600,
-                  fontSize: '0.95rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
                   mb: 1,
-                  color: 'text.primary',
                 }}
               >
-                {t('analysis.form.wcag_level')}
-              </FormLabel>
+                <FormLabel
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: '0.95rem',
+                    color: 'text.primary',
+                  }}
+                >
+                  {t('analysis.form.wcag_level')}
+                </FormLabel>
+                <Tooltip
+                  title={t('analysis.form.wcag_level_tooltip', {
+                    defaultValue:
+                      'Selecciona el nivel de conformidad WCAG. El badge muestra los criterios aplicables (acumulativo: A ⊂ AA ⊂ AAA).',
+                  })}
+                  arrow
+                  placement="top"
+                >
+                  <InfoIcon
+                    sx={{
+                      fontSize: '1rem',
+                      color: 'text.secondary',
+                      cursor: 'help',
+                    }}
+                  />
+                </Tooltip>
+                {selectedVersion && selectedLevel && (
+                  <Badge
+                    badgeContent={applicableCriteria.length}
+                    color="secondary"
+                    sx={{
+                      '& .MuiBadge-badge': {
+                        fontSize: '0.7rem',
+                        height: '18px',
+                        minWidth: '18px',
+                        fontWeight: 600,
+                      },
+                    }}
+                  >
+                    <LayersIcon
+                      sx={{
+                        fontSize: '1.1rem',
+                        color: 'secondary.main',
+                      }}
+                    />
+                  </Badge>
+                )}
+              </Box>
               <Select {...field}>
                 <MenuItem value="A">Nivel A (Mínimo)</MenuItem>
                 <MenuItem value="AA">Nivel AA (Recomendado)</MenuItem>
@@ -1028,6 +1214,335 @@ export const AnalysisForm = () => {
           )}
         />
       </>
+
+      {/* ==================== WCAG Criteria Preview Box ==================== */}
+      {/**
+       * WCAG Criteria Preview - Visual summary of applicable criteria.
+       *
+       * @description
+       * Interactive preview box that displays:
+       * - Total count of applicable criteria based on selected version + level
+       * - Distribution breakdown by WCAG principles (Perceivable, Operable, Understandable, Robust)
+       * - Color-coded chips for each principle with visual indicators
+       *
+       * @conditional
+       * Only rendered when BOTH selectedVersion AND selectedLevel are defined.
+       * This ensures the preview shows meaningful data.
+       *
+       * @design
+       * - Paper elevation 2 for subtle depth
+       * - Gradient border (primary to secondary) for visual appeal
+       * - Responsive layout with flexbox
+       * - Chips with CircleIcon indicators matching principle colors
+       *
+       * @phase
+       * Fase 1.3 - Preview Box con Distribución
+       */}
+      {selectedVersion && selectedLevel && (
+        <Paper
+          elevation={2}
+          sx={{
+            p: 2.5,
+            background: theme =>
+              alpha(
+                theme.palette.mode === 'dark' ? theme.palette.grey[900] : theme.palette.grey[50],
+                0.6,
+              ),
+            border: theme => `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+            borderRadius: 2,
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              borderColor: theme => alpha(theme.palette.primary.main, 0.4),
+              boxShadow: theme => `0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
+            },
+          }}
+        >
+          {/* Header with icon and title */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              mb: 2,
+            }}
+          >
+            <AssessmentIcon
+              sx={{
+                fontSize: '1.5rem',
+                color: 'primary.main',
+              }}
+            />
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 600,
+                color: 'text.primary',
+              }}
+            >
+              {t('analysis.form.wcag_preview_title', {
+                defaultValue: 'Vista Previa de Criterios WCAG',
+              })}
+            </Typography>
+            <Chip
+              label={`${applicableCriteria.length} ${t('analysis.form.criteria_applicable', {
+                defaultValue: 'criterios',
+              })}`}
+              color="primary"
+              size="small"
+              sx={{
+                fontWeight: 600,
+                ml: 'auto',
+              }}
+            />
+          </Box>
+
+          <Divider sx={{ mb: 2 }} />
+
+          {/* Informative text */}
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {t('analysis.form.criteria_will_be_evaluated', {
+              defaultValue:
+                'Se evaluarán los siguientes criterios según la configuración seleccionada:',
+            })}
+          </Typography>
+
+          {/* Principle distribution chips */}
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1.5,
+            }}
+          >
+            {principleDistribution.map((principle, index) => {
+              // Color palette for each WCAG principle
+              const principleColors = [
+                theme.palette.info.main, // Perceivable - blue
+                theme.palette.success.main, // Operable - green
+                theme.palette.warning.main, // Understandable - orange
+                theme.palette.error.main, // Robust - red
+              ];
+
+              return (
+                <Chip
+                  key={principle.principle}
+                  icon={
+                    <CircleIcon
+                      sx={{
+                        fontSize: '0.8rem',
+                        color: principleColors[index] || theme.palette.grey[500],
+                      }}
+                    />
+                  }
+                  label={`${principle.label}: ${principle.count}`}
+                  variant="outlined"
+                  sx={{
+                    borderColor: alpha(principleColors[index] || theme.palette.grey[500], 0.3),
+                    color: 'text.primary',
+                    fontWeight: 500,
+                    '&:hover': {
+                      borderColor: principleColors[index] || theme.palette.grey[500],
+                      backgroundColor: alpha(
+                        principleColors[index] || theme.palette.grey[500],
+                        0.08,
+                      ),
+                    },
+                  }}
+                />
+              );
+            })}
+          </Box>
+        </Paper>
+      )}
+
+      {/* ==================== WCAG Criteria List Accordion ==================== */}
+      {/**
+       * WCAG Criteria List - Expandable accordion showing first 10 applicable criteria.
+       *
+       * @description
+       * Interactive accordion that displays a preview of the first 10 criteria that will
+       * be evaluated in the analysis. Each criterion shows:
+       * - Criterion code (e.g., "1.1.1") with color-coded chip
+       * - Guideline name/title (translated)
+       * - WCAG level badge (A, AA, AAA)
+       * - Description (truncated to 120 characters)
+       *
+       * @conditional
+       * Only rendered when there are applicable criteria (applicableCriteria.length > 0).
+       * This ensures meaningful content is shown.
+       *
+       * @design
+       * - Accordion with custom styling matching theme
+       * - ListAltIcon for visual hierarchy
+       * - Expandable/collapsable with ExpandMoreIcon
+       * - List with dividers for clarity
+       * - Color-coded chips for quick visual reference
+       * - "...and X more" indicator when more than 10 criteria exist
+       *
+       * @phase
+       * Fase 1.4 - Accordion con Lista de Criterios
+       */}
+      {applicableCriteria.length > 0 && (
+        <Accordion
+          sx={{
+            border: theme => `1px solid ${alpha(theme.palette.divider, 0.1)}`,
+            borderRadius: 2,
+            '&:before': {
+              display: 'none', // Remove default MUI divider
+            },
+            '&.Mui-expanded': {
+              margin: 0, // Prevent margin jump on expand
+            },
+          }}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            sx={{
+              backgroundColor: theme =>
+                alpha(
+                  theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.grey[100],
+                  0.4,
+                ),
+              borderRadius: 2,
+              '&:hover': {
+                backgroundColor: theme =>
+                  alpha(
+                    theme.palette.mode === 'dark'
+                      ? theme.palette.grey[800]
+                      : theme.palette.grey[100],
+                    0.6,
+                  ),
+              },
+              '& .MuiAccordionSummary-content': {
+                alignItems: 'center',
+                gap: 1.5,
+              },
+            }}
+          >
+            <ListAltIcon
+              sx={{
+                color: 'primary.main',
+                fontSize: '1.3rem',
+              }}
+            />
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {t('analysis.form.view_criteria_list', {
+                defaultValue: 'Ver lista de criterios',
+              })}
+            </Typography>
+            <Chip
+              label={`${Math.min(10, applicableCriteria.length)} / ${applicableCriteria.length}`}
+              size="small"
+              color="primary"
+              variant="outlined"
+              sx={{ ml: 'auto', fontWeight: 600 }}
+            />
+          </AccordionSummary>
+
+          <AccordionDetails
+            sx={{
+              pt: 2,
+              pb: 1,
+            }}
+          >
+            <List
+              sx={{
+                width: '100%',
+                bgcolor: 'transparent',
+              }}
+            >
+              {applicableCriteria.map((criterion, index) => {
+                // Determine level color
+                const levelColors = {
+                  A: theme.palette.success.main,
+                  AA: theme.palette.warning.main,
+                  AAA: theme.palette.error.main,
+                };
+
+                return (
+                  <ListItem
+                    key={criterion.code}
+                    sx={{
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      py: 1.5,
+                      borderBottom:
+                        index < applicableCriteria.length - 1
+                          ? theme => `1px solid ${alpha(theme.palette.divider, 0.1)}`
+                          : 'none',
+                    }}
+                  >
+                    {/* Header: Code + Level Badge */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        mb: 0.5,
+                        width: '100%',
+                      }}
+                    >
+                      <Chip
+                        label={criterion.code}
+                        size="small"
+                        sx={{
+                          backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                          color: 'primary.main',
+                          fontWeight: 700,
+                          fontSize: '0.75rem',
+                        }}
+                      />
+                      <Chip
+                        label={`Nivel ${criterion.level}`}
+                        size="small"
+                        sx={{
+                          backgroundColor: alpha(
+                            levelColors[criterion.level] || theme.palette.grey[500],
+                            0.1,
+                          ),
+                          color: levelColors[criterion.level] || theme.palette.grey[500],
+                          fontWeight: 600,
+                          fontSize: '0.7rem',
+                        }}
+                      />
+                    </Box>
+
+                    {/* Guideline Title */}
+                    <ListItemText
+                      primary={criterion.guideline}
+                      slotProps={{
+                        primary: {
+                          variant: 'body2',
+                          fontWeight: 600,
+                          color: 'text.primary',
+                          sx: { mb: 0.5 },
+                        },
+                      }}
+                    />
+
+                    {/* Description (truncated) */}
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{
+                        display: 'block',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        maxWidth: '100%',
+                      }}
+                    >
+                      {criterion.description.length > 120
+                        ? `${criterion.description.substring(0, 120)}...`
+                        : criterion.description}
+                    </Typography>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </AccordionDetails>
+        </Accordion>
+      )}
 
       {/* ==================== Submit Button ==================== */}
       {/**

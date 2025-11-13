@@ -77,6 +77,7 @@ import { alpha, useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
+import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 import { PreferenceForm } from '@/components/PreferenceForm';
 
@@ -104,6 +105,9 @@ export const Preferences = () => {
             background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.03)} 0%, ${alpha(theme.palette.secondary.main, 0.03)} 100%)`,
           }}
         >
+          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
+            <AppBreadcrumbs />
+          </Box>
           {/* Ícono de configuración */}
           <Box
             sx={{

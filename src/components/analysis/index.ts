@@ -504,6 +504,9 @@ export { ExportHistoryModal } from './ExportHistoryModal';
 
 export { ColumnSelectorModal } from './ColumnSelectorModal';
 
+export { AiInterpretationPanel } from './AiInterpretationPanel';
+export type { AiInterpretationPanelProps } from './AiInterpretationPanel';
+
 // ============================================================================
 // 🎯 HOOKS
 // ============================================================================

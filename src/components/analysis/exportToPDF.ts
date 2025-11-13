@@ -389,42 +389,29 @@ async function generateWCAGTrendChart(data: EnrichedAnalysisData, t: TFunction):
   canvas.style.left = '-9999px';
   document.body.appendChild(canvas);
 
-  // Agrupar errores por criterio WCAG
-  const wcagCriteria = new Map<string, number>();
-  for (const error of data.allErrors) {
-    if (error.wcag.criterion) {
-      const current = wcagCriteria.get(error.wcag.criterion) || 0;
-      wcagCriteria.set(error.wcag.criterion, current + 1);
-    }
-  }
+  // ⭐ FIX: Datos correctos para Score y Success Rate (no errores por criterio)
+  const labels = [
+    t('export.pdfLabels.accessibilityScore', 'Score de Accesibilidad'),
+    t('export.pdfLabels.successRate', 'Tasa de Éxito'),
+  ];
 
-  // Ordenar por número de errores y tomar top 8
-  const sortedCriteria = Array.from(wcagCriteria.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8);
+  const chartData = [
+    data.metrics.accessibilityScore, // Score 0-100
+    data.metrics.successRate, // Success Rate 0-100
+  ];
 
-  const labels = sortedCriteria.map(([criterion]) => criterion);
-  const chartData = sortedCriteria.map(([, count]) => count);
-
-  // Crear gráfico
+  // Crear gráfico de barras (mejor que líneas para 2 valores)
   const chart = new Chart(canvas, {
-    type: 'line',
+    type: 'bar',
     data: {
       labels,
       datasets: [
         {
-          label: t('export.pdfLabels.errors', 'Errores'),
+          label: t('export.pdfLabels.percentage', 'Porcentaje (%)'),
           data: chartData,
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.1)',
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointRadius: 5,
-          pointBackgroundColor: '#2563eb',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          pointHoverRadius: 7,
+          backgroundColor: ['#10b981', '#3b82f6'], // Verde para Score, Azul para Success Rate
+          borderColor: ['#059669', '#2563eb'],
+          borderWidth: 2,
         },
       ],
     },
@@ -433,8 +420,7 @@ async function generateWCAGTrendChart(data: EnrichedAnalysisData, t: TFunction):
       animation: false, // Desactivar animación para renderizado inmediato
       plugins: {
         legend: {
-          display: true,
-          position: 'top',
+          display: false, // No necesario para 2 barras con labels claros
         },
         title: {
           display: true,
@@ -446,23 +432,21 @@ async function generateWCAGTrendChart(data: EnrichedAnalysisData, t: TFunction):
       scales: {
         y: {
           beginAtZero: true,
+          max: 100, // Escala fija 0-100 para porcentajes
           ticks: {
             precision: 0,
+            callback: function (value) {
+              return value + '%';
+            },
           },
           title: {
             display: true,
-            text: t('export.pdfLabels.errors', 'Errores'),
+            text: t('export.pdfLabels.percentage', 'Porcentaje (%)'),
           },
         },
         x: {
           ticks: {
-            font: { size: 10 },
-            maxRotation: 45,
-            minRotation: 45,
-          },
-          title: {
-            display: true,
-            text: 'Criterios WCAG',
+            font: { size: 11 },
           },
         },
       },

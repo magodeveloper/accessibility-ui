@@ -336,6 +336,20 @@ export function ImpactDistributionChart({
 }: Readonly<ImpactDistributionChartProps>) {
   const { t } = useTranslation();
 
+  // Mapeo de nombres en inglés a claves de traducción
+  const impactNameToKey: Record<string, string> = {
+    Critical: 'analysis.impacts.critical',
+    Serious: 'analysis.impacts.serious',
+    Moderate: 'analysis.impacts.moderate',
+    Minor: 'analysis.impacts.minor',
+  };
+
+  // Función para traducir nombres de impacto
+  const translateImpactName = (name: string): string => {
+    const key = impactNameToKey[name];
+    return key ? t(key) : name;
+  };
+
   // Filtrar datos con valor 0 para no mostrarlos
   const filteredData = data.filter(item => item.value > 0);
 
@@ -401,7 +415,7 @@ export function ImpactDistributionChart({
                 value,
                 percentage: (props.payload.percentage as number)?.toFixed(1),
               }),
-              props.payload.name as string,
+              translateImpactName(props.payload.name as string),
             ]}
           />
           <Legend
@@ -410,7 +424,8 @@ export function ImpactDistributionChart({
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             formatter={(_value, entry: any) => {
               const item = filteredData.find(d => d.name === entry.payload.name);
-              return `${item?.name}: ${item?.value} (${item?.percentage?.toFixed(1)}%)`;
+              const translatedName = item ? translateImpactName(item.name) : '';
+              return `${translatedName}: ${item?.value} (${item?.percentage?.toFixed(1)}%)`;
             }}
           />
         </PieChart>
