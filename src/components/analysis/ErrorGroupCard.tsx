@@ -486,26 +486,30 @@ const getTypeStyles = (type: TabType) => {
       return {
         borderLeft: '4px solid',
         borderLeftColor: 'error.main',
-        bgcolor: 'error.lighter',
+        bgcolor: (theme: { palette: { mode: string } }) =>
+          theme.palette.mode === 'dark' ? 'rgba(244, 67, 54, 0.12)' : 'rgba(244, 67, 54, 0.08)',
       };
     case 'incomplete':
       return {
         borderLeft: '4px solid',
         borderLeftColor: 'warning.main',
-        bgcolor: 'warning.lighter',
+        bgcolor: (theme: { palette: { mode: string } }) =>
+          theme.palette.mode === 'dark' ? 'rgba(255, 152, 0, 0.12)' : 'rgba(255, 152, 0, 0.08)',
       };
     case 'passes':
       return {
         borderLeft: '4px solid',
         borderLeftColor: 'success.main',
-        bgcolor: 'success.lighter',
+        bgcolor: (theme: { palette: { mode: string } }) =>
+          theme.palette.mode === 'dark' ? 'rgba(76, 175, 80, 0.12)' : 'rgba(76, 175, 80, 0.08)',
       };
     case 'inapplicable':
     default:
       return {
         borderLeft: '4px solid',
         borderLeftColor: 'grey.400',
-        bgcolor: 'grey.50',
+        bgcolor: (theme: { palette: { mode: string } }) =>
+          theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
       };
   }
 };
@@ -557,10 +561,18 @@ export function ErrorGroupCard({
         ...typeStyles,
         border: 1,
         borderColor: 'divider',
-        borderRadius: 1,
-        boxShadow: 1,
+        borderRadius: 2,
+        boxShadow: theme =>
+          theme.palette.mode === 'dark'
+            ? '0 1px 3px rgba(0, 0, 0, 0.5)'
+            : '0 1px 3px rgba(0, 0, 0, 0.12)',
+        transition: 'all 0.2s ease',
         '&:hover': {
-          boxShadow: 3,
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 4px 12px rgba(0, 0, 0, 0.6)'
+              : '0 4px 12px rgba(0, 0, 0, 0.15)',
+          transform: 'translateY(-2px)',
         },
         '&:before': {
           display: 'none', // Remove default MUI divider

@@ -26,20 +26,22 @@
  */
 
 // ✅ Imports MUI para data fetching layer
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import HomeIcon from '@mui/icons-material/Home';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import { useMemo } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 
 import { AnalysisResultsForm } from '@/components/analysis';
 import { AppBreadcrumbs } from '@/components/Breadcrumbs';
 import { MainLayout } from '@/components/MainLayout';
 import { useAnalysisById } from '@/hooks/useAnalysis';
+import type { BreadcrumbItem } from '@/hooks/useBreadcrumbs';
 import { ANONYMOUS_RESULTS_KEY } from '@/types/analysis-results.types';
 import type { ProcessedAnalysisData, CompleteAnalysis } from '@/types/analysis.types';
 import { getWcagCriterionFromRuleId } from '@/utils/wcag-mapping';
@@ -403,7 +405,6 @@ const convertCompleteToProcessed = (analysis: CompleteAnalysis): ProcessedAnalys
 
 const AnalysisResults = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const location = useLocation();
 
   // Detectar origen de los datos
@@ -485,10 +486,35 @@ const AnalysisResults = () => {
     return { displayData: null, dataSource: null };
   }, [isRealTimeFlow, locationState, fetchedData]);
 
+  // Breadcrumbs personalizados para la página de resultados
+  const breadcrumbItems: BreadcrumbItem[] = useMemo(() => {
+    const items: BreadcrumbItem[] = [
+      {
+        label: 'Inicio',
+        path: '/',
+        icon: <HomeIcon />,
+      },
+      {
+        label: 'Análisis',
+        path: '/analysis',
+        icon: <BarChartIcon />,
+      },
+      {
+        label: 'Resultados del Análisis',
+        path: undefined,
+        icon: <AssessmentIcon />,
+        disabled: true,
+      },
+    ];
+
+    return items;
+  }, []);
+
   // Loading state
   if (isFetching || (!displayData && dataSource === null)) {
     return (
       <MainLayout>
+        <AppBreadcrumbs customItems={breadcrumbItems} />
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
             <CircularProgress size={60} />
@@ -502,6 +528,7 @@ const AnalysisResults = () => {
   if ((fetchError && !isRealTimeFlow) || !displayData) {
     return (
       <MainLayout>
+        <AppBreadcrumbs customItems={breadcrumbItems} />
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Alert severity="error" sx={{ mb: 3 }}>
             <Typography>
@@ -510,12 +537,6 @@ const AnalysisResults = () => {
                 : 'Error al cargar el análisis desde el historial'}
             </Typography>
           </Alert>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(isRealTimeFlow ? '/analysis' : '/history')}
-          >
-            {isRealTimeFlow ? 'Volver a Análisis' : 'Volver al Historial'}
-          </Button>
         </Container>
       </MainLayout>
     );
@@ -524,10 +545,8 @@ const AnalysisResults = () => {
   // ✅ Render unificado: SIEMPRE usa AnalysisResultsForm (3 flujos homogéneos)
   return (
     <MainLayout>
+      <AppBreadcrumbs customItems={breadcrumbItems} />
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
-          <AppBreadcrumbs />
-        </Box>
         <AnalysisResultsForm data={displayData} />
       </Container>
     </MainLayout>

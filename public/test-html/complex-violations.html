@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Compleja - Dashboard E-commerce con Múltiples Violaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+        }
+
+        /* VIOLACIÓN: Header con contraste insuficiente */
+        .header {
+            background: #e8eaf6;
+            color: #c5cae9;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* VIOLACIÓN: Navegación sin landmarks apropiados */
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        /* VIOLACIÓN: Enlaces con contraste bajo */
+        .nav-menu a {
+            color: #9fa8da;
+            text-decoration: none;
+            padding: 8px 16px;
+        }
+
+        .nav-menu a:hover {
+            background: #c5cae9;
+            border-radius: 4px;
+        }
+
+        /* VIOLACIÓN: Foco no visible */
+        button:focus,
+        a:focus,
+        input:focus {
+            outline: 1px dotted #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+
+        /* VIOLACIÓN: Sidebar sin role apropiado */
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* VIOLACIÓN: Elementos interactivos sin teclado */
+        .sidebar-item {
+            padding: 12px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .sidebar-item:hover {
+            background: #f5f5f5;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* VIOLACIÓN: Cards con información solo visual (colores) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+        }
+
+        .stat-card.sales {
+            border-left-color: #4caf50;
+        }
+
+        .stat-card.orders {
+            border-left-color: #2196f3;
+        }
+
+        .stat-card.customers {
+            border-left-color: #ff9800;
+        }
+
+        .stat-card.revenue {
+            border-left-color: #f44336;
+        }
+
+        /* VIOLACIÓN: Números grandes sin formato accesible */
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* VIOLACIÓN: Gráfico solo visual sin alternativa */
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-bar {
+            height: 200px;
+            background: linear-gradient(to top, #2196f3, #64b5f6);
+            margin: 0 10px;
+            display: inline-block;
+            width: 60px;
+            vertical-align: bottom;
+        }
+
+        /* VIOLACIÓN: Tabla compleja sin headers apropiados */
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        /* VIOLACIÓN: Badges de estado solo con color */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .badge.pending {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .badge.cancelled {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        /* VIOLACIÓN: Botones de acción sin texto */
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            background: #2196f3;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+
+        .action-btn:hover {
+            background: #1976d2;
+        }
+
+        /* VIOLACIÓN: Modal sin manejo de foco */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        /* VIOLACIÓN: Formularios complejos sin grupos lógicos */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* VIOLACIÓN: Texto con contraste muy bajo */
+        .muted-text {
+            color: #b0b0b0;
+            font-size: 12px;
+        }
+
+        /* VIOLACIÓN: Tooltips solo con hover */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* VIOLACIÓN: Animaciones sin respeto a prefers-reduced-motion */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .animated {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* VIOLACIÓN: Elementos ocultos mal implementados */
+        .hidden-content {
+            display: none;
+        }
+
+        /* VIOLACIÓN: Drag and drop sin alternativa */
+        .dropzone {
+            border: 2px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .dropzone:hover {
+            border-color: #2196f3;
+            background: #f5f9ff;
+        }
+    </style>
+    <script>
+        // VIOLACIÓN: JavaScript que modifica el DOM sin avisar
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function deleteRow(id) {
+            document.getElementById('row-' + id).remove();
+        }
+
+        function sortTable(column) {
+            // Ordenamiento sin accesibilidad
+            console.log('Sorting by', column);
+        }
+
+        // VIOLACIÓN: Validación solo en cliente
+        function validateForm() {
+            const email = document.getElementById('email').value;
+            if (!email.includes('@')) {
+                alert('Email inválido');
+                return false;
+            }
+            return true;
+        }
+
+        // VIOLACIÓN: Drag and drop sin alternativa
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            ev.target.appendChild(document.getElementById(data));
+        }
+
+        // VIOLACIÓN: Actualización de contenido sin aria-live
+        setInterval(() => {
+            document.getElementById('live-counter').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // VIOLACIÓN: Infinite scroll sin aviso
+        window.addEventListener('scroll', () => {
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+                loadMoreItems();
+            }
+        });
+
+        function loadMoreItems() {
+            // Cargar más items sin avisar
+            console.log('Loading more items...');
+        }
+    </script>
+</head>
+
+<body>
+    <!-- VIOLACIÓN: Header sin role landmark -->
+    <div class="header">
+        <div class="logo">E-Commerce Dashboard</div>
+        <!-- VIOLACIÓN: Lista de navegación sin nav -->
+        <ul class="nav-menu">
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Productos</a></li>
+            <li><a href="#">Pedidos</a></li>
+            <li><a href="#">Clientes</a></li>
+            <li><a href="#">Reportes</a></li>
+        </ul>
+        <!-- VIOLACIÓN: Área de usuario sin labels -->
+        <div>
+            <span id="live-counter"></span>
+            <!-- VIOLACIÓN: Imagen sin alt -->
+            <img src="https://via.placeholder.com/40"
+                style="width: 40px; height: 40px; border-radius: 50%; margin-left: 15px;">
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- VIOLACIÓN: Sidebar sin navigation role -->
+        <div class="sidebar animated">
+            <h3>Filtros</h3>
+
+            <!-- VIOLACIÓN: Elementos clickeables sin button/link -->
+            <div class="sidebar-item" onclick="filterBy('today')">
+                📅 Hoy
+            </div>
+            <div class="sidebar-item" onclick="filterBy('week')">
+                📆 Esta Semana
+            </div>
+            <div class="sidebar-item" onclick="filterBy('month')">
+                🗓️ Este Mes
+            </div>
+            <div class="sidebar-item" onclick="filterBy('year')">
+                📊 Este Año
+            </div>
+
+            <h3 style="margin-top: 30px;">Categorías</h3>
+
+            <!-- VIOLACIÓN: Checkboxes sin labels asociados -->
+            <div style="padding: 10px 0;">
+                <input type="checkbox" id="cat1" checked>
+                <span>Electrónica</span>
+            </div>
+            <div style="padding: 10px 0;">
+                <input type="checkbox" id="cat2">
+                <span>Ropa</span>
+            </div>
+            <div style="padding: 10px 0;">
+                <input type="checkbox" id="cat3">
+                <span>Hogar</span>
+            </div>
+            <div style="padding: 10px 0;">
+                <input type="checkbox" id="cat4">
+                <span>Deportes</span>
+            </div>
+
+            <!-- VIOLACIÓN: Slider sin labels -->
+            <h3 style="margin-top: 30px;">Rango de Precio</h3>
+            <input type="range" min="0" max="1000" value="500" style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                <span>$0</span>
+                <span>$1000</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- VIOLACIÓN: Tarjetas estadísticas sin texto alternativo -->
+            <div class="stats-grid">
+                <div class="stat-card sales">
+                    <div class="stat-value">2,543</div>
+                    <div class="stat-label">Ventas Totales</div>
+                    <div class="muted-text">↑ 12% vs mes anterior</div>
+                </div>
+                <div class="stat-card orders">
+                    <div class="stat-value">1,429</div>
+                    <div class="stat-label">Pedidos</div>
+                    <div class="muted-text">↑ 8% vs mes anterior</div>
+                </div>
+                <div class="stat-card customers">
+                    <div class="stat-value">892</div>
+                    <div class="stat-label">Clientes</div>
+                    <div class="muted-text">↓ 3% vs mes anterior</div>
+                </div>
+                <div class="stat-card revenue">
+                    <div class="stat-value">$45,230</div>
+                    <div class="stat-label">Ingresos</div>
+                    <div class="muted-text">↑ 23% vs mes anterior</div>
+                </div>
+            </div>
+
+            <!-- VIOLACIÓN: Gráfico sin descripción textual -->
+            <div class="chart-container">
+                <h2>Ventas Mensuales</h2>
+                <div style="margin-top: 20px;">
+                    <div class="chart-bar" style="height: 120px;"></div>
+                    <div class="chart-bar" style="height: 180px;"></div>
+                    <div class="chart-bar" style="height: 150px;"></div>
+                    <div class="chart-bar" style="height: 200px;"></div>
+                    <div class="chart-bar" style="height: 170px;"></div>
+                    <div class="chart-bar" style="height: 190px;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-around; margin-top: 10px;">
+                    <span>Ene</span>
+                    <span>Feb</span>
+                    <span>Mar</span>
+                    <span>Abr</span>
+                    <span>May</span>
+                    <span>Jun</span>
+                </div>
+            </div>
+
+            <!-- VIOLACIÓN: Tabla compleja sin scope y headers -->
+            <div class="data-table">
+                <h2 style="padding: 20px;">Pedidos Recientes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <!-- VIOLACIÓN: Columnas ordenables sin indicación -->
+                            <th onclick="sortTable('id')" style="cursor: pointer;">ID</th>
+                            <th onclick="sortTable('client')">Cliente</th>
+                            <th onclick="sortTable('product')">Producto</th>
+                            <th onclick="sortTable('amount')">Monto</th>
+                            <th onclick="sortTable('status')">Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="row-1">
+                            <td>#12345</td>
+                            <td>
+                                <div class="tooltip">
+                                    Juan Pérez
+                                    <span class="tooltiptext">Cliente VIP desde 2020</span>
+                                </div>
+                            </td>
+                            <td>Laptop HP</td>
+                            <td>$899.99</td>
+                            <td><span class="badge success">Entregado</span></td>
+                            <td>
+                                <!-- VIOLACIÓN: Botones sin texto accesible -->
+                                <button class="action-btn" onclick="openModal('edit-modal')" title="Editar">✏️</button>
+                                <button class="action-btn" onclick="deleteRow(1)">🗑️</button>
+                                <button class="action-btn">👁️</button>
+                            </td>
+                        </tr>
+                        <tr id="row-2">
+                            <td>#12346</td>
+                            <td>María García</td>
+                            <td>iPhone 13</td>
+                            <td>$1,299.99</td>
+                            <td><span class="badge pending">Pendiente</span></td>
+                            <td>
+                                <button class="action-btn" onclick="openModal('edit-modal')">✏️</button>
+                                <button class="action-btn" onclick="deleteRow(2)">🗑️</button>
+                                <button class="action-btn">👁️</button>
+                            </td>
+                        </tr>
+                        <tr id="row-3">
+                            <td>#12347</td>
+                            <td>Carlos López</td>
+                            <td>Smart TV 55"</td>
+                            <td>$649.99</td>
+                            <td><span class="badge cancelled">Cancelado</span></td>
+                            <td>
+                                <button class="action-btn" onclick="openModal('edit-modal')">✏️</button>
+                                <button class="action-btn" onclick="deleteRow(3)">🗑️</button>
+                                <button class="action-btn">👁️</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VIOLACIÓN: Drag and drop sin alternativa -->
+            <div class="chart-container">
+                <h2>Cargar Productos (Drag & Drop)</h2>
+                <div class="dropzone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <p>Arrastra archivos aquí o haz clic para seleccionar</p>
+                    <p class="muted-text">Formatos aceptados: CSV, XLSX</p>
+                </div>
+            </div>
+
+            <!-- VIOLACIÓN: Tabs sin ARIA -->
+            <div class="chart-container">
+                <div style="display: flex; gap: 10px; border-bottom: 2px solid #e0e0e0; margin-bottom: 20px;">
+                    <div style="padding: 10px 20px; cursor: pointer; border-bottom: 2px solid #2196f3;">
+                        Resumen
+                    </div>
+                    <div style="padding: 10px 20px; cursor: pointer;">
+                        Detalles
+                    </div>
+                    <div style="padding: 10px 20px; cursor: pointer;">
+                        Historial
+                    </div>
+                </div>
+                <p>Contenido del tab activo...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIOLACIÓN: Modal sin role dialog ni manejo de foco -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <h2>Editar Pedido</h2>
+            <form onsubmit="return validateForm()">
+                <div class="form-row">
+                    <!-- VIOLACIÓN: Inputs sin labels -->
+                    <input type="text" class="form-control" placeholder="Nombre del cliente">
+                    <input type="email" id="email" class="form-control" placeholder="Email">
+                </div>
+                <div class="form-row">
+                    <input type="text" class="form-control" placeholder="Producto">
+                    <input type="number" class="form-control" placeholder="Cantidad">
+                </div>
+                <div class="form-row">
+                    <select class="form-control">
+                        <option>Seleccionar estado</option>
+                        <option>Pendiente</option>
+                        <option>En proceso</option>
+                        <option>Entregado</option>
+                        <option>Cancelado</option>
+                    </select>
+                    <input type="date" class="form-control">
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="closeModal('edit-modal')"
+                        style="padding: 10px 20px; background: #ccc; border: none; border-radius: 4px; cursor: pointer;">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        style="padding: 10px 20px; background: #2196f3; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIOLACIÓN: Footer sin landmark -->
+    <div style="background: #333; color: white; padding: 40px; margin-top: 40px;">
+        <div
+            style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;">
+            <div>
+                <h3>Acerca de</h3>
+                <!-- VIOLACIÓN: Lista sin estructura semántica -->
+                <div style="line-height: 2;">
+                    <div>Sobre nosotros</div>
+                    <div>Equipo</div>
+                    <div>Careers</div>
+                    <div>Blog</div>
+                </div>
+            </div>
+            <div>
+                <h3>Soporte</h3>
+                <div style="line-height: 2;">
+                    <div>FAQ</div>
+                    <div>Contacto</div>
+                    <div>Ayuda</div>
+                    <div>Chat</div>
+                </div>
+            </div>
+            <div>
+                <h3>Legal</h3>
+                <div style="line-height: 2;">
+                    <div>Términos</div>
+                    <div>Privacidad</div>
+                    <div>Cookies</div>
+                    <div>Licencias</div>
+                </div>
+            </div>
+            <div>
+                <h3>Redes Sociales</h3>
+                <!-- VIOLACIÓN: Iconos sociales sin labels -->
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <img src="https://via.placeholder.com/30" style="width: 30px; height: 30px; cursor: pointer;">
+                    <img src="https://via.placeholder.com/30" style="width: 30px; height: 30px; cursor: pointer;">
+                    <img src="https://via.placeholder.com/30" style="width: 30px; height: 30px; cursor: pointer;">
+                    <img src="https://via.placeholder.com/30" style="width: 30px; height: 30px; cursor: pointer;">
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #555;">
+            <p class="muted-text">© 2025 E-Commerce Dashboard. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -160,6 +160,7 @@
  */
 
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -221,6 +222,7 @@ const routeConfigMap = {
   '/': { labelKey: 'dashboard.title', IconComponent: DashboardIcon },
   '/dashboard': { labelKey: 'dashboard.title', IconComponent: DashboardIcon },
   '/analysis': { labelKey: 'analysis.title', IconComponent: BarChartIcon },
+  '/analysis/results': { labelKey: 'analysis.results.title', IconComponent: AssessmentIcon },
   '/history': { labelKey: 'history.title', IconComponent: HistoryIcon },
   '/help': { labelKey: 'help.title', IconComponent: HelpIcon },
   '/info': { labelKey: 'info.title', IconComponent: InfoIcon },

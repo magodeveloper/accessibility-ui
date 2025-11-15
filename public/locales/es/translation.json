@@ -764,6 +764,32 @@
         "passes": "Pasaron",
         "inapplicable": "No aplicables"
       },
+      "tabs": {
+        "summary": {
+          "label": "Resumen",
+          "description": "Vista general con gráficos y métricas"
+        },
+        "violations": {
+          "label": "Violaciones",
+          "description": "Errores de accesibilidad que deben corregirse"
+        },
+        "incomplete": {
+          "label": "Revisión Manual",
+          "description": "Elementos que requieren verificación manual"
+        },
+        "passes": {
+          "label": "Pasados",
+          "description": "Pruebas de accesibilidad exitosas"
+        },
+        "inapplicable": {
+          "label": "No Aplicables",
+          "description": "Reglas que no aplican al contenido analizado"
+        },
+        "total": "Total",
+        "rules": "reglas",
+        "noData": "No hay {{tab}} en este análisis",
+        "noDataDesc": "Este es un resultado positivo para tu sitio web"
+      },
       "charts": {
         "impact": {
           "noData": "No hay datos para mostrar",

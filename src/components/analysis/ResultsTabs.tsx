@@ -381,7 +381,11 @@ export function ResultsTabs({
           pt: 1,
           pb: 1,
           mt: -1,
-          boxShadow: '0 2px 8px -2px rgba(0,0,0,0.1)',
+          boxShadow: theme =>
+            theme.palette.mode === 'dark'
+              ? '0 2px 8px -2px rgba(0,0,0,0.3)'
+              : '0 2px 8px -2px rgba(0,0,0,0.1)',
+          borderRadius: '0 0 8px 8px',
         }}
       >
         <Tabs
@@ -394,6 +398,19 @@ export function ResultsTabs({
             borderBottom: 1,
             borderColor: 'divider',
             bgcolor: 'background.paper',
+            '& .MuiTab-root': {
+              color: 'text.primary',
+              '&.Mui-selected': {
+                color: 'primary.main',
+              },
+              '&:hover': {
+                color: 'primary.light',
+                backgroundColor: 'action.hover',
+              },
+            },
+            '& .MuiTabs-indicator': {
+              backgroundColor: 'primary.main',
+            },
           }}
         >
           {(Object.keys(TAB_CONFIG) as TabType[]).map(tab => {
@@ -452,35 +469,108 @@ export function ResultsTabs({
               summaryContent
             ) : (
               <>
-                {/* Header con descripción */}
-                <Box
+                {/* Header con descripción - Diseño mejorado */}
+                <Paper
+                  elevation={0}
                   sx={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    justifyContent: 'space-between',
-                    gap: 2,
+                    border: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    borderRadius: 2,
+                    p: 3,
+                    background: theme =>
+                      `linear-gradient(135deg, ${theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.01)'} 0%, transparent 100%)`,
                   }}
                 >
-                  <Box>
-                    <Typography variant="h6" component="h3" fontWeight="semibold">
-                      {TAB_CONFIG[activeTab].label}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                      {TAB_CONFIG[activeTab].description}
-                    </Typography>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 3,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {/* Sección izquierda: Icono + Título + Descripción */}
+                    <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flex: 1 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: 48,
+                          height: 48,
+                          borderRadius: 2,
+                          bgcolor: theme =>
+                            theme.palette.mode === 'dark'
+                              ? `${TAB_CONFIG[activeTab].color}.dark`
+                              : `${TAB_CONFIG[activeTab].color}.light`,
+                          color: `${TAB_CONFIG[activeTab].color}.main`,
+                          fontSize: '1.5rem',
+                        }}
+                      >
+                        {TAB_CONFIG[activeTab].icon}
+                      </Box>
+                      <Box sx={{ flex: 1 }}>
+                        <Typography variant="h5" component="h3" fontWeight="600" gutterBottom>
+                          {TAB_CONFIG[activeTab].label}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {TAB_CONFIG[activeTab].description}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {/* Sección derecha: Estadísticas destacadas */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        gap: 3,
+                        alignItems: 'center',
+                      }}
+                    >
+                      {/* Total de items */}
+                      <Box sx={{ textAlign: 'center', minWidth: 80 }}>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          {t('results.tabs.total')}
+                        </Typography>
+                        <Typography
+                          variant="h3"
+                          component="p"
+                          fontWeight="700"
+                          color={`${TAB_CONFIG[activeTab].color}.main`}
+                          sx={{ lineHeight: 1.2, mt: 0.5 }}
+                        >
+                          {activeData?.length || 0}
+                        </Typography>
+                      </Box>
+
+                      {/* Separador vertical */}
+                      <Box
+                        sx={{
+                          width: 1,
+                          height: 48,
+                          bgcolor: 'divider',
+                        }}
+                      />
+
+                      {/* Reglas únicas */}
+                      <Box sx={{ textAlign: 'center', minWidth: 80 }}>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          {t('results.tabs.rules')}
+                        </Typography>
+                        <Typography
+                          variant="h3"
+                          component="p"
+                          fontWeight="700"
+                          sx={{ lineHeight: 1.2, mt: 0.5 }}
+                        >
+                          {groupedData.length}
+                        </Typography>
+                      </Box>
+                    </Box>
                   </Box>
-                  <Box sx={{ textAlign: 'right', minWidth: 'fit-content' }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('results.tabs.total')}
-                    </Typography>
-                    <Typography variant="h4" component="p" fontWeight="bold">
-                      {activeData?.length || 0}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {groupedData.length} {t('results.tabs.rules')}
-                    </Typography>
-                  </Box>
-                </Box>
+                </Paper>
 
                 {/* Lista de errores agrupados */}
                 {groupedData.length === 0 ? (
@@ -489,15 +579,44 @@ export function ResultsTabs({
                     sx={{
                       border: 1,
                       borderColor: 'divider',
-                      bgcolor: 'grey.50',
+                      bgcolor: theme =>
+                        theme.palette.mode === 'dark' ? 'background.paper' : 'grey.50',
+                      borderRadius: 2,
                       p: 6,
                       textAlign: 'center',
+                      background: theme =>
+                        theme.palette.mode === 'dark'
+                          ? 'linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 100%)'
+                          : 'linear-gradient(135deg, rgba(0,0,0,0.01) 0%, transparent 100%)',
                     }}
                   >
-                    <Typography variant="body1" fontWeight="medium" color="text.secondary">
+                    <Box
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 64,
+                        height: 64,
+                        borderRadius: '50%',
+                        bgcolor: theme =>
+                          theme.palette.mode === 'dark'
+                            ? `${TAB_CONFIG[activeTab].color}.dark`
+                            : `${TAB_CONFIG[activeTab].color}.light`,
+                        color: `${TAB_CONFIG[activeTab].color}.main`,
+                        fontSize: '2rem',
+                        mb: 2,
+                      }}
+                    >
+                      {TAB_CONFIG[activeTab].icon}
+                    </Box>
+                    <Typography variant="h6" fontWeight="600" color="text.primary" gutterBottom>
                       {t('results.tabs.noData', { tab: TAB_CONFIG[activeTab].label.toLowerCase() })}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mt: 1, maxWidth: 500, mx: 'auto' }}
+                    >
                       {TAB_CONFIG[activeTab].description}
                     </Typography>
                   </Paper>
@@ -539,8 +658,13 @@ export function ResultsTabs({
                         sx={{
                           border: 1,
                           borderColor: 'divider',
+                          borderRadius: 2,
                           p: 3,
                           bgcolor: 'background.paper',
+                          background: theme =>
+                            theme.palette.mode === 'dark'
+                              ? 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%)'
+                              : 'linear-gradient(135deg, rgba(0,0,0,0.01) 0%, transparent 100%)',
                         }}
                       >
                         <Typography variant="h6" fontWeight="semibold" gutterBottom>
@@ -592,8 +716,13 @@ export function ResultsTabs({
                         sx={{
                           border: 1,
                           borderColor: 'divider',
+                          borderRadius: 2,
                           p: 3,
                           bgcolor: 'background.paper',
+                          background: theme =>
+                            theme.palette.mode === 'dark'
+                              ? 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%)'
+                              : 'linear-gradient(135deg, rgba(0,0,0,0.01) 0%, transparent 100%)',
                         }}
                       >
                         <Typography variant="h6" fontWeight="semibold" gutterBottom>
@@ -609,8 +738,22 @@ export function ResultsTabs({
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 p: 1.5,
-                                borderRadius: 1,
-                                bgcolor: 'grey.50',
+                                borderRadius: 1.5,
+                                border: 1,
+                                borderColor: 'divider',
+                                bgcolor: theme =>
+                                  theme.palette.mode === 'dark'
+                                    ? 'rgba(255,255,255,0.02)'
+                                    : 'rgba(0,0,0,0.01)',
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                  borderColor: `${TAB_CONFIG[activeTab].color}.main`,
+                                  bgcolor: theme =>
+                                    theme.palette.mode === 'dark'
+                                      ? 'rgba(255,255,255,0.04)'
+                                      : 'rgba(0,0,0,0.02)',
+                                  transform: 'translateX(4px)',
+                                },
                               }}
                             >
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
